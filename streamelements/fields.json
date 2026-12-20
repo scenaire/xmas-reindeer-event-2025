@@ -77,6 +77,12 @@
     "value": "testSpawnMythic",
     "group": "2. Instance & persistence"
   },
+  "testHitBtn": {
+    "type": "button",
+    "label": "Test Hit (Snowball)",
+    "value": "testSnowballHit",
+    "group": "2. Instance & persistence"
+  },
   "inactivityMinutes": {
     "type": "number",
     "label": "Despawn a reindeer after N minutes without chat/redeem (0 = never)",

@@ -43,6 +43,8 @@ body {
 #snack-layer,
 #fx-layer,
 #icon-layer,
+#snow-layer,
+#emote-layer,
 #tag-layer,
 #bubble-container {
     position: absolute;
@@ -60,8 +62,10 @@ body {
 #snack-layer { z-index: 2; }   /* snacks: just above the deer */
 #fx-layer { z-index: 20; }
 #icon-layer { z-index: 25; }   /* hearts, sparkles, ! and sweat drops: below tags (50) and bubbles (100) */
+#snow-layer { z-index: 30; }   /* snowballs + impact particles: above effects, below tags */
 #tag-layer { z-index: 50; }
 #bubble-container { z-index: 100; }
+#emote-layer { z-index: 150; } /* fx_emotes: dizzy stars, on top of everything except the status badge */
 
 /* ---------- Reindeer ---------- */
 .deer {
@@ -464,4 +468,46 @@ body {
 
 #status.error {
     background: rgba(180, 20, 20, 0.9);
+}
+
+
+/* ---- Snowball (!reindeer hit) ---- */
+.snowball {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 24px;
+    height: 24px;
+    background-size: 100% 100%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    will-change: transform;
+}
+
+.snow-particle {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: #ffffff;
+    will-change: transform, opacity;
+}
+
+.snow-particle.ice { background: #cfe8ff; }
+
+.dizzy-stars {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.dizzy-star {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 14px;
+    height: 14px;
+    background-size: 100% 100%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    will-change: transform, opacity;
 }

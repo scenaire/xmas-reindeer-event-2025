@@ -10,6 +10,7 @@
  *   !reindeer left | right      all reindeer run off-screen left / right   (cooldown applies)
  *   !reindeer jump              all reindeer jump                          (cooldown applies)
  *   !reindeer zero              zero gravity for everyone                  (cooldown applies)
+ *   !reindeer hit <@user>       throw a snowball at that user's reindeer (queued: one throw per 5s, 1 pending per sender)
  *   The last four share one global cooldown (field: actionCommandCooldown) and can be
  *   limited to broadcaster/moderators (field: actionCommandsModOnly).
  * Channel point rewards (title only needs to CONTAIN the text, case-insensitive):
@@ -26,6 +27,11 @@
  *   wardrobeTipRare+ roll Rare 75 / Ultra 25, wardrobeTipUltra+ is a guaranteed Ultra plus a big celebration.
  *   !equip <item_id> | !unequip <head|neck|back|all> | !wardrobe   (per-user, saved in SE_API.store)
  *   "Test Tip" settings buttons preview unlocks on a temporary deer without saving anything.
+ * Snowballs: the target must have a reindeer on screen (leading @ ignored, case-insensitive), otherwise the
+ *   command is silently ignored. The ball flies from the sender's deer (or a screen edge) along an arc that
+ *   tracks the target, then the target is dizzy for 2.5s (movement paused, shake, orbiting stars).
+ *   deer.emotion = 'normal' | 'dizzy' | 'happy' is the hook for future modular face layers (eye_dizzy).
+ *   "Test Hit (Snowball)" settings button throws one right away at a random deer (bypasses the queue).
  * Settings buttons: "Reset All Data" wipes saved data and clears the screen;
  *   "Test Spawn Mythic" spawns the same temporary test deer (aura + star trail check).
  *   "Test Epic SFX" / "Test Mythic SFX" only play the sound (works even with SFX disabled).
@@ -101,6 +107,36 @@
   const ZOOMIES_MS = 3000;
   const ZOOMIES_SPEED = 9;
   const MAX_REACTION_FX = 40;        // hard cap on live floating hearts / sparkles (OBS safety)
+
+  // ---- Snowball (!reindeer hit) ----
+  const SNOW_INTERVAL_MS = 5000;     // spacing between queued throws
+  const SNOW_FLIGHT_MIN_MS = 500;
+  const SNOW_FLIGHT_MAX_MS = 700;
+  const SNOW_ARC_PX = 140;           // arc height of a normal throw
+  const SNOW_SELF_ARC_PX = 420;      // high lob when you hit yourself
+  const SNOW_BALL_PX = 24;           // 8x8 pixel art drawn at 3x
+  const SNOW_DIZZY_MS = 2500;
+  const SNOW_SHAKE_MS = 400;
+  const SNOW_SHAKE_PX = 6;
+  const SNOW_PARTICLES_MIN = 6;
+  const SNOW_PARTICLES_MAX = 10;
+  const SNOW_PARTICLE_GRAVITY = 0.25; // px/frame^2 at 60 fps
+  const SNOW_MAX_PARTICLES = 120;     // hard cap (OBS safety)
+  const SNOW_MAX_BALLS = 12;          // queued throws are 5s apart, so this only guards test-button spam
+  const SNOW_POLL_MS = 250;
+  // 8x8 snowball and 5x5 star pixel art, as crisp SVG data URIs (drawn with image-rendering: pixelated).
+  const pixelUri = (rows, colors) => {
+    let body = '';
+    rows.forEach((row, y) => [...row].forEach((c, x) => {
+      if (colors[c]) body += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + colors[c] + '"/>';
+    }));
+    return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' +
+      rows[0].length + ' ' + rows.length + '" shape-rendering="crispEdges">' + body + '</svg>');
+  };
+  const SNOW_BALL_URI = pixelUri(
+    ['..dddd..', '.dwwwwd.', 'dwwwwwid', 'dwwwwiid', 'dwwwiiid', 'dwiiiiid', '.diiiid.', '..dddd..'],
+    { w: '#ffffff', i: '#cfe8ff', d: '#8fb9e6' });
+  const SNOW_STAR_URI = pixelUri(['..y..', '.yyy.', 'yyoyy', '.yyy.', '.y.y.'], { y: '#ffe14a', o: '#ffffff' });
 
   // ---- Wardrobe (tip accessories) ----
   // Each item: { slot, rarity, name, glyph | svg, imageUrl, frames, fps, layer, fx }.
@@ -851,6 +887,12 @@
       this.exiting = false;
       this.leaveTimer = null;
 
+      // Emotion hook for future modular face layers (e.g. eye_dizzy): 'normal' | 'dizzy' | 'happy'.
+      this.emotion = 'normal';
+      this.emotionMs = 0;   // time left in a non-normal emotion
+      this.shakeMs = 0;     // time left in the horizontal hit shake
+      this.shakeX = 0;      // current shake offset in px (render only; never touches this.x)
+
       const fast = data.rarity === 'Mythic' || data.rarity === 'Epic';
       this.walkSpeed = 1.5 + Math.random() + (fast ? 0.5 : 0);
       this.scaleBase = RARITY_SCALE[data.rarity] || 2.0;
@@ -1207,11 +1249,40 @@
       }
     }
 
+    // Hit by a snowball: dizzy (movement paused) for SNOW_DIZZY_MS, shaking for the first SNOW_SHAKE_MS.
+    hitBySnowball() {
+      this.clearSnackBehavior();
+      this.emotion = 'dizzy';
+      this.emotionMs = SNOW_DIZZY_MS;
+      this.shakeMs = SNOW_SHAKE_MS;
+      this.vx = 0;
+      this.setAnimation('idle');
+    }
+
+    stepEmotion(delta) {
+      const ms = delta * 16.667;
+      if (this.emotion !== 'normal') {
+        this.emotionMs -= ms;
+        if (this.emotionMs <= 0) { this.emotion = 'normal'; this.emotionMs = 0; this.shakeMs = 0; }
+      }
+      if (this.shakeMs > 0) {
+        this.shakeMs -= ms;
+        const left = Math.max(0, this.shakeMs);
+        this.shakeX = Math.sin((SNOW_SHAKE_MS - left) * 0.06) * SNOW_SHAKE_PX * (left / SNOW_SHAKE_MS);
+      } else {
+        this.shakeX = 0;
+      }
+    }
+
     // -- per-frame physics --
     update(delta) {
       if (this.destroyed) return;
 
-      if (this.state === 'zero_gravity') this.stepFloating(delta);
+      this.stepEmotion(delta);
+      if (this.emotion === 'dizzy') {
+        this.vx = 0; // dizzy: stand still (jumps already in the air still finish)
+        this.setAnimation('idle');
+      } else if (this.state === 'zero_gravity') this.stepFloating(delta);
       else if (this.state === 'falling') this.stepFalling(delta);
       else this.stepWalking(delta);
 
@@ -1374,7 +1445,7 @@
       const s = this.currentScale();
       this.positionStatusIcon();
       this.el.style.transform =
-        'translate3d(' + (this.x - this.frameW / 2).toFixed(1) + 'px,' + (this.y - this.frameH).toFixed(1) + 'px,0)' +
+        'translate3d(' + (this.x + this.shakeX - this.frameW / 2).toFixed(1) + 'px,' + (this.y - this.frameH).toFixed(1) + 'px,0)' +
         ' rotate(' + this.rotation.toFixed(3) + 'rad) scale(' + (this.facing * s) + ',' + s + ')';
       this.el.style.zIndex = String(Math.round(this.y));
 
@@ -1580,6 +1651,67 @@
       } catch (err) {
         console.warn('[Reindeer] Snack SFX failed', err);
       }
+    }
+
+    // Snowball sounds: 'whoosh' on launch, 'thud' on impact. Respects sfxEnabled and sfxVolume; never throws.
+    playSnow(kind) {
+      try {
+        if (!this.cfg.sfxEnabled) return;
+        const volume = this.cfg.sfxVolume;
+        if (!(volume > 0) || this.active >= SFX_MAX_VOICES) return;
+        this.synthWith(volume, (ctx, out, t0) => (kind === 'whoosh' ? this.snowWhoosh(ctx, out, t0) : this.snowThud(ctx, out, t0)));
+      } catch (err) {
+        console.warn('[Reindeer] Snowball SFX failed', err);
+      }
+    }
+
+    noise(ctx, dest, t0, dur) {
+      if (!this.noiseBuf) {
+        this.noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+        const d = this.noiseBuf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      src.connect(dest);
+      src.start(t0, Math.random() * 0.5, dur);
+      src.onended = () => { try { src.disconnect(); } catch (e) { /* already gone */ } };
+    }
+
+    // Light airy whoosh: band-passed noise sweeping upward.
+    snowWhoosh(ctx, dest, t0) {
+      const dur = 0.35;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.value = 1.2;
+      bp.frequency.setValueAtTime(500, t0);
+      bp.frequency.exponentialRampToValueAtTime(2200, t0 + dur);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.5, t0 + 0.12);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      bp.connect(g);
+      g.connect(dest);
+      this.noise(ctx, bp, t0, dur);
+      setTimeout(() => { try { bp.disconnect(); g.disconnect(); } catch (e) { /* already gone */ } }, dur * 1000 + 200);
+      return dur;
+    }
+
+    // Soft punchy thud with a snowy poof on top.
+    snowThud(ctx, dest, t0) {
+      this.blip(ctx, dest, t0, 190, 55, 0.18, 0.9);
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(3000, t0);
+      lp.frequency.exponentialRampToValueAtTime(500, t0 + 0.2);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.55, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.2);
+      lp.connect(g);
+      g.connect(dest);
+      this.noise(ctx, lp, t0, 0.22);
+      setTimeout(() => { try { lp.disconnect(); g.disconnect(); } catch (e) { /* already gone */ } }, 500);
+      return 0.25;
     }
 
     // Wardrobe unlock chime. level: 'common' | 'rare' | 'ultra'. Respects sfxEnabled and sfxVolume.
@@ -1937,6 +2069,154 @@
   }
 
   // ---------------------------------------------------------------------------
+  // SnowFx: snowball projectiles, impact particles and orbiting dizzy stars.
+  // Everything is driven by World.update (one rAF loop), so a ball can track the target's live position.
+  // Snowballs + particles live in #snow-layer; dizzy stars live in the top #emote-layer (fx_emotes).
+  // ---------------------------------------------------------------------------
+  class SnowFx {
+    constructor(world, snowLayer, emoteLayer) {
+      this.world = world;
+      this.snowLayer = snowLayer;
+      this.emoteLayer = emoteLayer;
+      this.balls = [];
+      this.particles = [];
+      this.dizzy = new Map(); // Reindeer -> { el, stars, phase }
+    }
+
+    // Aim point: the head / upper body of a deer.
+    static aim(deer) {
+      return { x: deer.headX(), y: deer.y - deer.displayH() * 0.7 };
+    }
+
+    // Throws from `sender` (a Reindeer, or null = from a screen edge) at `target`. Returns false if refused.
+    throwAt(target, sender) {
+      if (!target || target.destroyed || this.balls.length >= SNOW_MAX_BALLS) return false;
+      const self = sender === target;
+      let from;
+      if (sender && !sender.destroyed) from = SnowFx.aim(sender);
+      else from = { x: Math.random() < 0.5 ? -20 : STAGE_W + 20, y: GROUND_Y - 80 };
+
+      const el = document.createElement('div');
+      el.className = 'snowball';
+      el.style.backgroundImage = cssUrl(SNOW_BALL_URI);
+      this.snowLayer.appendChild(el);
+      this.balls.push({
+        el, target, from, last: SnowFx.aim(target), t: 0, rot: 0,
+        duration: SNOW_FLIGHT_MIN_MS + Math.random() * (SNOW_FLIGHT_MAX_MS - SNOW_FLIGHT_MIN_MS),
+        arc: self ? SNOW_SELF_ARC_PX : SNOW_ARC_PX
+      });
+      if (this.world.sfx) this.world.sfx.playSnow('whoosh');
+      return true;
+    }
+
+    impact(x, y, target) {
+      if (this.world.sfx) this.world.sfx.playSnow('thud');
+      const n = SNOW_PARTICLES_MIN + Math.floor(Math.random() * (SNOW_PARTICLES_MAX - SNOW_PARTICLES_MIN + 1));
+      this.burst(x, y, n, 1);
+      if (target && !target.destroyed) {
+        target.hitBySnowball();
+        this.attachDizzy(target);
+        this.burst(x, y - 8, 4, 0.4); // brief snow specks
+      }
+    }
+
+    burst(x, y, count, speed) {
+      for (let i = 0; i < count; i++) {
+        if (this.particles.length >= SNOW_MAX_PARTICLES) return;
+        const el = document.createElement('div');
+        el.className = 'snow-particle' + (Math.random() < 0.35 ? ' ice' : '');
+        const size = 4 + Math.floor(Math.random() * 2) * 2;
+        el.style.width = el.style.height = size + 'px';
+        this.snowLayer.appendChild(el);
+        const ang = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.6; // mostly an upward fan
+        const v = (2 + Math.random() * 4) * speed;
+        this.particles.push({
+          el, size, x, y, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, life: 0, max: 450 + Math.random() * 350
+        });
+      }
+    }
+
+    attachDizzy(deer) {
+      if (this.dizzy.has(deer)) return; // already showing; hitBySnowball() refreshed the timer
+      const el = document.createElement('div');
+      el.className = 'dizzy-stars';
+      const stars = [0, 1, 2].map(() => {
+        const s = document.createElement('div');
+        s.className = 'dizzy-star';
+        s.style.backgroundImage = cssUrl(SNOW_STAR_URI);
+        el.appendChild(s);
+        return s;
+      });
+      this.emoteLayer.appendChild(el);
+      this.dizzy.set(deer, { el, stars, phase: Math.random() * Math.PI * 2 });
+    }
+
+    removeDizzy(deer) {
+      const fx = this.dizzy.get(deer);
+      if (!fx) return;
+      if (fx.el.parentNode) fx.el.parentNode.removeChild(fx.el);
+      this.dizzy.delete(deer);
+    }
+
+    update(delta) {
+      const ms = delta * 16.667;
+
+      for (let i = this.balls.length - 1; i >= 0; i--) {
+        const b = this.balls[i];
+        b.t += ms;
+        if (b.target && !b.target.destroyed) b.last = SnowFx.aim(b.target); // live tracking
+        const u = Math.min(1, b.t / b.duration);
+        const x = b.from.x + (b.last.x - b.from.x) * u;
+        const y = b.from.y + (b.last.y - b.from.y) * u - 4 * b.arc * u * (1 - u);
+        b.rot += ms * 0.9;
+        b.el.style.transform = 'translate3d(' + (x - SNOW_BALL_PX / 2).toFixed(1) + 'px,' + (y - SNOW_BALL_PX / 2).toFixed(1) +
+          'px,0) rotate(' + b.rot.toFixed(0) + 'deg)';
+        if (u >= 1) {
+          this.impact(b.last.x, b.last.y, b.target);
+          if (b.el.parentNode) b.el.parentNode.removeChild(b.el);
+          this.balls.splice(i, 1);
+        }
+      }
+
+      const g = SNOW_PARTICLE_GRAVITY * delta;
+      for (let i = this.particles.length - 1; i >= 0; i--) {
+        const p = this.particles[i];
+        p.life += ms;
+        if (p.life >= p.max) {
+          if (p.el.parentNode) p.el.parentNode.removeChild(p.el);
+          this.particles.splice(i, 1);
+          continue;
+        }
+        p.vy += g;
+        p.x += p.vx * delta;
+        p.y += p.vy * delta;
+        p.el.style.opacity = (1 - p.life / p.max).toFixed(2);
+        p.el.style.transform = 'translate3d(' + (p.x - p.size / 2).toFixed(1) + 'px,' + (p.y - p.size / 2).toFixed(1) + 'px,0)';
+      }
+
+      Array.from(this.dizzy.entries()).forEach(([deer, fx]) => {
+        if (deer.destroyed || deer.emotion !== 'dizzy') { this.removeDizzy(deer); return; }
+        fx.phase += ms * 0.008;
+        const cx = deer.x + deer.shakeX, cy = deer.y - deer.displayH() - 6;
+        fx.stars.forEach((star, i) => {
+          const a = fx.phase + (i * Math.PI * 2) / fx.stars.length;
+          star.style.opacity = (0.6 + 0.4 * Math.sin(a + 1.5)).toFixed(2);
+          star.style.transform = 'translate3d(' + (cx + Math.cos(a) * 26 - 7).toFixed(1) + 'px,' +
+            (cy + Math.sin(a) * 8 - 7).toFixed(1) + 'px,0)';
+        });
+      });
+    }
+
+    clear() {
+      this.balls.forEach((b) => { if (b.el.parentNode) b.el.parentNode.removeChild(b.el); });
+      this.particles.forEach((p) => { if (p.el.parentNode) p.el.parentNode.removeChild(p.el); });
+      this.balls = [];
+      this.particles = [];
+      Array.from(this.dizzy.keys()).forEach((d) => this.removeDizzy(d));
+    }
+  }
+
+  // ---------------------------------------------------------------------------
   // World: owns all reindeer and applies game events / commands to them
   // ---------------------------------------------------------------------------
   class World {
@@ -1952,6 +2232,7 @@
       this.effects = new Effects(layers.fx);
       this.reactions = new ReactionFx(layers.icons);
       this.snacks = new SnackManager(layers.snacks, this);
+      this.snow = new SnowFx(this, layers.snow, layers.emotes);
     }
 
     // Only called for freshly rolled deer, never for restored / re-entering ones.
@@ -2111,12 +2392,14 @@
       this.effects.clear();
       this.reactions.clear();
       this.snacks.clear();
+      this.snow.clear();
       this.sweatCount = 0;
     }
 
     update(delta) {
       Array.from(this.map.values()).forEach((deer) => deer.update(delta));
       this.snacks.update(delta);
+      this.snow.update(delta);
     }
   }
 
@@ -2151,6 +2434,10 @@
       this.seenTips = new Set();      // tip ids already processed (SE may redeliver)
       this.lastWardrobeAt = {};       // per-user cooldown for !wardrobe
       this.world.equippedFor = (login) => this.equippedOf(login);
+      this.hitQueue = [];        // FIFO of { sender, target } snowball throws
+      this.hitPending = new Set(); // senders with a throw in the queue (anti-spam: max 1 each)
+      this.lastHitAt = 0;        // Date.now() of the last queued throw
+      setInterval(() => this.processHits(), SNOW_POLL_MS);
     }
 
     // Single entry point for all-reindeer actions (redemptions and chat commands).
@@ -2206,8 +2493,50 @@
       this.triggerAction(type);
     }
 
+    // ---- snowballs: !reindeer hit <target> ----
+    // Target must be a deer currently on screen (leading @ and case ignored); otherwise null.
+    findHitTarget(raw) {
+      const key = lc(stripInvisible(raw)).trim().replace(/^@+/, '');
+      const deer = key ? this.world.map.get(key) : null;
+      return deer && !deer.destroyed && !deer.exiting ? deer : null;
+    }
+
+    handleHit(sender, rawTarget) {
+      const target = this.findHitTarget(rawTarget);
+      if (!target) return;                    // missing / unknown target: silently ignore
+      if (this.hitPending.has(sender)) return; // one pending throw per sender
+      this.hitPending.add(sender);
+      this.hitQueue.push({ sender, target: target.key });
+      this.processHits();
+    }
+
+    // At most one throw per SNOW_INTERVAL_MS. Jobs whose target left meanwhile are dropped without using the slot.
+    processHits() {
+      if (Date.now() - this.lastHitAt < SNOW_INTERVAL_MS) return;
+      while (this.hitQueue.length) {
+        const job = this.hitQueue.shift();
+        this.hitPending.delete(job.sender);
+        const target = this.findHitTarget(job.target);
+        if (!target) continue;
+        const from = this.world.map.get(job.sender) || null;
+        if (this.world.snow.throwAt(target, from && !from.destroyed ? from : null)) {
+          this.lastHitAt = Date.now();
+          return;
+        }
+      }
+    }
+
+    // Settings button: instant snowball at a random deer on screen, no queue / interval. Returns false when empty.
+    testHit() {
+      const deer = Array.from(this.world.map.values()).filter((d) => !d.destroyed && !d.exiting);
+      if (!deer.length) return false;
+      return this.world.snow.throwAt(pick(deer), null);
+    }
+
     // ---- reset (settings button) ----
     resetAll() {
+      this.hitQueue = [];
+      this.hitPending.clear();
       Object.keys(this.state).forEach((table) => {
         Object.keys(this.state[table]).forEach((k) => delete this.state[table][k]);
       });
@@ -2297,6 +2626,7 @@
       else if (sub === 'test') {
         if (lc(parts[2]) === 'mythic' && this.isBroadcaster(data)) this.spawnTestMythic();
       }
+      else if (sub === 'hit') this.handleHit(login, parts[2]);
       else if (this.chatActions[sub]) this.handleActionCommand(data, this.chatActions[sub]);
     }
 
@@ -2979,7 +3309,9 @@
       bubbles: document.getElementById('bubble-container'),
       fx: fxLayer,
       snacks: makeLayer('snack-layer'),
-      icons: makeLayer('icon-layer')
+      icons: makeLayer('icon-layer'),
+      snow: makeLayer('snow-layer'),
+      emotes: makeLayer('emote-layer')
     }, cfg, assets, sfx);
     const persister = createPersister(cfg.storeKey, isPrimary && loaded.ok, state);
     persisterRef = persister;
@@ -3153,6 +3485,8 @@
       } else if (d.event.field === 'resetDataBtn' || d.event.value === 'resetAllData') resetAllData();
       else if (d.event.field === 'testMythicBtn' || d.event.value === 'testSpawnMythic') {
         if (logic) logic.spawnTestMythic();
+      } else if (d.event.field === 'testHitBtn' || d.event.value === 'testSnowballHit') {
+        if (logic && !logic.testHit() && statusRef) statusRef.flash('Test Hit: no reindeer on screen yet.', true);
       } else if (d.event.field === 'testDropSnack' || d.event.value === 'Drop Random Snack') {
         if (logic) logic.dropSnack(); // OBS / editor test: no gacha, no saving
       } else if (d.event.field === 'exportBackup' || d.event.value === 'Export Backup JSON') {
