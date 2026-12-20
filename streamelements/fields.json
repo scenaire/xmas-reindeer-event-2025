@@ -1,0 +1,457 @@
+{
+  "broadcasterId": {
+    "type": "text",
+    "label": "Broadcaster user ID (numeric)",
+    "value": "",
+    "group": "1. Twitch EventSub (channel points)"
+  },
+  "twitchClientId": {
+    "type": "text",
+    "label": "Twitch application Client ID",
+    "value": "",
+    "group": "1. Twitch EventSub (channel points)"
+  },
+  "twitchOAuthToken": {
+    "type": "text",
+    "label": "User OAuth token (scope: channel:read:redemptions)",
+    "value": "",
+    "group": "1. Twitch EventSub (channel points)"
+  },
+  "isPrimaryInstance": {
+    "type": "checkbox",
+    "label": "Primary instance (saves data + connects to EventSub). Turn OFF on any duplicate overlay / second machine / browser tab.",
+    "value": true,
+    "group": "2. Instance & persistence"
+  },
+  "storeKey": {
+    "type": "text",
+    "label": "SE_API.store key (letters and digits only)",
+    "value": "reindeerGacha",
+    "group": "2. Instance & persistence"
+  },
+  "restoreOnLoad": {
+    "type": "checkbox",
+    "label": "Restore ALL saved reindeer when the widget loads (off = they appear on first chat/redeem)",
+    "value": false,
+    "group": "2. Instance & persistence"
+  },
+  "debugBadge": {
+    "type": "checkbox",
+    "label": "Show EventSub status badge (setup / debugging)",
+    "value": false,
+    "group": "2. Instance & persistence"
+  },
+  "resetDataBtn": {
+    "type": "button",
+    "label": "Reset All Data",
+    "value": "resetAllData",
+    "group": "2. Instance & persistence"
+  },
+  "exportBackup": {
+    "type": "button",
+    "label": "Export Backup (JSON)",
+    "value": "Export Backup JSON",
+    "group": "2. Instance & persistence"
+  },
+  "restoreJson": {
+    "type": "textarea",
+    "label": "Restore: paste the backup JSON here (from Export Backup)",
+    "value": "",
+    "group": "2. Instance & persistence"
+  },
+  "restoreConfirm": {
+    "type": "checkbox",
+    "label": "Restore: Yes, overwrite ALL current data with the pasted backup",
+    "value": false,
+    "group": "2. Instance & persistence"
+  },
+  "restoreBackup": {
+    "type": "button",
+    "label": "Restore Backup (JSON)",
+    "value": "Restore Backup JSON",
+    "group": "2. Instance & persistence"
+  },
+  "testMythicBtn": {
+    "type": "button",
+    "label": "Test Spawn Mythic",
+    "value": "testSpawnMythic",
+    "group": "2. Instance & persistence"
+  },
+  "inactivityMinutes": {
+    "type": "number",
+    "label": "Despawn a reindeer after N minutes without chat/redeem (0 = never)",
+    "value": 60,
+    "group": "3. Behaviour",
+    "min": 0,
+    "step": 1
+  },
+  "maxWishLength": {
+    "type": "number",
+    "label": "Max wish length (characters)",
+    "value": 200,
+    "group": "3. Behaviour",
+    "min": 1,
+    "max": 500,
+    "step": 1
+  },
+  "actionCommandCooldown": {
+    "type": "number",
+    "label": "Chat action commands (!reindeer left/right/jump/zero): global cooldown in seconds (0 = none)",
+    "value": 15,
+    "group": "3. Behaviour",
+    "min": 0,
+    "step": 1
+  },
+  "actionCommandsModOnly": {
+    "type": "checkbox",
+    "label": "Chat action commands: broadcaster and moderators only",
+    "value": false,
+    "group": "3. Behaviour"
+  },
+  "statsCooldown": {
+    "type": "number",
+    "label": "!reindeer stats: per-user cooldown in seconds (0 = none)",
+    "value": 10,
+    "group": "3. Behaviour",
+    "min": 0,
+    "step": 1
+  },
+  "frameCount": {
+    "type": "number",
+    "label": "Frames per sprite sheet (horizontal strip)",
+    "value": 6,
+    "group": "3. Behaviour",
+    "min": 1,
+    "max": 64,
+    "step": 1
+  },
+  "wishSeconds": {
+    "type": "number",
+    "label": "Wish bubble duration (seconds)",
+    "value": 15,
+    "group": "4. Timings & size",
+    "min": 1,
+    "step": 1
+  },
+  "tempMessageSeconds": {
+    "type": "number",
+    "label": "Temporary message duration (seconds)",
+    "value": 8,
+    "group": "4. Timings & size",
+    "min": 1,
+    "step": 1
+  },
+  "zeroGravitySeconds": {
+    "type": "number",
+    "label": "Zero gravity duration (seconds)",
+    "value": 30,
+    "group": "4. Timings & size",
+    "min": 1,
+    "step": 1
+  },
+  "nameTagSeconds": {
+    "type": "number",
+    "label": "Name tag visible time (seconds)",
+    "value": 10,
+    "group": "4. Timings & size",
+    "min": 1,
+    "step": 1
+  },
+  "bubbleFontSize": {
+    "type": "number",
+    "label": "Bubble font size (px)",
+    "value": 35,
+    "group": "4. Timings & size",
+    "min": 8,
+    "max": 120,
+    "step": 1
+  },
+  "msgDuplicate": {
+    "type": "text",
+    "label": "Duplicate / no upgrade (“Super salty deer!”)",
+    "value": "กวางเกลือเค็มป๋ี!",
+    "group": "5. In-stream messages (original Thai defaults, English meaning in each label)"
+  },
+  "msgNoRarity": {
+    "type": "text",
+    "label": "Switch failed (“No {rarity} deer yet...”) - keep {rarity}",
+    "value": "ยังไม่มีน้อง {rarity} เลย...",
+    "group": "5. In-stream messages (original Thai defaults, English meaning in each label)"
+  },
+  "msgWishDeleted": {
+    "type": "text",
+    "label": "Wish deleted (“Wish deleted!”)",
+    "value": "ลบคำอธิษฐานแล้วจ้า!",
+    "group": "5. In-stream messages (original Thai defaults, English meaning in each label)"
+  },
+  "msgNoWish": {
+    "type": "text",
+    "label": "Delete with no wish (“You haven't made a wish yet!”)",
+    "value": "ยังไม่ได้ขอพรเลยนะ!",
+    "group": "5. In-stream messages (original Thai defaults, English meaning in each label)"
+  },
+  "msgBye": {
+    "type": "text",
+    "label": "Goodbye lines separated by | (“Gotta go...|Sleepy now...|Bye bye!|ZZZzz..”)",
+    "value": "ไปก่อนนะ...|ง่วงแล้ว...|บายจ้า!|ZZZzz..",
+    "group": "5. In-stream messages (original Thai defaults, English meaning in each label)"
+  },
+  "msgComeback": {
+    "type": "text",
+    "label": "Wish shown when switching with no saved wish (“I'm back!”)",
+    "value": "กลับมาแล้ว!",
+    "group": "5. In-stream messages (original Thai defaults, English meaning in each label)"
+  },
+  "msgStats": {
+    "type": "text",
+    "label": "!reindeer stats message (“Rolled {rolls} times, collected {collected}/5 deer ({pityLeft} rolls until guaranteed 5-star!)”) - keep {rolls} {collected} {pityLeft}",
+    "value": "สุ่มไปแล้ว {rolls} ครั้ง สะสม {collected}/5 ตัว (อีก {pityLeft} โรลการันตี 5★!)",
+    "group": "5. In-stream messages (original Thai defaults, English meaning in each label)"
+  },
+  "commonIdle": {
+    "type": "image-input",
+    "label": "Common - idle sheet",
+    "value": "",
+    "group": "6. Reindeer sprites (horizontal strip; empty rarity falls back to Common)"
+  },
+  "commonWalk": {
+    "type": "image-input",
+    "label": "Common - walk sheet",
+    "value": "",
+    "group": "6. Reindeer sprites (horizontal strip; empty rarity falls back to Common)"
+  },
+  "uncommonIdle": {
+    "type": "image-input",
+    "label": "Uncommon - idle sheet",
+    "value": "",
+    "group": "6. Reindeer sprites (horizontal strip; empty rarity falls back to Common)"
+  },
+  "uncommonWalk": {
+    "type": "image-input",
+    "label": "Uncommon - walk sheet",
+    "value": "",
+    "group": "6. Reindeer sprites (horizontal strip; empty rarity falls back to Common)"
+  },
+  "rareIdle": {
+    "type": "image-input",
+    "label": "Rare - idle sheet",
+    "value": "",
+    "group": "6. Reindeer sprites (horizontal strip; empty rarity falls back to Common)"
+  },
+  "rareWalk": {
+    "type": "image-input",
+    "label": "Rare - walk sheet",
+    "value": "",
+    "group": "6. Reindeer sprites (horizontal strip; empty rarity falls back to Common)"
+  },
+  "epicIdle": {
+    "type": "image-input",
+    "label": "Epic - idle sheet",
+    "value": "",
+    "group": "6. Reindeer sprites (horizontal strip; empty rarity falls back to Common)"
+  },
+  "epicWalk": {
+    "type": "image-input",
+    "label": "Epic - walk sheet",
+    "value": "",
+    "group": "6. Reindeer sprites (horizontal strip; empty rarity falls back to Common)"
+  },
+  "mythicIdle": {
+    "type": "image-input",
+    "label": "Mythic - idle sheet",
+    "value": "",
+    "group": "6. Reindeer sprites (horizontal strip; empty rarity falls back to Common)"
+  },
+  "mythicWalk": {
+    "type": "image-input",
+    "label": "Mythic - walk sheet",
+    "value": "",
+    "group": "6. Reindeer sprites (horizontal strip; empty rarity falls back to Common)"
+  },
+  "bubbleBoxDefault": {
+    "type": "image-input",
+    "label": "Bubble box - Default",
+    "value": "",
+    "group": "7. Speech bubbles (empty theme falls back to Default)"
+  },
+  "bubbleTailDefault": {
+    "type": "image-input",
+    "label": "Bubble tail - Default",
+    "value": "",
+    "group": "7. Speech bubbles (empty theme falls back to Default)"
+  },
+  "bubbleBoxCloud": {
+    "type": "image-input",
+    "label": "Bubble box - Cloud",
+    "value": "",
+    "group": "7. Speech bubbles (empty theme falls back to Default)"
+  },
+  "bubbleTailCloud": {
+    "type": "image-input",
+    "label": "Bubble tail - Cloud",
+    "value": "",
+    "group": "7. Speech bubbles (empty theme falls back to Default)"
+  },
+  "bubbleBoxChaos": {
+    "type": "image-input",
+    "label": "Bubble box - Chaos",
+    "value": "",
+    "group": "7. Speech bubbles (empty theme falls back to Default)"
+  },
+  "bubbleTailChaos": {
+    "type": "image-input",
+    "label": "Bubble tail - Chaos",
+    "value": "",
+    "group": "7. Speech bubbles (empty theme falls back to Default)"
+  },
+  "bubbleBoxLove": {
+    "type": "image-input",
+    "label": "Bubble box - Love",
+    "value": "",
+    "group": "7. Speech bubbles (empty theme falls back to Default)"
+  },
+  "bubbleTailLove": {
+    "type": "image-input",
+    "label": "Bubble tail - Love",
+    "value": "",
+    "group": "7. Speech bubbles (empty theme falls back to Default)"
+  },
+  "bubbleBoxMoney": {
+    "type": "image-input",
+    "label": "Bubble box - Money",
+    "value": "",
+    "group": "7. Speech bubbles (empty theme falls back to Default)"
+  },
+  "bubbleTailMoney": {
+    "type": "image-input",
+    "label": "Bubble tail - Money",
+    "value": "",
+    "group": "7. Speech bubbles (empty theme falls back to Default)"
+  },
+  "sfxEnabled": {
+    "type": "checkbox",
+    "label": "Play a sound when a new Epic or Mythic reindeer is rolled",
+    "value": true,
+    "group": "8. Audio (Epic / Mythic SFX)"
+  },
+  "sfxVolume": {
+    "type": "slider",
+    "label": "SFX volume (0-100)",
+    "value": 60,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "group": "8. Audio (Epic / Mythic SFX)"
+  },
+  "epicSfxUrl": {
+    "type": "sound-input",
+    "label": "Custom Epic sound (optional, empty = built-in chime)",
+    "value": "",
+    "group": "8. Audio (Epic / Mythic SFX)"
+  },
+  "mythicSfxUrl": {
+    "type": "sound-input",
+    "label": "Custom Mythic sound (optional, empty = built-in fanfare)",
+    "value": "",
+    "group": "8. Audio (Epic / Mythic SFX)"
+  },
+  "testEpicSfx": {
+    "type": "button",
+    "label": "Test Epic SFX",
+    "value": "Play Epic Sound",
+    "group": "8. Audio (Epic / Mythic SFX)"
+  },
+  "testMythicSfx": {
+    "type": "button",
+    "label": "Test Mythic SFX",
+    "value": "Play Mythic Sound",
+    "group": "8. Audio (Epic / Mythic SFX)"
+  },
+  "feedRewardTitle": {
+    "type": "text",
+    "label": "Feed reward title (non-text Channel Points reward; case-insensitive, matches if the reward title contains it; empty = disabled)",
+    "value": "Feed Reindeer",
+    "group": "9. Feed / Snacks"
+  },
+  "maxSnacksOnScreen": {
+    "type": "number",
+    "label": "Max snacks on screen (the oldest uneaten snack fades out when exceeded)",
+    "value": 12,
+    "group": "9. Feed / Snacks",
+    "min": 1,
+    "max": 50,
+    "step": 1
+  },
+  "testDropSnack": {
+    "type": "button",
+    "label": "Test Drop Snack",
+    "value": "Drop Random Snack",
+    "group": "9. Feed / Snacks"
+  },
+  "heartIconUrl": {
+    "type": "image-input",
+    "label": "Heart Reaction Icon (optional)",
+    "value": "",
+    "group": "9. Feed / Snacks"
+  },
+  "dropletIconUrl": {
+    "type": "image-input",
+    "label": "Droplet Reaction Icon (optional)",
+    "value": "",
+    "group": "9. Feed / Snacks"
+  },
+  "exclamationIconUrl": {
+    "type": "image-input",
+    "label": "Exclamation (!) Reaction Icon (optional)",
+    "value": "",
+    "group": "9. Feed / Snacks"
+  },
+  "wardrobeEnabled": {
+    "type": "checkbox",
+    "label": "Enable the Wardrobe (tips unlock accessories)",
+    "value": true,
+    "group": "10. Wardrobe (Tips)"
+  },
+  "wardrobeTipMin": {
+    "type": "number",
+    "label": "Minimum tip for 1 random item (Common 88% / Rare 10% / Ultra 2%)",
+    "value": 20,
+    "group": "10. Wardrobe (Tips)",
+    "min": 0,
+    "step": 1
+  },
+  "wardrobeTipRare": {
+    "type": "number",
+    "label": "Tip for 1 guaranteed Rare+ item (Rare 75% / Ultra 25%)",
+    "value": 150,
+    "group": "10. Wardrobe (Tips)",
+    "min": 0,
+    "step": 1
+  },
+  "wardrobeTipUltra": {
+    "type": "number",
+    "label": "Tip for 1 guaranteed Ultra item (+ grand celebration)",
+    "value": 500,
+    "group": "10. Wardrobe (Tips)",
+    "min": 0,
+    "step": 1
+  },
+  "testTip20": {
+    "type": "button",
+    "label": "Test Tip 20฿",
+    "value": "testTip20",
+    "group": "10. Wardrobe (Tips)"
+  },
+  "testTip150": {
+    "type": "button",
+    "label": "Test Tip 150฿",
+    "value": "testTip150",
+    "group": "10. Wardrobe (Tips)"
+  },
+  "testTip500": {
+    "type": "button",
+    "label": "Test Tip 500฿ (Ultra)",
+    "value": "testTip500",
+    "group": "10. Wardrobe (Tips)"
+  }
+}
