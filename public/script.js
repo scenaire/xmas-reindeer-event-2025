@@ -1,6 +1,7 @@
 import { CONFIG, STATES } from './modules/Constants.js';
 import { AssetManager } from './modules/AssetManager.js';
 import { Reindeer } from './modules/Reindeer.js';
+import { SnowballSystem } from './modules/SnowballSystem.js';
 
 // ลดการสั่นสะเทือนของ PIXI
 PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST;
@@ -36,6 +37,17 @@ class ReindeerApp {
 
         this.app.stage.addChild(this.reindeerLayer);
         this.app.stage.addChild(this.uiLayer);
+
+        // ❄️ Snowball layers: projectiles/particles under the name tags, dizzy stars on top (fx_emotes)
+        this.fxLayer = new PIXI.Container();
+        this.fxEmotesLayer = new PIXI.Container();
+        this.app.stage.addChildAt(this.fxLayer, 1); // above reindeer, below uiLayer
+        this.app.stage.addChild(this.fxEmotesLayer);
+        this.snowballs = new SnowballSystem({
+            reindeerMap: this.reindeerMap,
+            fxLayer: this.fxLayer,
+            emotesLayer: this.fxEmotesLayer
+        });
 
         // ✅ Step สำคัญ: รอให้ฟอนต์และรูปโหลดเสร็จก่อน 100%!
         await document.fonts.ready;
@@ -189,6 +201,14 @@ class ReindeerApp {
                     }
                     break;
 
+                case 'HIT_REQUEST': // !reindeer hit <target>
+                    this.snowballs.enqueue(event.sender, event.target);
+                    break;
+
+                case 'HIT_TEST': // debug button: instant snowball at a random reindeer
+                    this.snowballs.testHit();
+                    break;
+
                 case 'DISMISS':
                     if (this.reindeerMap.has(ownerKey)) {
                         const reindeer = this.reindeerMap.get(ownerKey);
@@ -249,6 +269,7 @@ class ReindeerApp {
     }
 
     update(delta) {
+        this.snowballs.update(delta * 16.667);
         this.reindeerMap.forEach((reindeer, ownerKey) => {
             reindeer.update(delta);
             if (reindeer.nameTag) {

@@ -45,6 +45,13 @@ export class Reindeer extends PIXI.AnimatedSprite {
         //bubble
         this.bubble = null;
 
+        // Emotion hook for future modular layers (e.g. eye_dizzy): 'normal' | 'dizzy' | 'happy'
+        this.emotion = 'normal';
+        this.emotionTime = 0;   // ms left in the current non-normal emotion
+        this.shakeTime = 0;     // ms of horizontal shake left
+        this.shakeDuration = 0;
+        this.shakeAmp = 0;
+
         this.setupProperties();
 
         if (initialFrames.length > 1) this.play();
@@ -66,8 +73,14 @@ export class Reindeer extends PIXI.AnimatedSprite {
         if (this.destroyed) return;
         if (this.isRGB) { console.log("RGB Updating:", this.rgbHue); }
 
+        this.updateEmotion(delta * 16.667);
+
         // ✅ 2. แก้ไขการเช็คสถานะให้ตรงกับ Constants (STATES.ZERO_GRAVITY)
-        if (this.state === STATES.ZERO_GRAVITY) {
+        if (this.emotion === 'dizzy') {
+            // Dizzy: movement is paused (stand still, idle animation)
+            this.vx = 0;
+            this.updateAnimation('idle');
+        } else if (this.state === STATES.ZERO_GRAVITY) {
             this.handleZeroGravity(delta);
         } else if (this.state === STATES.FALLING) {
             this.handleFalling(delta);
@@ -115,6 +128,37 @@ export class Reindeer extends PIXI.AnimatedSprite {
 
         if (this.playing && this.textures && this.textures.length > 0 && this.textures[this.currentFrame]) {
             super.update(delta);
+        }
+    }
+
+    /** Hit by a snowball: dizzy for `duration` ms, shaking horizontally for the first `shakeMs`. */
+    hit(duration, shakeMs, amp) {
+        this.setEmotion('dizzy', duration);
+        this.shakeDuration = this.shakeTime = shakeMs;
+        this.shakeAmp = amp;
+    }
+
+    setEmotion(emotion, duration = 0) {
+        this.emotion = emotion;
+        this.emotionTime = emotion === 'normal' ? 0 : duration;
+    }
+
+    updateEmotion(ms) {
+        if (this.emotion !== 'normal') {
+            this.emotionTime -= ms;
+            if (this.emotionTime <= 0) {
+                this.setEmotion('normal');
+                this.shakeTime = 0;
+            }
+        }
+        // shakeX via pivot so it never fights the movement code that owns this.x
+        if (this.shakeTime > 0) {
+            this.shakeTime -= ms;
+            const elapsed = this.shakeDuration - Math.max(0, this.shakeTime);
+            const decay = Math.max(0, this.shakeTime) / this.shakeDuration;
+            this.pivot.x = (Math.sin(elapsed * 0.06) * this.shakeAmp * decay) / Math.abs(this.scale.x || 1);
+        } else if (this.pivot.x !== 0) {
+            this.pivot.x = 0;
         }
     }
 

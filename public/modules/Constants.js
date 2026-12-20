@@ -56,6 +56,29 @@ export const CONFIG = {
         PADDING: 5,
     },
 
+    // --- ❄️ Snowball (!reindeer hit) ---
+    SNOWBALL: {
+        THROW_INTERVAL: 5000,   // ms between queued throws
+        FLIGHT_MIN: 500,        // ms
+        FLIGHT_MAX: 700,        // ms
+        ARC_HEIGHT: 140,        // base arc height (px)
+        SELF_ARC_HEIGHT: 420,   // high toss when hitting yourself (px)
+        SCALE: 3,
+        DIZZY_DURATION: 2500,   // ms
+        SHAKE_DURATION: 400,    // ms
+        SHAKE_AMPLITUDE: 6,     // px
+        PARTICLE_MIN: 6,
+        PARTICLE_MAX: 10,
+        PARTICLE_GRAVITY: 0.25,
+        MAX_PARTICLES: 150      // hard cap so mass hits stay cheap
+    },
+
+    // --- 🔊 Synth SFX (Web Audio). Override with ?mute=1 / ?volume=0.5 ---
+    SFX: {
+        MUTED: false,
+        VOLUME: 0.6
+    },
+
     // --- 📂 Asset Paths ---
     ASSETS: {
         BASE_PATH: './assets/',

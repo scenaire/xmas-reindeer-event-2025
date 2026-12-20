@@ -14,6 +14,7 @@ import { GachaManager } from './src/backend/GachaManager.js';
 import { TwitchService } from './src/backend/TwitchService.js';
 import { RewardHandler } from './src/backend/RewardHandler.js';
 import { PresenceManager } from './src/backend/PresenceManager.js';
+import { parseHitTarget } from './src/backend/parseHitTarget.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -89,6 +90,13 @@ chatClient.on('message', (channel, tags, message, self) => {
                     owner: owner
                 });
                 break;
+            case 'hit': {
+                // !reindeer hit <target>  (queue / validation happen on the screen client)
+                const target = parseHitTarget(args);
+                if (!target) break; // missing target -> silently ignore
+                io.emit('game_event', { type: 'HIT_REQUEST', sender: owner, target });
+                break;
+            }
             default:
                 console.log(`⚠️ Unknown subcommand: ${subcommand}`);
                 break;
@@ -133,6 +141,13 @@ app.get('/api/game-state', (req, res) => {
 });
 
 // Endpoint สำหรับดึงคนดูที่ออนไลน์ (Helper สำหรับ UI)
+// Debug: throw a snowball at a random on-screen reindeer (bypasses the queue).
+// e.g. curl -X POST http://localhost:3000/api/test-hit
+app.post('/api/test-hit', (req, res) => {
+    io.emit('game_event', { type: 'HIT_TEST' });
+    res.json({ ok: true });
+});
+
 app.get('/api/online-viewers', async (req, res) => {
     const viewers = await twitch.getOnlineViewers();
     res.json({ viewers: viewers ? Array.from(viewers) : [] });
