@@ -2197,7 +2197,7 @@
       Array.from(this.dizzy.entries()).forEach(([deer, fx]) => {
         if (deer.destroyed || deer.emotion !== 'dizzy') { this.removeDizzy(deer); return; }
         fx.phase += ms * 0.008;
-        const cx = deer.x + deer.shakeX, cy = deer.y - deer.displayH() - 6;
+        const cx = deer.x + deer.shakeX, cy = deer.y - deer.displayH() + 6; // just above the antlers
         fx.stars.forEach((star, i) => {
           const a = fx.phase + (i * Math.PI * 2) / fx.stars.length;
           star.style.opacity = (0.6 + 0.4 * Math.sin(a + 1.5)).toFixed(2);
