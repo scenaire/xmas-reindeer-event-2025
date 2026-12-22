@@ -10,21 +10,21 @@
   },
   "Hibiscus548": {
     "owner": "Hibiscus548",
-    "wish": "",
+    "wish": "ขอให้คุณพิมได้ช่วงที่ได้พักแบบเต็มที่ <img src=\"https://static-cdn.jtvnw.net/emoticons/v2/emotesv2_c48ca99e79994dadaf06c611dc244506/default/dark/3.0\" class=\"emote\">",
     "rarity": "Mythic",
     "image": "texture_4.png",
     "behavior": "glowing",
     "bubbleType": "default",
-    "timestamp": 1767203282386
+    "timestamp": 1769416754916
   },
   "Chanamnom": {
     "owner": "Chanamnom",
-    "wish": null,
-    "rarity": "Common",
-    "image": "texture_0.png",
-    "behavior": "normal",
-    "bubbleType": "default",
-    "timestamp": 1767199939525
+    "wish": "ขอให้คุณพิมพ่นคอยด้วยโพลโพลิส+แก้เจ็บคอ <img src=\"https://static-cdn.jtvnw.net/emoticons/v2/emotesv2_c48ca99e79994dadaf06c611dc244506/default/dark/3.0\" class=\"emote\"> ",
+    "rarity": "Epic",
+    "image": "texture_3.png",
+    "behavior": "brave",
+    "bubbleType": "chaos",
+    "timestamp": 1769975036132
   },
   "RayzLixztz": {
     "owner": "RayzLixztz",
@@ -46,21 +46,21 @@
   },
   "UltimateAlpaca_": {
     "owner": "UltimateAlpaca_",
-    "wish": "ขอให้เรื่องราวร้าย ๆ ผ่านไปไว ๆ <img src=\"https://static-cdn.jtvnw.net/emoticons/v2/emotesv2_c48ca99e79994dadaf06c611dc244506/default/dark/3.0\" class=\"emote\"> ",
+    "wish": "",
+    "rarity": "Rare",
+    "image": "texture_2.png",
+    "behavior": "shy",
+    "bubbleType": "default",
+    "timestamp": 1769244756228
+  },
+  "blackznowz": {
+    "owner": "blackznowz",
+    "wish": "",
     "rarity": "Uncommon",
     "image": "texture_1.png",
     "behavior": "normal",
     "bubbleType": "default",
-    "timestamp": 1767199987387
-  },
-  "blackznowz": {
-    "owner": "blackznowz",
-    "wish": "ขอให้คุณพิมมาสตรีมบ่อยๆ",
-    "rarity": "Common",
-    "image": "texture_0.png",
-    "behavior": "normal",
-    "bubbleType": "default",
-    "timestamp": 1767200092797
+    "timestamp": 1769245122395
   },
   "Riikame_": {
     "owner": "Riikame_",
@@ -74,20 +74,20 @@
   "lazyjenga": {
     "owner": "lazyjenga",
     "wish": "",
-    "rarity": "Mythic",
-    "image": "texture_4.png",
-    "behavior": "glowing",
+    "rarity": "Epic",
+    "image": "texture_3.png",
+    "behavior": "brave",
     "bubbleType": "default",
-    "timestamp": 1767204450429
+    "timestamp": 1767992474044
   },
   "Nutty1999x20": {
     "owner": "Nutty1999x20",
-    "wish": "ขอให้น้องแนร์ได้มาสตรีมบ่อยๆ",
-    "rarity": "Uncommon",
-    "image": "texture_1.png",
-    "behavior": "normal",
+    "wish": "",
+    "rarity": "Epic",
+    "image": "texture_3.png",
+    "behavior": "brave",
     "bubbleType": "default",
-    "timestamp": 1767200421888
+    "timestamp": 1770565998258
   },
   "PHONE__KUNG": {
     "owner": "PHONE__KUNG",
@@ -100,7 +100,7 @@
   },
   "Lookplatoo": {
     "owner": "Lookplatoo",
-    "wish": "",
+    "wish": "กกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกกก",
     "rarity": "Common",
     "image": "texture_0.png",
     "behavior": "normal",
@@ -151,5 +151,388 @@
     "behavior": "normal",
     "bubbleType": "default",
     "timestamp": 1767204356155
+  },
+  "arthitomaru": {
+    "owner": "arthitomaru",
+    "wish": " <img src=\"https://static-cdn.jtvnw.net/emoticons/v2/emotesv2_184a63b02ed3478194761126d1391313/default/dark/3.0\" class=\"emote\"> ",
+    "rarity": "Uncommon",
+    "image": "texture_1.png",
+    "behavior": "normal",
+    "bubbleType": "default",
+    "timestamp": 1767884753688
+  },
+  "元明": {
+    "owner": "元明",
+    "wish": "",
+    "rarity": "Common",
+    "image": "texture_0.png",
+    "behavior": "normal",
+    "bubbleType": "default",
+    "timestamp": 1767891319796
+  },
+  "yukinas4m4": {
+    "owner": "yukinas4m4",
+    "wish": "",
+    "rarity": "Epic",
+    "image": "texture_3.png",
+    "behavior": "brave",
+    "bubbleType": "default",
+    "timestamp": 1769416586849
+  },
+  "iAmZampa": {
+    "owner": "iAmZampa",
+    "wish": "ขอให้น้องแนร์มีความสุขมากๆๆ",
+    "rarity": "Uncommon",
+    "image": "texture_1.png",
+    "behavior": "normal",
+    "bubbleType": "love",
+    "timestamp": 1767895187794
+  },
+  "Dollar000": {
+    "owner": "Dollar000",
+    "wish": "",
+    "rarity": "Uncommon",
+    "image": "texture_1.png",
+    "behavior": "normal",
+    "bubbleType": "default",
+    "timestamp": 1767896810385
+  },
+  "cownele": {
+    "owner": "cownele",
+    "wish": "ขอให้คุณแนร์กินอิ่มนอนอุ่นได้พักได้ผ่อนมีความสุขและสนุกตลอดทั้งปี",
+    "rarity": "Common",
+    "image": "texture_0.png",
+    "behavior": "normal",
+    "bubbleType": "love",
+    "timestamp": 1767989459412
+  },
+  "AreyouArguide": {
+    "owner": "AreyouArguide",
+    "wish": "",
+    "rarity": "Common",
+    "image": "texture_0.png",
+    "behavior": "normal",
+    "bubbleType": "default",
+    "timestamp": 1769014912238
+  },
+  "EnterpriseA": {
+    "owner": "EnterpriseA",
+    "wish": "",
+    "rarity": "Common",
+    "image": "texture_0.png",
+    "behavior": "normal",
+    "bubbleType": "default",
+    "timestamp": 1769244742152
+  },
+  "florinavivian_": {
+    "owner": "florinavivian_",
+    "wish": "",
+    "rarity": "Common",
+    "image": "texture_0.png",
+    "behavior": "normal",
+    "bubbleType": "default",
+    "timestamp": 1769255524598
+  },
+  "karnnzxz": {
+    "owner": "karnnzxz",
+    "wish": "",
+    "rarity": "Common",
+    "image": "texture_0.png",
+    "behavior": "normal",
+    "bubbleType": "default",
+    "timestamp": 1769342784202
+  },
+  "bben_nim": {
+    "owner": "bben_nim",
+    "wish": "",
+    "rarity": "Uncommon",
+    "image": "texture_1.png",
+    "behavior": "normal",
+    "bubbleType": "default",
+    "timestamp": 1769342800955
+  },
+  "Luminarr_": {
+    "owner": "Luminarr_",
+    "wish": "",
+    "rarity": "Mythic",
+    "image": "texture_4.png",
+    "behavior": "glowing",
+    "bubbleType": "default",
+    "timestamp": 1769416784469
+  },
+  "g2garuda": {
+    "owner": "g2garuda",
+    "wish": "",
+    "rarity": "Mythic",
+    "image": "texture_4.png",
+    "behavior": "glowing",
+    "bubbleType": "default",
+    "timestamp": 1769416814784
+  },
+  "pangpond_kup": {
+    "owner": "pangpond_kup",
+    "wish": "",
+    "rarity": "Rare",
+    "image": "texture_2.png",
+    "behavior": "shy",
+    "bubbleType": "default",
+    "timestamp": 1769418406895
+  },
+  "MolinariaVtuber": {
+    "owner": "MolinariaVtuber",
+    "wish": "",
+    "rarity": "Common",
+    "image": "texture_0.png",
+    "behavior": "normal",
+    "bubbleType": "default",
+    "timestamp": 1769975068757
+  },
+  "Sinriria": {
+    "owner": "Sinriria",
+    "wish": "",
+    "rarity": "Uncommon",
+    "image": "texture_1.png",
+    "behavior": "normal",
+    "bubbleType": "default",
+    "timestamp": 1769975080212
+  },
+  "gaolud_00": {
+    "owner": "gaolud_00",
+    "wish": "",
+    "rarity": "Common",
+    "image": "texture_0.png",
+    "behavior": "normal",
+    "bubbleType": "default",
+    "timestamp": 1769975088943
+  },
+  "Mrbob_001": {
+    "owner": "Mrbob_001",
+    "wish": "",
+    "rarity": "Common",
+    "image": "texture_0.png",
+    "behavior": "normal",
+    "bubbleType": "default",
+    "timestamp": 1769975110069
+  },
+  "gaolad_00": {
+    "owner": "gaolad_00",
+    "wish": "",
+    "rarity": "Common",
+    "image": "texture_0.png",
+    "behavior": "normal",
+    "bubbleType": "default",
+    "timestamp": 1770316639437
+  },
+  "yul2ei": {
+    "owner": "yul2ei",
+    "wish": "",
+    "rarity": "Uncommon",
+    "image": "texture_1.png",
+    "behavior": "normal",
+    "bubbleType": "default",
+    "timestamp": 1770570795397
+  },
+  "Poom_Nekomari": {
+    "owner": "Poom_Nekomari",
+    "wish": "",
+    "rarity": "Common",
+    "image": "texture_0.png",
+    "behavior": "normal",
+    "bubbleType": "default",
+    "timestamp": 1770570806778
+  },
+  "LuckyRaccoonVT": {
+    "owner": "LuckyRaccoonVT",
+    "wish": "",
+    "rarity": "Common",
+    "image": "texture_0.png",
+    "behavior": "normal",
+    "bubbleType": "default",
+    "timestamp": 1770578920652
+  },
+  "nair_test": {
+    "owner": "nair_test",
+    "rarity": "Mythic",
+    "wish": "ขอให้โปรเจกต์ผ่านฉลุย!"
+  },
+  "user_0": {
+    "owner": "user_0",
+    "wish": "ขอให้โชคดี!",
+    "rarity": "Common",
+    "image": "texture_0.png",
+    "behavior": "normal",
+    "bubbleType": "money",
+    "timestamp": 1797582029572
+  },
+  "user_1": {
+    "owner": "user_1",
+    "wish": "ขอให้โชคดี!",
+    "rarity": "Epic",
+    "image": "texture_3.png",
+    "behavior": "brave",
+    "bubbleType": "money",
+    "timestamp": 1797582029579
+  },
+  "user_2": {
+    "owner": "user_2",
+    "wish": "ขอให้โชคดี!",
+    "rarity": "Common",
+    "image": "texture_0.png",
+    "behavior": "normal",
+    "bubbleType": "money",
+    "timestamp": 1797582029584
+  },
+  "user_3": {
+    "owner": "user_3",
+    "wish": "ขอให้โชคดี!",
+    "rarity": "Common",
+    "image": "texture_0.png",
+    "behavior": "normal",
+    "bubbleType": "money",
+    "timestamp": 1797582029589
+  },
+  "user_4": {
+    "owner": "user_4",
+    "wish": "ขอให้โชคดี!",
+    "rarity": "Common",
+    "image": "texture_0.png",
+    "behavior": "normal",
+    "bubbleType": "money",
+    "timestamp": 1797582029593
+  },
+  "user_5": {
+    "owner": "user_5",
+    "wish": "ขอให้โชคดี!",
+    "rarity": "Uncommon",
+    "image": "texture_1.png",
+    "behavior": "normal",
+    "bubbleType": "money",
+    "timestamp": 1797582029598
+  },
+  "user_6": {
+    "owner": "user_6",
+    "wish": "ขอให้โชคดี!",
+    "rarity": "Common",
+    "image": "texture_0.png",
+    "behavior": "normal",
+    "bubbleType": "money",
+    "timestamp": 1797582029604
+  },
+  "user_7": {
+    "owner": "user_7",
+    "wish": "ขอให้โชคดี!",
+    "rarity": "Uncommon",
+    "image": "texture_1.png",
+    "behavior": "normal",
+    "bubbleType": "money",
+    "timestamp": 1797582029609
+  },
+  "user_8": {
+    "owner": "user_8",
+    "wish": "ขอให้โชคดี!",
+    "rarity": "Common",
+    "image": "texture_0.png",
+    "behavior": "normal",
+    "bubbleType": "money",
+    "timestamp": 1797582029614
+  },
+  "user_9": {
+    "owner": "user_9",
+    "wish": "ขอให้โชคดี!",
+    "rarity": "Uncommon",
+    "image": "texture_1.png",
+    "behavior": "normal",
+    "bubbleType": "money",
+    "timestamp": 1797582029619
+  },
+  "user_10": {
+    "owner": "user_10",
+    "wish": "ขอให้โชคดี!",
+    "rarity": "Common",
+    "image": "texture_0.png",
+    "behavior": "normal",
+    "bubbleType": "money",
+    "timestamp": 1797582029624
+  },
+  "user_11": {
+    "owner": "user_11",
+    "wish": "ขอให้โชคดี!",
+    "rarity": "Uncommon",
+    "image": "texture_1.png",
+    "behavior": "normal",
+    "bubbleType": "money",
+    "timestamp": 1797582029629
+  },
+  "user_12": {
+    "owner": "user_12",
+    "wish": "ขอให้โชคดี!",
+    "rarity": "Uncommon",
+    "image": "texture_1.png",
+    "behavior": "normal",
+    "bubbleType": "money",
+    "timestamp": 1797582029634
+  },
+  "user_13": {
+    "owner": "user_13",
+    "wish": "ขอให้โชคดี!",
+    "rarity": "Common",
+    "image": "texture_0.png",
+    "behavior": "normal",
+    "bubbleType": "money",
+    "timestamp": 1797582029639
+  },
+  "user_14": {
+    "owner": "user_14",
+    "wish": "ขอให้โชคดี!",
+    "rarity": "Common",
+    "image": "texture_0.png",
+    "behavior": "normal",
+    "bubbleType": "money",
+    "timestamp": 1797582029646
+  },
+  "user_15": {
+    "owner": "user_15",
+    "wish": "ขอให้โชคดี!",
+    "rarity": "Common",
+    "image": "texture_0.png",
+    "behavior": "normal",
+    "bubbleType": "money",
+    "timestamp": 1797582029652
+  },
+  "user_16": {
+    "owner": "user_16",
+    "wish": "ขอให้โชคดี!",
+    "rarity": "Common",
+    "image": "texture_0.png",
+    "behavior": "normal",
+    "bubbleType": "money",
+    "timestamp": 1797582029657
+  },
+  "user_17": {
+    "owner": "user_17",
+    "wish": "ขอให้โชคดี!",
+    "rarity": "Common",
+    "image": "texture_0.png",
+    "behavior": "normal",
+    "bubbleType": "money",
+    "timestamp": 1797582029662
+  },
+  "user_18": {
+    "owner": "user_18",
+    "wish": "ขอให้โชคดี!",
+    "rarity": "Uncommon",
+    "image": "texture_1.png",
+    "behavior": "normal",
+    "bubbleType": "money",
+    "timestamp": 1797582029666
+  },
+  "user_19": {
+    "owner": "user_19",
+    "wish": "ขอให้โชคดี!",
+    "rarity": "Common",
+    "image": "texture_0.png",
+    "behavior": "normal",
+    "bubbleType": "money",
+    "timestamp": 1797582029671
   }
 }

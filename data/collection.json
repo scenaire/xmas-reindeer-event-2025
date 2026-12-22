@@ -5,10 +5,13 @@
   "hibiscus548": [
     "Rare",
     "Common",
-    "Mythic"
+    "Mythic",
+    "Uncommon"
   ],
   "chanamnom": [
-    "Common"
+    "Common",
+    "Uncommon",
+    "Epic"
   ],
   "rayzlixztz": [
     "Common",
@@ -21,10 +24,12 @@
   ],
   "ultimatealpaca_": [
     "Common",
-    "Uncommon"
+    "Uncommon",
+    "Rare"
   ],
   "blackznowz": [
-    "Common"
+    "Common",
+    "Uncommon"
   ],
   "riikame_": [
     "Common",
@@ -39,7 +44,9 @@
   ],
   "nutty1999x20": [
     "Uncommon",
-    "Common"
+    "Common",
+    "Rare",
+    "Epic"
   ],
   "phone__kung": [
     "Common"
@@ -51,7 +58,8 @@
     "Epic"
   ],
   "scarecrow_vpk": [
-    "Epic"
+    "Epic",
+    "Common"
   ],
   "rikoprushka": [
     "Uncommon"
@@ -62,6 +70,148 @@
     "Common"
   ],
   "bora_ice": [
+    "Common"
+  ],
+  "arthitomaru": [
+    "Uncommon",
+    "Common"
+  ],
+  "元明": [
+    "Common"
+  ],
+  "yukinas4m4": [
+    "Uncommon",
+    "Common",
+    "Epic",
+    "Rare"
+  ],
+  "iamzampa": [
+    "Uncommon"
+  ],
+  "dollar000": [
+    "Uncommon"
+  ],
+  "cownele": [
+    "Common"
+  ],
+  "areyouarguide": [
+    "Common"
+  ],
+  "enterprisea": [
+    "Common"
+  ],
+  "florinavivian_": [
+    "Common"
+  ],
+  "karnnzxz": [
+    "Common"
+  ],
+  "bben_nim": [
+    "Uncommon"
+  ],
+  "luminarr_": [
+    "Uncommon",
+    "Common",
+    "Rare",
+    "Epic",
+    "Mythic"
+  ],
+  "g2garuda": [
+    "Uncommon",
+    "Common",
+    "Mythic"
+  ],
+  "pangpond_kup": [
+    "Common",
+    "Uncommon",
+    "Rare"
+  ],
+  "molinariavtuber": [
+    "Common"
+  ],
+  "sinriria": [
+    "Uncommon"
+  ],
+  "gaolud_00": [
+    "Common"
+  ],
+  "mrbob_001": [
+    "Common"
+  ],
+  "gaolad_00": [
+    "Common"
+  ],
+  "yul2ei": [
+    "Uncommon",
+    "Common"
+  ],
+  "poom_nekomari": [
+    "Common"
+  ],
+  "luckyraccoonvt": [
+    "Common"
+  ],
+  "nair_test": [
+    "Mythic"
+  ],
+  "user_0": [
+    "Common"
+  ],
+  "user_1": [
+    "Epic"
+  ],
+  "user_2": [
+    "Common"
+  ],
+  "user_3": [
+    "Common"
+  ],
+  "user_4": [
+    "Common"
+  ],
+  "user_5": [
+    "Uncommon"
+  ],
+  "user_6": [
+    "Common"
+  ],
+  "user_7": [
+    "Uncommon"
+  ],
+  "user_8": [
+    "Common"
+  ],
+  "user_9": [
+    "Uncommon"
+  ],
+  "user_10": [
+    "Common"
+  ],
+  "user_11": [
+    "Uncommon"
+  ],
+  "user_12": [
+    "Uncommon"
+  ],
+  "user_13": [
+    "Common"
+  ],
+  "user_14": [
+    "Common"
+  ],
+  "user_15": [
+    "Common"
+  ],
+  "user_16": [
+    "Common"
+  ],
+  "user_17": [
+    "Common"
+  ],
+  "user_18": [
+    "Uncommon"
+  ],
+  "user_19": [
     "Common"
   ]
 }

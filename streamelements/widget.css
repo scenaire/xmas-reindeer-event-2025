@@ -43,6 +43,8 @@ body {
 #snack-layer,
 #fx-layer,
 #icon-layer,
+#snow-layer,
+#fx-emotes,
 #tag-layer,
 #bubble-container {
     position: absolute;
@@ -59,6 +61,8 @@ body {
 #reindeer-layer { z-index: 1; }
 #snack-layer { z-index: 2; }   /* snacks: just above the deer */
 #fx-layer { z-index: 20; }
+#snow-layer { z-index: 22; }   /* snowballs + impact particles */
+#fx-emotes { z-index: 27; }    /* topmost effect layer (dizzy stars); still below tags (50) and bubbles (100) */
 #icon-layer { z-index: 25; }   /* hearts, sparkles, ! and sweat drops: below tags (50) and bubbles (100) */
 #tag-layer { z-index: 50; }
 #bubble-container { z-index: 100; }
@@ -85,125 +89,22 @@ body {
     text-align: center;
 }
 
-/* ---------- Wardrobe accessories (children of .deer, so they flip with the deer's facing) ----------
-   Local order inside one deer: behind (0) < .sprite (1) < back (2) < neck (3) < head (4).
-   Structure: .gear (positioned, JS sets the frame-bob translateY) > .gear-fx (the ONLY element that
-   gets keyframe transforms) > content. Animations therefore never fight the flip or the bobbing. */
-.gear {
+/* ---------- Layered avatar canvases (children of .deer, so they flip / scale with the deer) ----------
+   Local order inside one deer: back canvas (wing_back, neck_back) 0 < .sprite (body) 1 < front canvas (eye, neck_front,
+   wing_front, head, face) 2. JS draws into them at the sprite's native frame size; CSS scales them with the sprite. */
+.layer-cv {
     position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
     user-select: none;
     image-rendering: pixelated;
     image-rendering: crisp-edges;
-    will-change: transform;
 }
-
-.gear-back { z-index: 2; }
-.gear-neck { z-index: 3; }
-.gear-head { z-index: 4; }
-.gear.layer-behind { z-index: 0; }   /* e.g. wings: under the sprite so they never cover the head or antlers */
-
-.gear-fx {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-}
-
-/* Custom art: a full-frame (48x48) PNG / GIF / WebP, or a sprite sheet, lines up with the sprite exactly. */
-.gear-full {
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-}
-
-.gear-img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    image-rendering: pixelated;
-    image-rendering: crisp-edges;
-}
-
-/* Horizontal sprite sheet: JS sets --frames and --dur (frames / fps). steps(N, jump-none) lands exactly on
-   each of the N frames (background-position 0%..100% with a N-times-wide background). */
-.gear-sheet {
-    width: 100%;
-    height: 100%;
-    background-repeat: no-repeat;
-    background-position: 0 0;
-    background-size: calc(var(--frames, 1) * 100%) 100%;
-    image-rendering: pixelated;
-    image-rendering: crisp-edges;
-    animation: gearSheet var(--dur, 0.8s) steps(var(--frames, 1), jump-none) infinite;
-}
-
-@keyframes gearSheet {
-    from { background-position: 0 0; }
-    to { background-position: 100% 0; }
-}
-
-/* Placeholders (emoji / SVG) are anchored per slot as % of the deer frame; the sprite faces right when unflipped
-   (so the BACK of the body is on the left). */
-.gear-ph .gear-glyph {
-    display: block;
-    font-size: 18px;
-    line-height: 1;
-    text-align: center;
-    font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
-    filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.35));
-}
-.gear-head.gear-ph { left: 52%; top: -4%; width: 40%; height: 40%; }
-.gear-neck.gear-ph { left: 50%; top: 38%; width: 30%; height: 30%; }
-.gear-back.gear-ph { left: 4%; top: 4%; width: 64%; height: 64%; }   /* gift bag / cape (in front of the body) */
-/* Wings are BEHIND the sprite, shifted toward the back / upper back so they peek out past the body. */
-.gear-item-angel_wings.gear-ph,
-.gear-item-crystal_wings.gear-ph { left: -24%; top: -14%; width: 82%; height: 72%; }
-
-/* ---------- Ultra-only animations (lightweight: transform / filter / opacity on the inner wrapper) ---------- */
-@keyframes gearFlutter {
-    0% { transform: scaleY(1) rotate(0deg); }
-    100% { transform: scaleY(0.86) rotate(-4deg); }
-}
-.fx-flutter {
-    transform-origin: 85% 65%;   /* hinge near the shoulder / back */
-    animation: gearFlutter 1.1s ease-in-out infinite alternate;
-}
-.gear-item-angel_wings .fx-flutter { filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.85)); }
-.gear-item-crystal_wings .fx-flutter { filter: drop-shadow(0 0 3px rgba(126, 232, 255, 0.9)); }
-
-@keyframes gearFloat {
-    from { transform: translateY(0); }
-    to { transform: translateY(-3px); }
-}
-.fx-float {
-    animation: gearFloat 2.4s ease-in-out infinite alternate;
-    filter: drop-shadow(0 0 3px rgba(255, 214, 120, 0.9));
-}
-
-@keyframes gearShimmer {
-    0%, 70%, 100% { filter: brightness(1) drop-shadow(0 0 0 rgba(255, 230, 140, 0)); }
-    85% { filter: brightness(1.5) drop-shadow(0 0 4px rgba(255, 235, 150, 0.95)); }
-}
-@keyframes gearGlint {
-    0%, 70%, 100% { opacity: 0; transform: scale(0.4); }
-    85% { opacity: 1; transform: scale(1); }
-}
-.fx-shimmer { animation: gearShimmer 3.4s ease-in-out infinite; }
-.fx-shimmer::after {
-    content: '\2726';
-    position: absolute;
-    right: 8%;
-    top: 4%;
-    font-size: 9px;
-    line-height: 1;
-    color: #fff;
-    opacity: 0;
-    animation: gearGlint 3.4s ease-in-out infinite;
-}
+.layer-back { z-index: 0; }
+.layer-front { z-index: 2; }
 
 /* ---------- Mythic: pulsing aura (drop-shadow keeps the pixels crisp; only a halo is added) ---------- */
 .deer.mythic .sprite {
@@ -341,8 +242,9 @@ body {
     text-shadow:
         -1.5px 0 #fff, 1.5px 0 #fff, 0 -1.5px #fff, 0 1.5px #fff,
         -1px -1px #fff, 1px -1px #fff, -1px 1px #fff, 1px 1px #fff;
-    will-change: transform, opacity;
 }
+/* Only a visible tag holds a compositor layer (the class is toggled together with visibility). */
+.name-tag.visible { will-change: transform, opacity; }
 
 /* ---------- Speech bubble ---------- */
 .wish-bubble {
@@ -464,4 +366,233 @@ body {
 
 #status.error {
     background: rgba(180, 20, 20, 0.9);
+}
+
+
+/* ---------- Snowball hit (!reindeer hit <user>) ---------- */
+.snowball {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
+    will-change: transform;
+    image-rendering: pixelated;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cg fill='%23bfe3f7'%3E%3Crect x='2' y='0' width='4' height='1'/%3E%3Crect x='1' y='1' width='6' height='1'/%3E%3Crect x='0' y='2' width='8' height='4'/%3E%3Crect x='1' y='6' width='6' height='1'/%3E%3Crect x='2' y='7' width='4' height='1'/%3E%3C/g%3E%3Cg fill='%238fc4e8'%3E%3Crect x='5' y='5' width='2' height='1'/%3E%3Crect x='4' y='6' width='2' height='1'/%3E%3Crect x='7' y='3' width='1' height='2'/%3E%3C/g%3E%3Cg fill='%23ffffff'%3E%3Crect x='2' y='1' width='3' height='1'/%3E%3Crect x='1' y='2' width='4' height='2'/%3E%3Crect x='2' y='4' width='2' height='1'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+.snow-px {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: #ffffff;
+    box-shadow: 1px 1px 0 #bfe3f7;
+    will-change: transform, opacity;
+}
+.snow-px.ice { background: #d4efff; }
+
+.dizzy-star {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 16px;
+    height: 16px;
+    will-change: transform;
+    image-rendering: pixelated;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cg fill='%23ffd23f'%3E%3Crect x='3' y='0' width='1' height='7'/%3E%3Crect x='0' y='3' width='7' height='1'/%3E%3Crect x='2' y='2' width='3' height='3'/%3E%3C/g%3E%3Cg fill='%23fff6b0'%3E%3Crect x='3' y='2' width='1' height='3'/%3E%3Crect x='2' y='3' width='3' height='1'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+/* ---------- Dodge / Crit / Freeze ---------- */
+.snowball.crit { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 8px rgba(255, 200, 90, 0.9)); }
+
+.fx-float, .fx-flake {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    white-space: nowrap;
+}
+.fx-float-text {
+    display: block;
+    font-family: 'Daydream';
+    font-weight: normal;
+    font-style: normal;
+    font-size: 18px;
+    line-height: 1;
+    letter-spacing: 1px;
+    image-rendering: pixelated;
+    -webkit-font-smoothing: none;
+    font-smooth: never;
+    animation: floatUp 1.1s ease-out forwards;
+}
+.fx-float-text.miss {
+    color: #4aa3df;
+    text-shadow:
+        -2px 0 #fff, 2px 0 #fff, 0 -2px #fff, 0 2px #fff,
+        -1.5px -1.5px #fff, 1.5px -1.5px #fff, -1.5px 1.5px #fff, 1.5px 1.5px #fff,
+        0 0 6px rgba(120, 205, 255, 0.9);
+}
+.fx-float-text.crit {
+    color: #ff5a2b;
+    font-size: 22px;
+    text-shadow:
+        -2px 0 #fff, 2px 0 #fff, 0 -2px #fff, 0 2px #fff,
+        -1.5px -1.5px #fff, 1.5px -1.5px #fff, -1.5px 1.5px #fff, 1.5px 1.5px #fff,
+        0 0 8px rgba(255, 190, 60, 0.95);
+    animation-name: critPop;
+}
+@keyframes floatUp {
+    0% { opacity: 0; transform: translateY(6px) scale(0.7); }
+    15% { opacity: 1; transform: translateY(0) scale(1.1); }
+    100% { opacity: 0; transform: translateY(-38px) scale(1); }
+}
+@keyframes critPop {
+    0% { opacity: 0; transform: translateY(6px) scale(0.5); }
+    18% { opacity: 1; transform: translateY(0) scale(1.45); }
+    35% { transform: translateY(-4px) scale(1.15); }
+    100% { opacity: 0; transform: translateY(-46px) scale(1.1); }
+}
+
+.fx-flake span {
+    display: block;
+    line-height: 1;
+    animation: flakeDrift 1.5s ease-out forwards;
+}
+@keyframes flakeDrift {
+    0% { opacity: 0; transform: translate(0, 4px) rotate(0deg); }
+    20% { opacity: 0.95; }
+    100% { opacity: 0; transform: translate(8px, -34px) rotate(160deg); }
+}
+
+/* Frozen: icy tint + glow on the deer element (sprite and both layer canvases together). A filter never alters the
+   element's transform, so scaleX(-1) flipping and canvas positioning are untouched. Buff glows are re-stated so they survive. */
+.deer.frozen {
+    filter: sepia(0.55) hue-rotate(165deg) saturate(2) brightness(1.2)
+        drop-shadow(0 0 4px #9fe6ff) drop-shadow(0 0 9px rgba(120, 205, 255, 0.85));
+}
+.deer.frozen.rush {
+    filter: sepia(0.55) hue-rotate(165deg) saturate(2) brightness(1.2)
+        drop-shadow(0 0 7px rgba(140, 220, 255, 0.95)) drop-shadow(0 0 4px rgba(255, 120, 190, 0.95));
+}
+.deer.frozen.giant {
+    filter: sepia(0.55) hue-rotate(165deg) saturate(2) brightness(1.2)
+        drop-shadow(0 0 7px rgba(140, 220, 255, 0.95)) drop-shadow(0 0 5px rgba(255, 215, 90, 0.95));
+}
+.deer.frozen.rush.giant {
+    filter: sepia(0.55) hue-rotate(165deg) saturate(2) brightness(1.2)
+        drop-shadow(0 0 7px rgba(140, 220, 255, 0.95)) drop-shadow(0 0 5px rgba(255, 170, 140, 0.95));
+}
+
+/* Temporary nameplate accents: icy blue for the thrower, soft coral for the dizzy target. */
+.name-tag.hl-throw {
+    color: #1c5b8a;
+    text-shadow:
+        -1.5px 0 #fff, 1.5px 0 #fff, 0 -1.5px #fff, 0 1.5px #fff,
+        0 0 6px #9fe0ff, 0 0 12px rgba(120, 205, 255, 0.95);
+}
+.name-tag.hl-hit {
+    color: #9c2f28;
+    text-shadow:
+        -1.5px 0 #fff, 1.5px 0 #fff, 0 -1.5px #fff, 0 1.5px #fff,
+        0 0 6px #ff9a8c, 0 0 12px rgba(255, 110, 96, 0.95);
+}
+
+
+/* ---------- Raid Stampede Parade (low-res pixel-art canvas flag) ---------- */
+.raid-flag-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    user-select: none;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    will-change: transform;
+}
+
+/* ---------- Snow Toast (pixel-art "sender -> target" notice) ----------
+   Mounted in a fixed overlay OUTSIDE the scaled stage; #toast-anchor is placed by left / top % and
+   centred + scaled via transform (set from the "Snow Toast" settings). Colours / font size come from CSS vars. */
+#toast-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    --toast-bg: #1b2a44;
+    --toast-border: #9fd8ff;
+    --toast-sender: #ffffff;
+    --toast-target: #ffb4a8;
+    --toast-accent: #9fd8ff;
+    --toast-font-size: 16px;
+}
+
+#toast-anchor {
+    position: absolute;
+    left: 50%;
+    top: 12%;
+    transform: translate(-50%, -50%);
+    transform-origin: center center;
+}
+
+/* Pixel-stepped RPG dialogue box: notched corners come from four 4px box-shadow bars (no border-radius). */
+.toast {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin: 4px;
+    opacity: 1;
+    visibility: visible;
+    padding: 12px 20px;
+    background: var(--toast-bg);
+    color: var(--toast-accent);
+    font-family: 'Daydream', sans-serif;
+    font-size: var(--toast-font-size);
+    line-height: 1;
+    white-space: nowrap;
+    image-rendering: pixelated;
+    box-shadow:
+        0 -4px 0 0 var(--toast-border),
+        0 4px 0 0 var(--toast-border),
+        -4px 0 0 0 var(--toast-border),
+        4px 0 0 0 var(--toast-border),
+        inset 0 4px 0 0 rgba(255, 255, 255, 0.12),
+        inset 0 -4px 0 0 rgba(0, 0, 0, 0.28),
+        0 12px 0 0 rgba(0, 0, 0, 0.3);
+    animation: toast-in 0.3s steps(5) backwards;
+}
+
+.toast.out { animation: toast-out 0.35s steps(4) forwards; }
+
+.toast .icon,
+.toast .arrow {
+    flex: none;
+    display: block;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.4));
+}
+
+.toast img.icon { height: 27px; width: auto; }
+
+.toast .who {
+    max-width: 22em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55);
+}
+.toast .who.sender { color: var(--toast-sender); }
+.toast .who.target { color: var(--toast-target); }
+.toast .self-msg {
+    color: var(--toast-accent);
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55);
+}
+
+@keyframes toast-in {
+    from { opacity: 0; transform: translateY(-24px) scale(0.9); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes toast-out {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(-16px); }
 }

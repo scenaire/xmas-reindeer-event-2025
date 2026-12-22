@@ -212,121 +212,121 @@
     "type": "image-input",
     "label": "Common - idle sheet",
     "value": "",
-    "group": "6. Reindeer sprites (horizontal strip; empty rarity falls back to Common)"
+    "group": "6. Reindeer sprites (horizontal strip; empty = loads the default from the Asset Base URL / jsDelivr, upload an image to override)"
   },
   "commonWalk": {
     "type": "image-input",
     "label": "Common - walk sheet",
     "value": "",
-    "group": "6. Reindeer sprites (horizontal strip; empty rarity falls back to Common)"
+    "group": "6. Reindeer sprites (horizontal strip; empty = loads the default from the Asset Base URL / jsDelivr, upload an image to override)"
   },
   "uncommonIdle": {
     "type": "image-input",
     "label": "Uncommon - idle sheet",
     "value": "",
-    "group": "6. Reindeer sprites (horizontal strip; empty rarity falls back to Common)"
+    "group": "6. Reindeer sprites (horizontal strip; empty = loads the default from the Asset Base URL / jsDelivr, upload an image to override)"
   },
   "uncommonWalk": {
     "type": "image-input",
     "label": "Uncommon - walk sheet",
     "value": "",
-    "group": "6. Reindeer sprites (horizontal strip; empty rarity falls back to Common)"
+    "group": "6. Reindeer sprites (horizontal strip; empty = loads the default from the Asset Base URL / jsDelivr, upload an image to override)"
   },
   "rareIdle": {
     "type": "image-input",
     "label": "Rare - idle sheet",
     "value": "",
-    "group": "6. Reindeer sprites (horizontal strip; empty rarity falls back to Common)"
+    "group": "6. Reindeer sprites (horizontal strip; empty = loads the default from the Asset Base URL / jsDelivr, upload an image to override)"
   },
   "rareWalk": {
     "type": "image-input",
     "label": "Rare - walk sheet",
     "value": "",
-    "group": "6. Reindeer sprites (horizontal strip; empty rarity falls back to Common)"
+    "group": "6. Reindeer sprites (horizontal strip; empty = loads the default from the Asset Base URL / jsDelivr, upload an image to override)"
   },
   "epicIdle": {
     "type": "image-input",
     "label": "Epic - idle sheet",
     "value": "",
-    "group": "6. Reindeer sprites (horizontal strip; empty rarity falls back to Common)"
+    "group": "6. Reindeer sprites (horizontal strip; empty = loads the default from the Asset Base URL / jsDelivr, upload an image to override)"
   },
   "epicWalk": {
     "type": "image-input",
     "label": "Epic - walk sheet",
     "value": "",
-    "group": "6. Reindeer sprites (horizontal strip; empty rarity falls back to Common)"
+    "group": "6. Reindeer sprites (horizontal strip; empty = loads the default from the Asset Base URL / jsDelivr, upload an image to override)"
   },
   "mythicIdle": {
     "type": "image-input",
     "label": "Mythic - idle sheet",
     "value": "",
-    "group": "6. Reindeer sprites (horizontal strip; empty rarity falls back to Common)"
+    "group": "6. Reindeer sprites (horizontal strip; empty = loads the default from the Asset Base URL / jsDelivr, upload an image to override)"
   },
   "mythicWalk": {
     "type": "image-input",
     "label": "Mythic - walk sheet",
     "value": "",
-    "group": "6. Reindeer sprites (horizontal strip; empty rarity falls back to Common)"
+    "group": "6. Reindeer sprites (horizontal strip; empty = loads the default from the Asset Base URL / jsDelivr, upload an image to override)"
   },
   "bubbleBoxDefault": {
     "type": "image-input",
     "label": "Bubble box - Default",
     "value": "",
-    "group": "7. Speech bubbles (empty theme falls back to Default)"
+    "group": "7. Speech bubbles (empty = loads the default from the Asset Base URL / jsDelivr, upload an image to override)"
   },
   "bubbleTailDefault": {
     "type": "image-input",
     "label": "Bubble tail - Default",
     "value": "",
-    "group": "7. Speech bubbles (empty theme falls back to Default)"
+    "group": "7. Speech bubbles (empty = loads the default from the Asset Base URL / jsDelivr, upload an image to override)"
   },
   "bubbleBoxCloud": {
     "type": "image-input",
     "label": "Bubble box - Cloud",
     "value": "",
-    "group": "7. Speech bubbles (empty theme falls back to Default)"
+    "group": "7. Speech bubbles (empty = loads the default from the Asset Base URL / jsDelivr, upload an image to override)"
   },
   "bubbleTailCloud": {
     "type": "image-input",
     "label": "Bubble tail - Cloud",
     "value": "",
-    "group": "7. Speech bubbles (empty theme falls back to Default)"
+    "group": "7. Speech bubbles (empty = loads the default from the Asset Base URL / jsDelivr, upload an image to override)"
   },
   "bubbleBoxChaos": {
     "type": "image-input",
     "label": "Bubble box - Chaos",
     "value": "",
-    "group": "7. Speech bubbles (empty theme falls back to Default)"
+    "group": "7. Speech bubbles (empty = loads the default from the Asset Base URL / jsDelivr, upload an image to override)"
   },
   "bubbleTailChaos": {
     "type": "image-input",
     "label": "Bubble tail - Chaos",
     "value": "",
-    "group": "7. Speech bubbles (empty theme falls back to Default)"
+    "group": "7. Speech bubbles (empty = loads the default from the Asset Base URL / jsDelivr, upload an image to override)"
   },
   "bubbleBoxLove": {
     "type": "image-input",
     "label": "Bubble box - Love",
     "value": "",
-    "group": "7. Speech bubbles (empty theme falls back to Default)"
+    "group": "7. Speech bubbles (empty = loads the default from the Asset Base URL / jsDelivr, upload an image to override)"
   },
   "bubbleTailLove": {
     "type": "image-input",
     "label": "Bubble tail - Love",
     "value": "",
-    "group": "7. Speech bubbles (empty theme falls back to Default)"
+    "group": "7. Speech bubbles (empty = loads the default from the Asset Base URL / jsDelivr, upload an image to override)"
   },
   "bubbleBoxMoney": {
     "type": "image-input",
     "label": "Bubble box - Money",
     "value": "",
-    "group": "7. Speech bubbles (empty theme falls back to Default)"
+    "group": "7. Speech bubbles (empty = loads the default from the Asset Base URL / jsDelivr, upload an image to override)"
   },
   "bubbleTailMoney": {
     "type": "image-input",
     "label": "Bubble tail - Money",
     "value": "",
-    "group": "7. Speech bubbles (empty theme falls back to Default)"
+    "group": "7. Speech bubbles (empty = loads the default from the Asset Base URL / jsDelivr, upload an image to override)"
   },
   "sfxEnabled": {
     "type": "checkbox",
@@ -453,5 +453,228 @@
     "label": "Test Tip 500฿ (Ultra)",
     "value": "testTip500",
     "group": "10. Wardrobe (Tips)"
+  },
+  "testHitBtn": {
+    "type": "button",
+    "label": "Test Hit (Snowball)",
+    "value": "testHitSnowball",
+    "group": "11. Snowball Hit"
+  },
+  "snowDodgePercent": {
+    "type": "number",
+    "label": "Dodge chance % (target jumps, snowball misses)",
+    "value": 15,
+    "min": 0,
+    "max": 100,
+    "group": "11. Snowball Hit"
+  },
+  "snowCritPercent": {
+    "type": "number",
+    "label": "Critical hit chance % (giant snowball, counts as 2 freeze hits)",
+    "value": 10,
+    "min": 0,
+    "max": 100,
+    "group": "11. Snowball Hit"
+  },
+  "testDodgeBtn": {
+    "type": "button",
+    "label": "Test Dodge (forced miss + jump + MISS!)",
+    "value": "testSnowDodge",
+    "group": "11. Snowball Hit"
+  },
+  "testCritBtn": {
+    "type": "button",
+    "label": "Test Crit (giant snowball + CRIT!)",
+    "value": "testSnowCrit",
+    "group": "11. Snowball Hit"
+  },
+  "testFreezeBtn": {
+    "type": "button",
+    "label": "Test Freeze (5 s frozen, then thaw + 10 s immunity)",
+    "value": "testSnowFreeze",
+    "group": "11. Snowball Hit"
+  },
+  "toastPreview": {
+    "type": "checkbox",
+    "label": "Preview Toast (keeps a sample visible while positioning / styling; turn OFF for stream)",
+    "value": false,
+    "group": "12. Snow Toast"
+  },
+  "testToastBtn": {
+    "type": "button",
+    "label": "Test Toast",
+    "value": "testToast",
+    "group": "12. Snow Toast"
+  },
+  "toastPosX": {
+    "type": "slider",
+    "label": "Horizontal position (% of screen width)",
+    "value": 50,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "group": "12. Snow Toast"
+  },
+  "toastPosY": {
+    "type": "slider",
+    "label": "Vertical position (% of screen height)",
+    "value": 12,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "group": "12. Snow Toast"
+  },
+  "toastScale": {
+    "type": "slider",
+    "label": "Scale",
+    "value": 1,
+    "min": 0.5,
+    "max": 2.5,
+    "step": 0.05,
+    "group": "12. Snow Toast"
+  },
+  "toastFontSize": {
+    "type": "number",
+    "label": "Font size (px, before scale)",
+    "value": 16,
+    "min": 8,
+    "max": 64,
+    "group": "12. Snow Toast"
+  },
+  "toastDuration": {
+    "type": "number",
+    "label": "Display time (seconds)",
+    "value": 3,
+    "min": 1,
+    "max": 30,
+    "step": 0.5,
+    "group": "12. Snow Toast"
+  },
+  "toastBgColor": {
+    "type": "colorpicker",
+    "label": "Box background",
+    "value": "#1b2a44",
+    "group": "12. Snow Toast"
+  },
+  "toastBorderColor": {
+    "type": "colorpicker",
+    "label": "Box border",
+    "value": "#9fd8ff",
+    "group": "12. Snow Toast"
+  },
+  "toastSenderColor": {
+    "type": "colorpicker",
+    "label": "Sender name",
+    "value": "#ffffff",
+    "group": "12. Snow Toast"
+  },
+  "toastTargetColor": {
+    "type": "colorpicker",
+    "label": "Target name",
+    "value": "#ffb4a8",
+    "group": "12. Snow Toast"
+  },
+  "toastAccentColor": {
+    "type": "colorpicker",
+    "label": "Icon, arrow and self-hit text",
+    "value": "#9fd8ff",
+    "group": "12. Snow Toast"
+  },
+  "toastIconUrl": {
+    "type": "text",
+    "label": "Custom icon image URL (https or data:image; empty = built-in pixel snowflake)",
+    "value": "",
+    "group": "12. Snow Toast"
+  },
+  "followDuration": {
+    "type": "number",
+    "label": "Follow duration (seconds before a follower detaches)",
+    "value": 60,
+    "min": 1,
+    "max": 600,
+    "group": "13. Reindeer Train (!reindeer follow)"
+  },
+  "testFollowTrainBtn": {
+    "type": "button",
+    "label": "Test Follow Train",
+    "value": "testFollowTrain",
+    "group": "13. Reindeer Train (!reindeer follow)"
+  },
+  "assetBaseUrl": {
+    "type": "text",
+    "label": "Asset base URL for wardrobe / masks / eyepatch / emote .webp files (https, trailing / optional; empty = jsDelivr scenaire/xmas-reindeer-event-2025@v1.0.0/streamelements/assets/)",
+    "value": "",
+    "group": "14. Layered Avatar (assets + test)"
+  },
+  "testLayerRarity": {
+    "type": "dropdown",
+    "label": "Test deer rarity (picks the head_alpha mask: Common/Uncommon/Rare share one, Epic and Mythic have their own)",
+    "value": "Common",
+    "options": {
+      "Common": "Common",
+      "Uncommon": "Uncommon",
+      "Rare": "Rare",
+      "Epic": "Epic",
+      "Mythic": "Mythic"
+    },
+    "group": "14. Layered Avatar (assets + test)"
+  },
+  "testOutfitBtn": {
+    "type": "button",
+    "label": "Test Outfit (Royal Cape + next head + next face)",
+    "value": "testOutfit",
+    "group": "14. Layered Avatar (assets + test)"
+  },
+  "testNeckBtn": {
+    "type": "button",
+    "label": "Test: next neck item (single-layer neck + head_alpha mask)",
+    "value": "testNeckNext",
+    "group": "14. Layered Avatar (assets + test)"
+  },
+  "testHeartBtn": {
+    "type": "button",
+    "label": "Test Emote: Heart",
+    "value": "testEmoteHeart",
+    "group": "14. Layered Avatar (assets + test)"
+  },
+  "testDizzyBtn": {
+    "type": "button",
+    "label": "Test Emote: Dizzy",
+    "value": "testEmoteDizzy",
+    "group": "14. Layered Avatar (assets + test)"
+  },
+  "testClearOutfitBtn": {
+    "type": "button",
+    "label": "Test: clear outfit",
+    "value": "testClearOutfit",
+    "group": "14. Layered Avatar (assets + test)"
+  },
+  "raidParadeEnabled": {
+    "type": "checkbox",
+    "label": "Enable Raid Stampede Parade (on raid-latest)",
+    "value": true,
+    "group": "15. Raid Parade"
+  },
+  "raidMinCount": {
+    "type": "number",
+    "label": "Min follower reindeer in raid parade",
+    "value": 4,
+    "min": 1,
+    "max": 30,
+    "group": "15. Raid Parade"
+  },
+  "raidMaxCount": {
+    "type": "number",
+    "label": "Max follower reindeer in raid parade",
+    "value": 12,
+    "min": 1,
+    "max": 30,
+    "group": "15. Raid Parade"
+  },
+  "testRaidBtn": {
+    "type": "button",
+    "label": "Test Raid Parade (FriendChannel, 15 viewers)",
+    "value": "testRaidParade",
+    "group": "15. Raid Parade"
   }
 }
