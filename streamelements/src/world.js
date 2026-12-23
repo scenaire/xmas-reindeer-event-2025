@@ -6,6 +6,7 @@ import { Effects, ReactionFx } from './systems/effects.js';
 import { SnackManager } from './systems/snacks.js';
 import { SnowFx, ToastFx } from './systems/snowball.js';
 import { RaidParade } from './systems/raid-parade.js';
+import { WardrobeToast } from './systems/wardrobe-toast.js';
 
 
 // ---------------------------------------------------------------------------
@@ -27,6 +28,14 @@ export class World {
     this.snow = new SnowFx(layers.snow, this);
     this.parade = new RaidParade(layers.deer, layers.emotes, assets, cfg);
     this.toasts = layers.toastOverlay ? new ToastFx(layers.toastOverlay, cfg.toast) : null;
+    // Own fixed overlay outside the scaled stage; created here so widget.html does not need to change.
+    let wtOverlay = document.getElementById('wardrobe-toast-overlay');
+    if (!wtOverlay) {
+      wtOverlay = document.createElement('div');
+      wtOverlay.id = 'wardrobe-toast-overlay';
+      document.body.appendChild(wtOverlay);
+    }
+    this.wardrobeToast = new WardrobeToast(wtOverlay, cfg.wardrobeToast, assets);
     this.emoteFx = new Map(); // transient emote-layer DOM effect -> removal timer id
   }
 
@@ -251,6 +260,7 @@ export class World {
     this.snow.clear();
     this.parade.clear();
     if (this.toasts) this.toasts.clear();
+    if (this.wardrobeToast) this.wardrobeToast.clear();
     this.sweatCount = 0;
   }
 

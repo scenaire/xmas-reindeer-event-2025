@@ -1,5 +1,5 @@
 // Image loader / cache for sprites and wardrobe art.
-import { EYEPATCH_DIR, EYE_EMOTES, HEAD_MASKS, RARITIES, WARDROBE_ITEMS } from '../config.js';
+import { EYEPATCH_DIR, EYE_EMOTES, HEAD_MASKS, RARITIES, TOAST_ART, WARDROBE_ITEMS } from '../config.js';
 import { lc } from '../utils/helpers.js';
 
 
@@ -9,7 +9,7 @@ import { lc } from '../utils/helpers.js';
 export class Assets {
   constructor(cfg) {
     this.cfg = cfg;
-    this.sheets = new Map(); // url -> { url, w, h, frames, frameW, frameH }
+    this.sheets = new Map(); // url -> { url, img, w, h, frames, frameW, frameH }
     this.gearImages = new Map(); // asset path (relative to cfg.assetBase) -> HTMLImageElement | null (failed)
   }
 
@@ -27,6 +27,7 @@ export class Assets {
     const paths = new Set(Object.values(HEAD_MASKS));
     RARITIES.forEach((r) => paths.add(EYEPATCH_DIR + lc(r) + '.webp'));
     Object.values(EYE_EMOTES).forEach((e) => paths.add(e.src));
+    Object.values(TOAST_ART).forEach((p) => paths.add(p)); // optional: a missing file is cached as null
     Object.values(WARDROBE_ITEMS).forEach((it) => [it.src, it.frontSrc, it.backSrc].forEach((p) => { if (p) paths.add(p); }));
     return Array.from(paths);
   }
@@ -67,7 +68,7 @@ export class Assets {
         if (ok && img.naturalWidth > 0) {
           const frames = this.cfg.frameCount;
           this.sheets.set(url, {
-            url, w: img.naturalWidth, h: img.naturalHeight, frames,
+            url, img, w: img.naturalWidth, h: img.naturalHeight, frames,
             frameW: img.naturalWidth / frames, frameH: img.naturalHeight
           });
         } else {

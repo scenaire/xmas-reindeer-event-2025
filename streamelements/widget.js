@@ -414,6 +414,7 @@
     love: { fontColor: "#ff4b82", bgColor: "#facde4" },
     money: { fontColor: "#a7690d", bgColor: "#ffeca1" }
   };
+  var TOAST_ART = { diorama: "toast/diorama_bg.webp", capsuleClosed: "toast/capsule_closed.webp" };
   var ASSET_CDN_TAG = "v1.0.0";
   var DEFAULT_ASSET_BASE = "https://cdn.jsdelivr.net/gh/scenaire/xmas-reindeer-event-2025@" + ASSET_CDN_TAG + "/streamelements/assets/";
   var DEFAULT_SPRITES = {};
@@ -482,6 +483,14 @@
         heart: reactionIconUrl(txt("heartIconUrl", "")),
         droplet: reactionIconUrl(txt("dropletIconUrl", "")),
         exclamation: reactionIconUrl(txt("exclamationIconUrl", ""))
+      },
+      wardrobeToast: {
+        enabled: fd.wardrobeToastEnabled !== false,
+        preview: fd.wardrobeToastPreview === true,
+        posX: Math.min(100, Math.max(0, num("wardrobeToastPosX", 50))),
+        posY: Math.min(100, Math.max(0, num("wardrobeToastPosY", 30))),
+        scale: Math.min(2.5, Math.max(0.5, num("wardrobeToastScale", 1))),
+        durationMs: Math.min(15, Math.max(2, num("wardrobeToastDuration", 5))) * 1e3
       },
       toast: {
         posX: Math.min(100, Math.max(0, num("toastPosX", 50))),
@@ -644,6 +653,7 @@
       const paths = new Set(Object.values(HEAD_MASKS));
       RARITIES.forEach((r) => paths.add(EYEPATCH_DIR + lc(r) + ".webp"));
       Object.values(EYE_EMOTES).forEach((e) => paths.add(e.src));
+      Object.values(TOAST_ART).forEach((p) => paths.add(p));
       Object.values(WARDROBE_ITEMS).forEach((it) => [it.src, it.frontSrc, it.backSrc].forEach((p) => {
         if (p) paths.add(p);
       }));
@@ -685,6 +695,7 @@
             const frames = this.cfg.frameCount;
             this.sheets.set(url, {
               url,
+              img,
               w: img.naturalWidth,
               h: img.naturalHeight,
               frames,
@@ -3283,6 +3294,288 @@
     }
   };
 
+  // streamelements/src/systems/wardrobe-toast.js
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  var OUT_MS = 350;
+  var CAPSULE_ROWS = [
+    "....oooooooo....",
+    "..ooRRRRRRRRoo..",
+    ".oRhhRRccRRRRRo.",
+    ".oRhRRRccRRRRRo.",
+    "oRRRRRRccRRRRRRo",
+    "oRRRRRRccRRRRRRo",
+    "oRRRRRRccRRRRRRo",
+    "oooooooooooooooo",
+    "occcccccccccccco",
+    "occRRccccccRRcco",
+    "occRRccccccRRcco",
+    "occcccccccccccso",
+    ".occcccccccccso.",
+    ".ooccccccccsoo..",
+    "...oooooooooo..."
+  ];
+  var BASE_ROWS = [
+    ".oooooooooooooooooo.",
+    "oWWWWWWWWWWWWWWWWWWo",
+    "oBBBBBBBBBBBBBBBBBBo",
+    "oBDBBBBBBBBBBBBBBDBo",
+    "oDDDDDDDDDDDDDDDDDDo",
+    ".oooooooooooooooooo."
+  ];
+  var CROWN_ROWS = [
+    "o.....o.....o",
+    "oo...ooo...oo",
+    "oGo.oGGGo.oGo",
+    "oGGoGGGGGoGGo",
+    "oGGGGGGGGGGGo",
+    "oGGGGGGGGGGGo",
+    "oGGGGGGGGGGGo",
+    "ooooooooooooo"
+  ];
+  var TAIL_ROWS = [16, 14, 12, 10, 8, 6, 4, 2].map((w) => {
+    const pad = ".".repeat((16 - w) / 2);
+    return pad + "o" + "c".repeat(w - 2) + "o" + pad;
+  });
+  var DIORAMA_PX = 3;
+  var SPARKLE_ROWS = ["..#..", "..#..", "#####", "..#..", "..#.."];
+  var FLAKE_ROWS = [".#.", "###", ".#."];
+  var PALETTE = {
+    o: "#352520",
+    R: "#c8505c",
+    h: "#f7f4f0",
+    c: "#f7f4f0",
+    s: "#e3d6c4",
+    W: "#f7f4f0",
+    B: "#b87c4b",
+    D: "#915832",
+    G: "#ffd84d",
+    "#": "currentColor"
+  };
+  var RARITY_CLASS = { common: "common", rare: "rare", ultra: "ultra" };
+  var WardrobeToast = class {
+    // overlay: the fixed #wardrobe-toast-overlay element; wcfg: cfg.wardrobeToast; assets: the preloaded Assets.
+    constructor(overlay, wcfg, assets) {
+      this.cfg = wcfg;
+      this.assets = assets;
+      this.overlay = overlay;
+      this.queue = [];
+      this.timers = [];
+      this.current = null;
+      this.previewEl = null;
+      this.anchor = document.createElement("div");
+      this.anchor.id = "wardrobe-toast-anchor";
+      this.anchor.style.left = wcfg.posX + "%";
+      this.anchor.style.top = wcfg.posY + "%";
+      this.anchor.style.transform = "translate(-50%, -50%) scale(" + wcfg.scale + ")";
+      overlay.appendChild(this.anchor);
+      this.showPreview();
+    }
+    // Crisp inline SVG from a bitmap: one <rect> per horizontal run of the same character.
+    pixelSvg(rows, px, className) {
+      const w = rows[0].length;
+      const h = rows.length;
+      const svg = document.createElementNS(SVG_NS, "svg");
+      svg.setAttribute("class", className);
+      svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+      svg.setAttribute("width", String(w * px));
+      svg.setAttribute("height", String(h * px));
+      svg.setAttribute("shape-rendering", "crispEdges");
+      rows.forEach((row, y) => {
+        const re = /([^.])\1*/g;
+        let m;
+        while (m = re.exec(row)) {
+          const rect = document.createElementNS(SVG_NS, "rect");
+          rect.setAttribute("x", String(m.index));
+          rect.setAttribute("y", String(y));
+          rect.setAttribute("width", String(m[0].length));
+          rect.setAttribute("height", "1");
+          rect.setAttribute("fill", PALETTE[m[1]] || "currentColor");
+          svg.appendChild(rect);
+        }
+      });
+      return svg;
+    }
+    div(cls, text) {
+      const el = document.createElement("div");
+      el.className = cls;
+      if (text !== void 0) el.textContent = text;
+      return el;
+    }
+    // Draws the idle frame 0 of the tipper's reindeer wearing the unlocked item on a 48x48 canvas, in the same
+    // layer order as avatar-renderer.js (back art, body, neck front with head mask / back front / head / face).
+    // Everything comes from the preloaded Assets, so the first paint is already complete. Null = nothing to draw.
+    renderAvatar(info) {
+      const assets = info.assets || this.assets;
+      const item = WARDROBE_ITEMS[info.itemId];
+      if (!assets || !item) return null;
+      const rarity = info.deerRarity || "Common";
+      const sheet = assets.getSheet(rarity, "idle");
+      const W = sheet && sheet.frameW || 48;
+      const H = sheet && sheet.frameH || 48;
+      const cv = document.createElement("canvas");
+      cv.className = "wt-avatar";
+      cv.width = W;
+      cv.height = H;
+      const ctx = cv.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      const off = (part) => Number(OFFSET_MAP.idle[part][0]) || 0;
+      const draw = (c, path, dy) => {
+        if (path) drawSheet(c, assets.gearImage(path), item.frames, 0, dy);
+      };
+      if (item.slot === "back" || item.slot === "neck") draw(ctx, item.backSrc, off(item.slot));
+      if (sheet && sheet.img) ctx.drawImage(sheet.img, 0, 0, W, H, 0, 0, W, H);
+      if (item.slot === "neck") {
+        const neckImg = assets.gearImage(item.frontSrc || item.src);
+        if (neckImg) {
+          const mask = assets.gearImage(HEAD_MASKS[rarity] || HEAD_MASKS.Common);
+          const m = layerScratch(W, H);
+          m.ctx.imageSmoothingEnabled = false;
+          m.ctx.globalCompositeOperation = "source-over";
+          m.ctx.clearRect(0, 0, W, H);
+          drawSheet(m.ctx, neckImg, item.frames, 0, off("neck"));
+          if (mask) {
+            m.ctx.globalCompositeOperation = "destination-out";
+            m.ctx.drawImage(mask, 0, off("head"));
+            m.ctx.globalCompositeOperation = "source-over";
+          }
+          ctx.drawImage(m.cv, 0, 0);
+        }
+      } else if (item.slot === "back") {
+        draw(ctx, item.frontSrc || item.src, off("back"));
+      } else {
+        draw(ctx, item.src, off(item.slot));
+      }
+      return cv;
+    }
+    // Copies a preloaded art image onto a canvas (synchronous, so the first paint is complete), shown at 3x.
+    artCanvas(img, cls) {
+      const cv = document.createElement("canvas");
+      cv.className = cls;
+      cv.width = img.naturalWidth;
+      cv.height = img.naturalHeight;
+      cv.getContext("2d").drawImage(img, 0, 0);
+      cv.style.width = img.naturalWidth * DIORAMA_PX + "px";
+      cv.style.height = img.naturalHeight * DIORAMA_PX + "px";
+      return cv;
+    }
+    // Builds one card. `play` = animated reveal; false = the static positioning sample.
+    build(info, play) {
+      const rarity = RARITY_CLASS[String(info.rarity || "common").toLowerCase()] || "common";
+      const card = this.div("wt-card" + (play ? " play" : " static"));
+      const assets = info.assets || this.assets;
+      const dioramaImg = assets ? assets.gearImage(TOAST_ART.diorama) : null;
+      const closedImg = assets ? assets.gearImage(TOAST_ART.capsuleClosed) : null;
+      if (dioramaImg) card.classList.add("has-diorama");
+      const bubbleWrap = this.div("wt-bubble-wrap");
+      const bubble = this.div("wt-bubble");
+      const inner = this.div("wt-bubble-in");
+      inner.appendChild(this.div("wt-user", info.user));
+      inner.appendChild(this.div("wt-line", info.isComplete ? "VIP! Wardrobe complete!" : "unlocked " + info.itemName + "!"));
+      bubble.appendChild(inner);
+      bubbleWrap.appendChild(bubble);
+      bubbleWrap.appendChild(this.pixelSvg(TAIL_ROWS, 4, "wt-tail"));
+      card.appendChild(bubbleWrap);
+      const stage = this.div("wt-stage");
+      stage.appendChild(this.div("wt-rays"));
+      if (dioramaImg) {
+        stage.style.width = dioramaImg.naturalWidth * DIORAMA_PX + "px";
+        stage.style.height = dioramaImg.naturalHeight * DIORAMA_PX + "px";
+        stage.appendChild(this.artCanvas(dioramaImg, "wt-diorama"));
+      } else {
+        stage.appendChild(this.pixelSvg(BASE_ROWS, 12, "wt-base"));
+      }
+      const capsule = this.div("wt-capsule");
+      const capsuleArt = closedImg ? this.artCanvas(closedImg, "wt-capsule-art") : this.pixelSvg(CAPSULE_ROWS, 8, "wt-capsule-art");
+      const capW = closedImg ? closedImg.naturalWidth * DIORAMA_PX : CAPSULE_ROWS[0].length * 8;
+      const capH = closedImg ? closedImg.naturalHeight * DIORAMA_PX : CAPSULE_ROWS.length * 8;
+      capsule.style.width = capW + "px";
+      capsule.style.height = capH + "px";
+      capsule.style.marginLeft = -capW / 2 + "px";
+      if (dioramaImg) capsule.style.marginTop = -capH / 2 + "px";
+      capsule.appendChild(capsuleArt);
+      stage.appendChild(capsule);
+      const reveal = this.div("wt-reveal");
+      const avatar = info.isComplete ? null : this.renderAvatar(info);
+      if (avatar) {
+        reveal.appendChild(avatar);
+      } else {
+        reveal.appendChild(this.pixelSvg(CROWN_ROWS, 10, "wt-crown"));
+      }
+      stage.appendChild(reveal);
+      [
+        ["wt-sp1", SPARKLE_ROWS, 5, "wt-sparkle"],
+        ["wt-sp2", SPARKLE_ROWS, 4, "wt-sparkle"],
+        ["wt-sp3", SPARKLE_ROWS, 3, "wt-sparkle"],
+        ["wt-fl1", FLAKE_ROWS, 4, "wt-flake"],
+        ["wt-fl2", FLAKE_ROWS, 3, "wt-flake"],
+        ["wt-fl3", FLAKE_ROWS, 3, "wt-flake"]
+      ].forEach(([cls, rows, px, base]) => {
+        const svg = this.pixelSvg(rows, px, base + " " + cls);
+        stage.appendChild(svg);
+      });
+      card.appendChild(stage);
+      const plaques = this.div("wt-plaques");
+      plaques.appendChild(this.div("wt-plaque wt-progress", info.ownedCount + " / " + info.totalCount));
+      plaques.appendChild(this.div("wt-plaque wt-rarity wt-r-" + rarity, rarity.toUpperCase()));
+      (dioramaImg ? stage : card).appendChild(plaques);
+      return card;
+    }
+    // Queues a reveal. Does nothing when the toast is disabled in the widget settings.
+    show(info) {
+      if (!this.cfg.enabled || !info) return;
+      this.queue.push(info);
+      if (!this.current) this.next();
+    }
+    next() {
+      this.timers = [];
+      const info = this.queue.shift();
+      if (!info) {
+        this.current = null;
+        this.showPreview();
+        return;
+      }
+      this.hidePreview();
+      const el = this.build(info, true);
+      this.current = el;
+      this.anchor.appendChild(el);
+      const total = this.cfg.durationMs;
+      this.timers.push(setTimeout(() => el.classList.add("out"), Math.max(0, total - OUT_MS)));
+      this.timers.push(setTimeout(() => {
+        if (el.parentNode) el.parentNode.removeChild(el);
+        this.current = null;
+        this.next();
+      }, total));
+    }
+    // Static sample for positioning / styling (settings checkbox). Hidden while a real card plays.
+    showPreview() {
+      if (!this.cfg.preview || this.previewEl || this.current) return;
+      this.previewEl = this.build({
+        user: "Viewer",
+        itemName: "Blue Headphones",
+        itemId: "blue_headphone",
+        deerRarity: "Common",
+        rarity: "Rare",
+        ownedCount: 12,
+        totalCount: 23,
+        isComplete: false
+      }, false);
+      this.anchor.appendChild(this.previewEl);
+    }
+    hidePreview() {
+      if (this.previewEl && this.previewEl.parentNode) this.previewEl.parentNode.removeChild(this.previewEl);
+      this.previewEl = null;
+    }
+    // Cancels every timer, drops the queue and removes the card (World.clear / Reset All Data).
+    clear() {
+      this.timers.forEach((id) => clearTimeout(id));
+      this.timers = [];
+      this.queue = [];
+      if (this.current && this.current.parentNode) this.current.parentNode.removeChild(this.current);
+      this.current = null;
+      this.showPreview();
+    }
+  };
+
   // streamelements/src/world.js
   var World = class {
     constructor(layers, cfg, assets, sfx2) {
@@ -3300,6 +3593,13 @@
       this.snow = new SnowFx(layers.snow, this);
       this.parade = new RaidParade(layers.deer, layers.emotes, assets, cfg);
       this.toasts = layers.toastOverlay ? new ToastFx(layers.toastOverlay, cfg.toast) : null;
+      let wtOverlay = document.getElementById("wardrobe-toast-overlay");
+      if (!wtOverlay) {
+        wtOverlay = document.createElement("div");
+        wtOverlay.id = "wardrobe-toast-overlay";
+        document.body.appendChild(wtOverlay);
+      }
+      this.wardrobeToast = new WardrobeToast(wtOverlay, cfg.wardrobeToast, assets);
       this.emoteFx = /* @__PURE__ */ new Map();
     }
     // Appends a transient effect to the emotes layer with a tracked removal timer and a hard cap.
@@ -3507,6 +3807,7 @@
       this.snow.clear();
       this.parade.clear();
       if (this.toasts) this.toasts.clear();
+      if (this.wardrobeToast) this.wardrobeToast.clear();
       this.sweatCount = 0;
     }
     update(delta) {
@@ -4183,22 +4484,35 @@
         this.saveWardrobe(login);
       }
       const deer = this.ensureWardrobeDeer(login, name);
-      const sfx2 = this.world.sfx;
+      const toast = this.world.wardrobeToast;
+      const deerRarity = deer && deer.data && deer.data.rarity ? deer.data.rarity : "Common";
       if (!item) {
         if (deer) {
           this.celebrate(deer, "grand");
-          deer.sayTemporary("\u{1F451} VIP! Wardrobe complete!", "love", 6e3);
+          if (!this.cfg.wardrobeToast.enabled) deer.sayTemporary("\u{1F451} VIP! Wardrobe complete!", "love", 6e3);
         }
-        if (sfx2) sfx2.playWardrobe("ultra");
+        if (toast) toast.show({ user: name, itemName: "", rarity: "Ultra", ownedCount: rec.owned.length, totalCount: WARDROBE_ITEM_IDS.length, isComplete: true });
         return;
       }
       const rarityKey = lc(item.rarity);
       if (deer) {
         deer.setGear(rec.equipped);
         this.celebrate(deer, tier === "ultra" ? "grand" : rarityKey);
-        deer.sayTemporary("\u{1F381} Unlocked " + item.name + "!", "cloud", 6e3);
+        if (!this.cfg.wardrobeToast.enabled) deer.sayTemporary("\u{1F381} Unlocked " + item.name + "!", "cloud", 6e3);
       }
-      if (sfx2) sfx2.playWardrobe(rarityKey);
+      if (toast) {
+        toast.show({
+          user: name,
+          itemName: item.name,
+          itemId: id,
+          assets: this.world.assets,
+          deerRarity,
+          rarity: item.rarity,
+          ownedCount: rec.owned.length,
+          totalCount: WARDROBE_ITEM_IDS.length,
+          isComplete: false
+        });
+      }
     }
     // !equip <item_id> | !unequip <head|neck|back|all> | !wardrobe
     handleWardrobeCommand(login, name, cmd, args) {

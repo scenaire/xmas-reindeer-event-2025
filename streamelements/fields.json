@@ -676,5 +676,52 @@
     "label": "Test Raid Parade (FriendChannel, 15 viewers)",
     "value": "testRaidParade",
     "group": "15. Raid Parade"
+  },
+  "wardrobeToastEnabled": {
+    "type": "checkbox",
+    "label": "Show the Gachapon reveal toast when a viewer unlocks a wardrobe item (silent)",
+    "value": true,
+    "group": "16. Wardrobe Toast (Gachapon)"
+  },
+  "wardrobeToastPreview": {
+    "type": "checkbox",
+    "label": "Preview Toast (keeps a static sample visible while positioning; turn OFF for stream)",
+    "value": false,
+    "group": "16. Wardrobe Toast (Gachapon)"
+  },
+  "wardrobeToastPosX": {
+    "type": "slider",
+    "label": "Horizontal position (% of screen width)",
+    "value": 50,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "group": "16. Wardrobe Toast (Gachapon)"
+  },
+  "wardrobeToastPosY": {
+    "type": "slider",
+    "label": "Vertical position (% of screen height)",
+    "value": 30,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "group": "16. Wardrobe Toast (Gachapon)"
+  },
+  "wardrobeToastScale": {
+    "type": "slider",
+    "label": "Toast scale",
+    "value": 1,
+    "min": 0.5,
+    "max": 2.5,
+    "step": 0.05,
+    "group": "16. Wardrobe Toast (Gachapon)"
+  },
+  "wardrobeToastDuration": {
+    "type": "number",
+    "label": "Seconds each reveal stays on screen (2-15)",
+    "value": 5,
+    "min": 2,
+    "max": 15,
+    "group": "16. Wardrobe Toast (Gachapon)"
   }
 }

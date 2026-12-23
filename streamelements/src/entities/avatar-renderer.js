@@ -7,7 +7,7 @@ import { lc } from '../utils/helpers.js';
 // sprite frame size changes). Safe to share: every composite is drawn and copied out synchronously.
 const layerScratchState = { cv: null, ctx: null };
 
-function layerScratch(w, h) {
+export function layerScratch(w, h) {
   if (!layerScratchState.cv) {
     layerScratchState.cv = document.createElement('canvas');
     layerScratchState.ctx = layerScratchState.cv.getContext('2d');
@@ -34,7 +34,7 @@ function itemFrame(item, now) {
 }
 
 // Draws frame `frame` of a horizontal sheet (frames side by side) at vertical offset dy. Missing image = no-op.
-function drawSheet(ctx, img, frames, frame, dy) {
+export function drawSheet(ctx, img, frames, frame, dy) {
   if (!img) return;
   const n = Math.max(1, frames || 1);
   const fw = Math.floor(img.naturalWidth / n);

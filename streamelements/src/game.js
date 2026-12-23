@@ -648,22 +648,29 @@ export class GameLogic {
       this.saveWardrobe(login);
     }
     const deer = this.ensureWardrobeDeer(login, name);
-    const sfx = this.world.sfx;
+    // Silent: StreamElements already plays its own tip alert, so no wardrobe sound here.
+    const toast = this.world.wardrobeToast;
+    const deerRarity = deer && deer.data && deer.data.rarity ? deer.data.rarity : 'Common';
     if (!item) { // everything owned: celebrate instead
       if (deer) {
         this.celebrate(deer, 'grand');
-        deer.sayTemporary('👑 VIP! Wardrobe complete!', 'love', 6000);
+        if (!this.cfg.wardrobeToast.enabled) deer.sayTemporary('👑 VIP! Wardrobe complete!', 'love', 6000); // the toast says it otherwise
       }
-      if (sfx) sfx.playWardrobe('ultra');
+      if (toast) toast.show({ user: name, itemName: '', rarity: 'Ultra', ownedCount: rec.owned.length, totalCount: WARDROBE_ITEM_IDS.length, isComplete: true });
       return;
     }
     const rarityKey = lc(item.rarity);
     if (deer) {
       deer.setGear(rec.equipped);
       this.celebrate(deer, tier === 'ultra' ? 'grand' : rarityKey);
-      deer.sayTemporary('🎁 Unlocked ' + item.name + '!', 'cloud', 6000);
+      if (!this.cfg.wardrobeToast.enabled) deer.sayTemporary('🎁 Unlocked ' + item.name + '!', 'cloud', 6000);
     }
-    if (sfx) sfx.playWardrobe(rarityKey);
+    if (toast) {
+      toast.show({
+        user: name, itemName: item.name, itemId: id, assets: this.world.assets, deerRarity,
+        rarity: item.rarity, ownedCount: rec.owned.length, totalCount: WARDROBE_ITEM_IDS.length, isComplete: false
+      });
+    }
   }
 
   // !equip <item_id> | !unequip <head|neck|back|all> | !wardrobe

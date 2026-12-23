@@ -333,6 +333,9 @@ export const BUBBLE_THEMES = {
 
 // Base URL of the wardrobe / mask / eyepatch / emote .webp files (jsDelivr by default). Always ends with "/".
 // The default only works once the streamelements/assets folder is committed and pushed to GitHub.
+// Optional Wardrobe Toast art (relative to the Asset base URL). Missing files fall back to the inline pixel art.
+export const TOAST_ART = { diorama: 'toast/diorama_bg.webp', capsuleClosed: 'toast/capsule_closed.webp' };
+
 const ASSET_CDN_TAG = 'v1.0.0'; // pinned release tag; bump it (and push the tag) when the assets change
 const DEFAULT_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/scenaire/xmas-reindeer-event-2025@' + ASSET_CDN_TAG + '/streamelements/assets/';
 
@@ -404,6 +407,14 @@ export function buildConfig(fd) {
       heart: reactionIconUrl(txt('heartIconUrl', '')),
       droplet: reactionIconUrl(txt('dropletIconUrl', '')),
       exclamation: reactionIconUrl(txt('exclamationIconUrl', ''))
+    },
+    wardrobeToast: {
+      enabled: fd.wardrobeToastEnabled !== false,
+      preview: fd.wardrobeToastPreview === true,
+      posX: Math.min(100, Math.max(0, num('wardrobeToastPosX', 50))),
+      posY: Math.min(100, Math.max(0, num('wardrobeToastPosY', 30))),
+      scale: Math.min(2.5, Math.max(0.5, num('wardrobeToastScale', 1))),
+      durationMs: Math.min(15, Math.max(2, num('wardrobeToastDuration', 5))) * 1000
     },
     toast: {
       posX: Math.min(100, Math.max(0, num('toastPosX', 50))),
