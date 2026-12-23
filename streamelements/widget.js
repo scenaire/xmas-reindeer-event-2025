@@ -414,8 +414,19 @@
     love: { fontColor: "#ff4b82", bgColor: "#facde4" },
     money: { fontColor: "#a7690d", bgColor: "#ffeca1" }
   };
-  var TOAST_ART = { diorama: "toast/diorama_bg.webp", capsuleClosed: "toast/capsule_closed.webp" };
-  var ASSET_CDN_TAG = "v1.0.0";
+  var TOAST_ART = {
+    diorama: "toast/diorama_bg.webp",
+    capsuleShadow: "toast/capsule_shadow.webp",
+    capsuleBottom: "toast/capsule_bottom.webp",
+    capsuleUpperClosed: "toast/capsule_upper_closed.webp",
+    capsuleUpperOpened: "toast/capsule_upper_opened.webp",
+    bowCommon: "toast/bow_common.webp",
+    bowRare: "toast/bow_rare.webp",
+    bowUltra: "toast/bow_ultra.webp",
+    iconWardrobe: "toast/icon_wardrobe.webp",
+    iconReindeer: "toast/icon_reindeer.webp"
+  };
+  var ASSET_CDN_TAG = "v1.0.3";
   var DEFAULT_ASSET_BASE = "https://cdn.jsdelivr.net/gh/scenaire/xmas-reindeer-event-2025@" + ASSET_CDN_TAG + "/streamelements/assets/";
   var DEFAULT_SPRITES = {};
   RARITIES.forEach((r) => {
@@ -3352,6 +3363,7 @@
     "#": "currentColor"
   };
   var RARITY_CLASS = { common: "common", rare: "rare", ultra: "ultra" };
+  var BOW_BY_RARITY = { common: TOAST_ART.bowCommon, rare: TOAST_ART.bowRare, ultra: TOAST_ART.bowUltra };
   var WardrobeToast = class {
     // overlay: the fixed #wardrobe-toast-overlay element; wcfg: cfg.wardrobeToast; assets: the preloaded Assets.
     constructor(overlay, wcfg, assets) {
@@ -3459,12 +3471,14 @@
       return cv;
     }
     // Builds one card. `play` = animated reveal; false = the static positioning sample.
+    // `info.mode` ('wardrobe' | 'reindeer', default 'wardrobe') picks the left-plaque icon.
     build(info, play) {
-      const rarity = RARITY_CLASS[String(info.rarity || "common").toLowerCase()] || "common";
+      const rarity = info.isComplete ? "ultra" : RARITY_CLASS[String(info.rarity || "common").toLowerCase()] || "common";
+      const mode = info.mode === "reindeer" ? "reindeer" : "wardrobe";
       const card = this.div("wt-card" + (play ? " play" : " static"));
       const assets = info.assets || this.assets;
-      const dioramaImg = assets ? assets.gearImage(TOAST_ART.diorama) : null;
-      const closedImg = assets ? assets.gearImage(TOAST_ART.capsuleClosed) : null;
+      const gear = (path) => assets ? assets.gearImage(path) : null;
+      const dioramaImg = gear(TOAST_ART.diorama);
       if (dioramaImg) card.classList.add("has-diorama");
       const bubbleWrap = this.div("wt-bubble-wrap");
       const bubble = this.div("wt-bubble");
@@ -3477,23 +3491,10 @@
       card.appendChild(bubbleWrap);
       const stage = this.div("wt-stage");
       stage.appendChild(this.div("wt-rays"));
-      if (dioramaImg) {
-        stage.style.width = dioramaImg.naturalWidth * DIORAMA_PX + "px";
-        stage.style.height = dioramaImg.naturalHeight * DIORAMA_PX + "px";
-        stage.appendChild(this.artCanvas(dioramaImg, "wt-diorama"));
-      } else {
-        stage.appendChild(this.pixelSvg(BASE_ROWS, 12, "wt-base"));
-      }
-      const capsule = this.div("wt-capsule");
-      const capsuleArt = closedImg ? this.artCanvas(closedImg, "wt-capsule-art") : this.pixelSvg(CAPSULE_ROWS, 8, "wt-capsule-art");
-      const capW = closedImg ? closedImg.naturalWidth * DIORAMA_PX : CAPSULE_ROWS[0].length * 8;
-      const capH = closedImg ? closedImg.naturalHeight * DIORAMA_PX : CAPSULE_ROWS.length * 8;
-      capsule.style.width = capW + "px";
-      capsule.style.height = capH + "px";
-      capsule.style.marginLeft = -capW / 2 + "px";
-      if (dioramaImg) capsule.style.marginTop = -capH / 2 + "px";
-      capsule.appendChild(capsuleArt);
-      stage.appendChild(capsule);
+      const appendLayer = (path, cls) => {
+        const img = gear(path);
+        if (img) stage.appendChild(this.artCanvas(img, "wt-layer " + cls));
+      };
       const reveal = this.div("wt-reveal");
       const avatar = info.isComplete ? null : this.renderAvatar(info);
       if (avatar) {
@@ -3501,7 +3502,29 @@
       } else {
         reveal.appendChild(this.pixelSvg(CROWN_ROWS, 10, "wt-crown"));
       }
-      stage.appendChild(reveal);
+      if (dioramaImg) {
+        stage.style.width = dioramaImg.naturalWidth * DIORAMA_PX + "px";
+        stage.style.height = dioramaImg.naturalHeight * DIORAMA_PX + "px";
+        stage.appendChild(this.artCanvas(dioramaImg, "wt-layer wt-diorama"));
+        appendLayer(TOAST_ART.capsuleShadow, "wt-cap-shadow");
+        appendLayer(mode === "reindeer" ? TOAST_ART.iconReindeer : TOAST_ART.iconWardrobe, "wt-plaque-icon");
+        appendLayer(TOAST_ART.capsuleUpperOpened, "wt-cap-open");
+        stage.appendChild(reveal);
+        appendLayer(TOAST_ART.capsuleBottom, "wt-cap-bottom");
+        appendLayer(TOAST_ART.capsuleUpperClosed, "wt-cap-closed");
+        appendLayer(BOW_BY_RARITY[rarity] || TOAST_ART.bowCommon, "wt-cap-bow");
+      } else {
+        stage.appendChild(this.pixelSvg(BASE_ROWS, 12, "wt-base"));
+        const capsule = this.div("wt-capsule");
+        const capW = CAPSULE_ROWS[0].length * 8;
+        const capH = CAPSULE_ROWS.length * 8;
+        capsule.style.width = capW + "px";
+        capsule.style.height = capH + "px";
+        capsule.style.marginLeft = -capW / 2 + "px";
+        capsule.appendChild(this.pixelSvg(CAPSULE_ROWS, 8, "wt-capsule-art"));
+        stage.appendChild(capsule);
+        stage.appendChild(reveal);
+      }
       [
         ["wt-sp1", SPARKLE_ROWS, 5, "wt-sparkle"],
         ["wt-sp2", SPARKLE_ROWS, 4, "wt-sparkle"],
@@ -3557,7 +3580,8 @@
         rarity: "Rare",
         ownedCount: 12,
         totalCount: 23,
-        isComplete: false
+        isComplete: false,
+        mode: "wardrobe"
       }, false);
       this.anchor.appendChild(this.previewEl);
     }

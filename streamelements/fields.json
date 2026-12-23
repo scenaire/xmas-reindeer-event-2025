@@ -602,7 +602,7 @@
   },
   "assetBaseUrl": {
     "type": "text",
-    "label": "Asset base URL for wardrobe / masks / eyepatch / emote .webp files (https, trailing / optional; empty = jsDelivr scenaire/xmas-reindeer-event-2025@v1.0.0/streamelements/assets/)",
+    "label": "Asset base URL for wardrobe / masks / eyepatch / emote .webp files (https, trailing / optional; empty = jsDelivr scenaire/xmas-reindeer-event-2025@v1.0.3/streamelements/assets/)",
     "value": "",
     "group": "14. Layered Avatar (assets + test)"
   },

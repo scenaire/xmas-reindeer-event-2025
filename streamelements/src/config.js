@@ -333,10 +333,22 @@ export const BUBBLE_THEMES = {
 
 // Base URL of the wardrobe / mask / eyepatch / emote .webp files (jsDelivr by default). Always ends with "/".
 // The default only works once the streamelements/assets folder is committed and pushed to GitHub.
-// Optional Wardrobe Toast art (relative to the Asset base URL). Missing files fall back to the inline pixel art.
-export const TOAST_ART = { diorama: 'toast/diorama_bg.webp', capsuleClosed: 'toast/capsule_closed.webp' };
+// Optional Wardrobe Toast art (10 aligned 128x88 layers, relative to the Asset base URL).
+// Missing files fail silently to null; if diorama is missing, the toast falls back to inline pixel SVG art.
+export const TOAST_ART = {
+  diorama: 'toast/diorama_bg.webp',
+  capsuleShadow: 'toast/capsule_shadow.webp',
+  capsuleBottom: 'toast/capsule_bottom.webp',
+  capsuleUpperClosed: 'toast/capsule_upper_closed.webp',
+  capsuleUpperOpened: 'toast/capsule_upper_opened.webp',
+  bowCommon: 'toast/bow_common.webp',
+  bowRare: 'toast/bow_rare.webp',
+  bowUltra: 'toast/bow_ultra.webp',
+  iconWardrobe: 'toast/icon_wardrobe.webp',
+  iconReindeer: 'toast/icon_reindeer.webp'
+};
 
-const ASSET_CDN_TAG = 'v1.0.0'; // pinned release tag; bump it (and push the tag) when the assets change
+const ASSET_CDN_TAG = 'v1.0.3'; // pinned release tag; bump it (and push the tag) when the assets change
 const DEFAULT_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/scenaire/xmas-reindeer-event-2025@' + ASSET_CDN_TAG + '/streamelements/assets/';
 
 

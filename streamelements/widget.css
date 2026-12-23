@@ -789,17 +789,52 @@ body {
 @keyframes wt-twinkle { 0% { opacity: 1; } 50% { opacity: 0.35; } 100% { opacity: 1; } }
 @keyframes wt-spin { to { transform: rotate(360deg); } }
 @keyframes wt-out { to { opacity: 0; transform: translateY(-14px); } }
-/* ---------- Diorama mode: toast/diorama_bg.webp (snowy base, open capsule and signs baked in, 3x) ----------
-   Tunable layout points (px, at 3x): capsule centre, where the avatar emerges, and the sign text boxes. */
+/* ---------- Diorama mode: 10 aligned 128x88 transparent layers stacked at 0,0 (3x pixelated) ---------- */
 .wt-card.has-diorama .wt-stage { margin-top: 10px; }
 .wt-card.has-diorama .wt-rays { top: 33%; }
-.wt-diorama { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
-.wt-card.has-diorama .wt-capsule { top: 87px; bottom: auto; }
+.wt-layer { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+
+/* Capsule shake (~450 ms): bottom + closed lid + rarity bow wobble in sync around the capsule base,
+   then closed lid hides while open lid appears behind the deer and the deer bounces out in front of it. */
+.wt-cap-bottom, .wt-cap-closed, .wt-cap-bow { transform-origin: 50% 68%; }
+.wt-card.has-diorama.play .wt-cap-bottom,
+.wt-card.has-diorama.play .wt-cap-bow { animation: wt-diorama-shake 0.45s ease-in-out both; }
+.wt-card.has-diorama.play .wt-cap-closed { animation: wt-diorama-closed 0.45s ease-in-out forwards; }
+.wt-card.has-diorama.play .wt-cap-open { animation: wt-diorama-show 0.01s 0.45s steps(1) both; }
+.wt-card.has-diorama.play .wt-reveal { animation: wt-bounce 0.7s 0.45s ease-out both; }
+.wt-card.has-diorama.static .wt-cap-closed { display: none; }
+
+@keyframes wt-diorama-shake {
+    0%   { transform: rotate(0deg); }
+    15%  { transform: rotate(-6deg); }
+    30%  { transform: rotate(6deg); }
+    45%  { transform: rotate(-5deg); }
+    60%  { transform: rotate(5deg); }
+    75%  { transform: rotate(-3deg); }
+    90%  { transform: rotate(2deg); }
+    100% { transform: rotate(0deg); }
+}
+@keyframes wt-diorama-closed {
+    0%   { opacity: 1; transform: rotate(0deg); }
+    15%  { opacity: 1; transform: rotate(-6deg); }
+    30%  { opacity: 1; transform: rotate(6deg); }
+    45%  { opacity: 1; transform: rotate(-5deg); }
+    60%  { opacity: 1; transform: rotate(5deg); }
+    75%  { opacity: 1; transform: rotate(-3deg); }
+    90%  { opacity: 1; transform: rotate(2deg); }
+    99%  { opacity: 1; transform: rotate(0deg); }
+    100% { opacity: 0; transform: rotate(0deg); }
+}
+@keyframes wt-diorama-show {
+    0%   { opacity: 0; }
+    100% { opacity: 1; }
+}
+
 .wt-card.has-diorama .wt-reveal { bottom: auto; top: -2px; }
 .wt-card.has-diorama .wt-plaques { position: absolute; inset: 0; margin: 0; display: block; }
 .wt-card.has-diorama .wt-plaque {
     position: absolute;
-    bottom: 20px;
+    bottom: 24px;
     width: 124px;
     min-width: 0;
     padding: 0;
@@ -808,5 +843,5 @@ body {
     font-size: 14px;
 }
 .wt-card.has-diorama .wt-plaque::before { display: none; }
-.wt-card.has-diorama .wt-progress { left: 8px; padding-left: 26px; width: 110px; }  /* clears the painted hanger */
-.wt-card.has-diorama .wt-rarity { right: 8px; padding-right: 22px; width: 110px; }  /* clears the holly */
+.wt-card.has-diorama .wt-progress { left: 3px; padding-left: 26px; width: 110px; }  /* clears icon_wardrobe / icon_reindeer */
+.wt-card.has-diorama .wt-rarity { right: -1px; padding-right: 22px; width: 110px; }  /* clears the holly */

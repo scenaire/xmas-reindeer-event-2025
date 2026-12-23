@@ -58,6 +58,7 @@ const PALETTE = {
 };
 
 const RARITY_CLASS = { common: 'common', rare: 'rare', ultra: 'ultra' };
+const BOW_BY_RARITY = { common: TOAST_ART.bowCommon, rare: TOAST_ART.bowRare, ultra: TOAST_ART.bowUltra };
 
 export class WardrobeToast {
   // overlay: the fixed #wardrobe-toast-overlay element; wcfg: cfg.wardrobeToast; assets: the preloaded Assets.
@@ -171,13 +172,15 @@ export class WardrobeToast {
   }
 
   // Builds one card. `play` = animated reveal; false = the static positioning sample.
+  // `info.mode` ('wardrobe' | 'reindeer', default 'wardrobe') picks the left-plaque icon.
   build(info, play) {
-    const rarity = RARITY_CLASS[String(info.rarity || 'common').toLowerCase()] || 'common';
+    const rarity = info.isComplete ? 'ultra' : (RARITY_CLASS[String(info.rarity || 'common').toLowerCase()] || 'common');
+    const mode = info.mode === 'reindeer' ? 'reindeer' : 'wardrobe';
     const card = this.div('wt-card' + (play ? ' play' : ' static'));
 
     const assets = info.assets || this.assets;
-    const dioramaImg = assets ? assets.gearImage(TOAST_ART.diorama) : null;
-    const closedImg = assets ? assets.gearImage(TOAST_ART.capsuleClosed) : null;
+    const gear = (path) => (assets ? assets.gearImage(path) : null);
+    const dioramaImg = gear(TOAST_ART.diorama);
     if (dioramaImg) card.classList.add('has-diorama');
 
     const bubbleWrap = this.div('wt-bubble-wrap');
@@ -192,24 +195,11 @@ export class WardrobeToast {
 
     const stage = this.div('wt-stage');
     stage.appendChild(this.div('wt-rays'));
-    if (dioramaImg) {
-      stage.style.width = dioramaImg.naturalWidth * DIORAMA_PX + 'px';
-      stage.style.height = dioramaImg.naturalHeight * DIORAMA_PX + 'px';
-      stage.appendChild(this.artCanvas(dioramaImg, 'wt-diorama'));
-    } else {
-      stage.appendChild(this.pixelSvg(BASE_ROWS, 12, 'wt-base'));
-    }
-    // Closed capsule (shakes, then hides): the optional art when present, else the inline SVG.
-    const capsule = this.div('wt-capsule');
-    const capsuleArt = closedImg ? this.artCanvas(closedImg, 'wt-capsule-art') : this.pixelSvg(CAPSULE_ROWS, 8, 'wt-capsule-art');
-    const capW = closedImg ? closedImg.naturalWidth * DIORAMA_PX : CAPSULE_ROWS[0].length * 8;
-    const capH = closedImg ? closedImg.naturalHeight * DIORAMA_PX : CAPSULE_ROWS.length * 8;
-    capsule.style.width = capW + 'px';
-    capsule.style.height = capH + 'px';
-    capsule.style.marginLeft = -capW / 2 + 'px';
-    if (dioramaImg) capsule.style.marginTop = -capH / 2 + 'px'; // centred on the diorama's capsule
-    capsule.appendChild(capsuleArt);
-    stage.appendChild(capsule);
+    const appendLayer = (path, cls) => {
+      const img = gear(path);
+      if (img) stage.appendChild(this.artCanvas(img, 'wt-layer ' + cls));
+    };
+
     const reveal = this.div('wt-reveal');
     const avatar = info.isComplete ? null : this.renderAvatar(info);
     if (avatar) {
@@ -217,7 +207,33 @@ export class WardrobeToast {
     } else {
       reveal.appendChild(this.pixelSvg(CROWN_ROWS, 10, 'wt-crown'));
     }
-    stage.appendChild(reveal);
+
+    if (dioramaImg) {
+      stage.style.width = dioramaImg.naturalWidth * DIORAMA_PX + 'px';
+      stage.style.height = dioramaImg.naturalHeight * DIORAMA_PX + 'px';
+      // 10-layer z-order (back -> front): static base -> open lid (behind deer) -> deer -> bottom + closed lid + bow (in front)
+      stage.appendChild(this.artCanvas(dioramaImg, 'wt-layer wt-diorama'));
+      appendLayer(TOAST_ART.capsuleShadow, 'wt-cap-shadow');
+      appendLayer(mode === 'reindeer' ? TOAST_ART.iconReindeer : TOAST_ART.iconWardrobe, 'wt-plaque-icon');
+      appendLayer(TOAST_ART.capsuleUpperOpened, 'wt-cap-open');
+      stage.appendChild(reveal);
+      appendLayer(TOAST_ART.capsuleBottom, 'wt-cap-bottom');
+      appendLayer(TOAST_ART.capsuleUpperClosed, 'wt-cap-closed');
+      appendLayer(BOW_BY_RARITY[rarity] || TOAST_ART.bowCommon, 'wt-cap-bow');
+    } else {
+      // Fallback when diorama_bg.webp is unavailable: inline pixel-art base + shaking SVG capsule.
+      stage.appendChild(this.pixelSvg(BASE_ROWS, 12, 'wt-base'));
+      const capsule = this.div('wt-capsule');
+      const capW = CAPSULE_ROWS[0].length * 8;
+      const capH = CAPSULE_ROWS.length * 8;
+      capsule.style.width = capW + 'px';
+      capsule.style.height = capH + 'px';
+      capsule.style.marginLeft = -capW / 2 + 'px';
+      capsule.appendChild(this.pixelSvg(CAPSULE_ROWS, 8, 'wt-capsule-art'));
+      stage.appendChild(capsule);
+      stage.appendChild(reveal);
+    }
+
     [['wt-sp1', SPARKLE_ROWS, 5, 'wt-sparkle'], ['wt-sp2', SPARKLE_ROWS, 4, 'wt-sparkle'], ['wt-sp3', SPARKLE_ROWS, 3, 'wt-sparkle'],
       ['wt-fl1', FLAKE_ROWS, 4, 'wt-flake'], ['wt-fl2', FLAKE_ROWS, 3, 'wt-flake'], ['wt-fl3', FLAKE_ROWS, 3, 'wt-flake']].forEach(([cls, rows, px, base]) => {
       const svg = this.pixelSvg(rows, px, base + ' ' + cls);
@@ -260,7 +276,8 @@ export class WardrobeToast {
   showPreview() {
     if (!this.cfg.preview || this.previewEl || this.current) return;
     this.previewEl = this.build({
-      user: 'Viewer', itemName: 'Blue Headphones', itemId: 'blue_headphone', deerRarity: 'Common', rarity: 'Rare', ownedCount: 12, totalCount: 23, isComplete: false
+      user: 'Viewer', itemName: 'Blue Headphones', itemId: 'blue_headphone', deerRarity: 'Common',
+      rarity: 'Rare', ownedCount: 12, totalCount: 23, isComplete: false, mode: 'wardrobe'
     }, false);
     this.anchor.appendChild(this.previewEl);
   }
