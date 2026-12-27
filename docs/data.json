@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T15:11:17.929Z",
+  "generatedAt": "2026-12-27T15:30:12.948Z",
   "gacha": {
     "fourStarHardPity": 30,
     "fiveStarSoftPity": 65,
@@ -79,6 +79,92 @@
     "reindeer": "assets/toast/icon_reindeer.webp",
     "wardrobe": "assets/toast/icon_wardrobe.webp"
   },
+  "offsetMap": {
+    "idle": {
+      "head": [
+        0,
+        1,
+        2,
+        2,
+        2,
+        1
+      ],
+      "face": [
+        0,
+        1,
+        2,
+        3,
+        2,
+        1
+      ],
+      "eye": [
+        0,
+        1,
+        2,
+        3,
+        2,
+        1
+      ],
+      "neck": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        0
+      ],
+      "back": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        0
+      ]
+    },
+    "walk": {
+      "head": [
+        0,
+        -1,
+        -2,
+        0,
+        -1,
+        -2
+      ],
+      "face": [
+        0,
+        -1,
+        -2,
+        0,
+        -1,
+        -2
+      ],
+      "eye": [
+        0,
+        -1,
+        -2,
+        0,
+        -1,
+        -2
+      ],
+      "neck": [
+        0,
+        -1,
+        -2,
+        0,
+        -1,
+        -2
+      ],
+      "back": [
+        0,
+        -1,
+        -2,
+        0,
+        -1,
+        -2
+      ]
+    }
+  },
   "reindeers": [
     {
       "id": "common",
@@ -91,7 +177,7 @@
         "th": "สุ่มตามเรทปกติ"
       },
       "description": {
-        "en": "A cozy classic reindeer — your first friend on the winter stage.",
+        "en": "A cozy classic reindeer, your first friend on the winter stage.",
         "th": "กวางเรนเดียร์คลาสสิกสุดอบอุ่น เพื่อนตัวแรกของคุณบนหน้าจอสตรีม"
       },
       "frames": 6,

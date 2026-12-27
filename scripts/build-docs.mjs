@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   GACHA,
+  OFFSET_MAP,
   RARITIES,
   RARITY_SCALE,
   SNACK_TIERS,
@@ -43,7 +44,7 @@ const weightSum = GACHA.WEIGHTS.reduce((sum, [, w]) => sum + w, 0);
 
 const RARITY_NOTES = {
   Common: {
-    en: 'A cozy classic reindeer — your first friend on the winter stage.',
+    en: 'A cozy classic reindeer, your first friend on the winter stage.',
     th: 'กวางเรนเดียร์คลาสสิกสุดอบอุ่น เพื่อนตัวแรกของคุณบนหน้าจอสตรีม'
   },
   Uncommon: {
@@ -314,6 +315,7 @@ const data = {
     glyphs: t.snacks.map((s) => s.glyph)
   })),
   icons,
+  offsetMap: OFFSET_MAP,
   reindeers,
   wardrobeSlots,
   wardrobeItems,
