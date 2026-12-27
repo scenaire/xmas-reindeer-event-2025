@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reindeer Event — Twitch Bot Guide</title>
+  <meta name="description" content="Browse all Twitch Reindeer bot commands, reindeer rarities, drop rates, and wardrobe accessories." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;600&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <img id="brand-icon-img" src="./assets/toast/icon_reindeer.webp" alt="" />
+        </div>
+        <div class="brand-text">
+          <h1>Reindeer Event Wiki</h1>
+          <p class="subtitle">Twitch chat commands, gacha rarities &amp; wardrobe catalog</p>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Search commands, rarities, or accessories..."
+          autocomplete="off"
+          aria-label="Search commands, reindeers, or wardrobe items"
+        />
+        <button id="search-clear" class="search-clear" type="button" hidden aria-label="Clear search">&times;</button>
+      </div>
+    </div>
+
+    <nav class="tab-bar" aria-label="Guide sections">
+      <div class="container tab-bar-inner">
+        <button class="tab-btn active" type="button" data-tab="commands" aria-selected="true">
+          <span>Commands</span>
+          <span class="tab-count" id="count-commands">0</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="reindeers" aria-selected="false">
+          <span>Reindeers</span>
+          <span class="tab-count" id="count-reindeers">0</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="wardrobe" aria-selected="false">
+          <span>Wardrobe</span>
+          <span class="tab-count" id="count-wardrobe">0</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <div id="search-banner" class="search-banner" hidden></div>
+
+    <!-- COMMANDS TAB -->
+    <section id="panel-commands" class="tab-panel active" aria-labelledby="tab-commands">
+      <div class="section-intro">
+        <div>
+          <h2>Chat Commands</h2>
+          <p>Type these commands in Twitch chat to interact with your reindeer. Click any <strong>Copy</strong> button to grab the command.</p>
+        </div>
+      </div>
+
+      <div class="command-group">
+        <h3 class="group-heading">General Commands</h3>
+        <div id="commands-general" class="command-grid"></div>
+      </div>
+
+      <div class="command-group">
+        <h3 class="group-heading">Wardrobe Commands</h3>
+        <div id="commands-wardrobe" class="command-grid"></div>
+      </div>
+
+      <div id="commands-empty" class="empty-state" hidden>
+        No commands matched your search.
+      </div>
+    </section>
+
+    <!-- REINDEERS TAB -->
+    <section id="panel-reindeers" class="tab-panel" hidden>
+      <div class="section-intro">
+        <div>
+          <h2>Reindeer Collection</h2>
+          <p id="gacha-summary">Redeem the <strong>Spawn Reindeer</strong> channel point reward to roll for higher rarities.</p>
+        </div>
+        <div class="anim-toggle" role="group" aria-label="Sprite animation mode">
+          <button type="button" class="toggle-btn active" data-anim="idle">Idle</button>
+          <button type="button" class="toggle-btn" data-anim="walk">Walk</button>
+        </div>
+      </div>
+
+      <div id="rarity-filters" class="filter-row" role="group" aria-label="Filter by rarity"></div>
+      <div id="reindeers-grid" class="reindeer-grid"></div>
+
+      <div id="reindeers-empty" class="empty-state" hidden>
+        No reindeers matched your filter or search.
+      </div>
+    </section>
+
+    <!-- WARDROBE TAB -->
+    <section id="panel-wardrobe" class="tab-panel" hidden>
+      <div class="section-intro">
+        <div>
+          <h2>Wardrobe Accessories</h2>
+          <p>Tips unlock random accessories with no duplicates. Click <strong>Copy Equip</strong> to copy <code>!reindeer equip &lt;slot&gt; &lt;#&gt;</code> (or use the item name).</p>
+        </div>
+      </div>
+
+      <div id="slot-filters" class="filter-row" role="group" aria-label="Filter by slot"></div>
+      <div id="wardrobe-grid" class="wardrobe-grid"></div>
+
+      <div id="wardrobe-empty" class="empty-state" hidden>
+        No wardrobe items matched your filter or search.
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Xmas Reindeer Event — Twitch Bot Guide</span>
+      <span class="footer-note">Note: Per-slot <code>#</code> shortcuts in chat depend on the items you have unlocked; you can always equip by name too.</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

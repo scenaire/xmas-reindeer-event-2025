@@ -4,6 +4,7 @@
  *
  * CHEAT SHEET
  * Chat commands (case-insensitive):
+ *   !reindeer help              post the Reindeer docs website link in Twitch chat (global cooldown; works without a deer)
  *   !reindeer change <rarity>   switch to a rarity you own (common|uncommon|rare|epic|mythic)
  *   !reindeer deletewish        delete your wish bubble
  *   !reindeer stats             show your rolls, collection and rolls left until 5-star pity (per-user cooldown)
@@ -33,7 +34,7 @@
  * Wardrobe (StreamElements tips, `tip-latest`): a tip >= wardrobeTipMin unlocks one accessory (no duplicates)
  *   and auto-equips it; slots: head / face / neck / back (9-layer avatar, see WARDROBE_ITEMS / OFFSET_MAP). Tips below wardrobeTipRare roll Common 88 / Rare 10 / Ultra 2,
  *   wardrobeTipRare+ roll Rare 75 / Ultra 25, wardrobeTipUltra+ is a guaranteed Ultra plus a big celebration.
- *   !equip <item_id> | !unequip <head|face|neck|back|all> | !wardrobe   (per-user, saved in SE_API.store)
+ *   !reindeer equip <slot> <number> | <item_id> | !reindeer unequip <head|face|neck|back|all> | !reindeer wardrobe [head|face|neck|back]   (per-user, saved in SE_API.store; broadcaster auto-owns all items)
  *   "Test Tip" settings buttons preview unlocks on a temporary deer without saving anything.
  * Settings buttons: "Reset All Data" wipes saved data and clears the screen;
  *   "Test Spawn Mythic" spawns the same temporary test deer (aura + star trail check).
@@ -230,6 +231,8 @@
   var TEST_DEER_MS = 12e4;
   var EVENTSUB_URL = "wss://eventsub.wss.twitch.tv/ws";
   var HELIX_SUBSCRIPTIONS = "https://api.twitch.tv/helix/eventsub/subscriptions";
+  var HELIX_CHAT_MESSAGES = "https://api.twitch.tv/helix/chat/messages";
+  var TTG_REFRESH_URL = "https://twitchtokengenerator.com/api/v2/tokens/refresh";
   var REDEMPTION_TYPE = "channel.channel_points_custom_reward_redemption.add";
   var SNACK_TIERS = [
     { id: "common", weight: 65, sfx: "common", snacks: [{ glyph: "\u{1F955}" }, { glyph: "\u{1F34E}" }, { glyph: "\u{1F36A}" }] },
@@ -462,6 +465,11 @@
       broadcasterId: txt("broadcasterId", "").trim(),
       clientId: txt("twitchClientId", "").trim(),
       token: txt("twitchOAuthToken", "").trim().replace(/^oauth:/i, ""),
+      botUserId: txt("botUserId", "").trim(),
+      botClientId: txt("botClientId", "").trim(),
+      botToken: txt("botOAuthToken", "").trim().replace(/^oauth:/i, ""),
+      botRefreshToken: txt("botRefreshToken", "").trim(),
+      docsUrl: txt("docsUrl", "https://scenaire.github.io/xmas-reindeer-event-2025/").trim(),
       isPrimary: fd.isPrimaryInstance !== false,
       storeKey: txt("storeKey", "reindeerGacha").replace(/[^A-Za-z0-9]/g, "") || "reindeerGacha",
       debug: fd.debugBadge === true,
@@ -1212,6 +1220,154 @@
         this.reconnectTimer = null;
         this.connect();
       }, delay);
+    }
+  };
+
+  // streamelements/src/services/chat-bot.js
+  var MAX_CHAT_LEN = 500;
+  function splitChatMessage(raw, maxLen = MAX_CHAT_LEN) {
+    const text = String(raw || "").replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim();
+    if (!text) return [];
+    if (text.length <= maxLen) return [text];
+    const findSplit = (str, limit) => {
+      const seps = [" | ", " \u2022 ", ", ", " "];
+      for (const sep of seps) {
+        const idx2 = str.lastIndexOf(sep, limit);
+        if (idx2 > Math.floor(limit * 0.35)) return { idx: idx2, skip: sep.length };
+      }
+      return { idx: limit, skip: 0 };
+    };
+    const { idx, skip } = findSplit(text, maxLen);
+    const first = text.slice(0, idx).trim();
+    let second = text.slice(idx + skip).trim();
+    if (!second) return [first.slice(0, maxLen)];
+    if (second.length > maxLen) {
+      second = second.slice(0, Math.max(1, maxLen - 3)).trimEnd() + "...";
+    }
+    return [first, second];
+  }
+  var ChatBot = class {
+    constructor(cfg, isPrimary) {
+      this.broadcasterId = cfg.broadcasterId || "";
+      this.botUserId = cfg.botUserId || "";
+      this.clientId = cfg.botClientId || "";
+      this.sourceToken = cfg.botToken || "";
+      this.accessToken = cfg.botToken || "";
+      this.refreshToken = cfg.botRefreshToken || "";
+      this.isPrimary = !!isPrimary;
+      this.storeKey = (cfg.storeKey || "reindeerGacha") + "BotAuth";
+      this.refreshPromise = null;
+    }
+    isConfigured() {
+      return Boolean(this.broadcasterId && this.botUserId && this.clientId && this.accessToken);
+    }
+    // Loads previously refreshed tokens from SE_API.store if the widget fields haven't changed.
+    async loadStoredTokens() {
+      if (!this.isPrimary || !this.sourceToken || !this.refreshToken) return;
+      if (typeof SE_API === "undefined" || !SE_API.store || typeof SE_API.store.get !== "function") return;
+      try {
+        const saved = await SE_API.store.get(this.storeKey);
+        if (!isPlainObject(saved)) return;
+        if (saved.sourceToken !== this.sourceToken) return;
+        if (typeof saved.accessToken === "string" && saved.accessToken.trim()) {
+          this.accessToken = saved.accessToken.trim();
+        }
+        if (typeof saved.refreshToken === "string" && saved.refreshToken.trim()) {
+          this.refreshToken = saved.refreshToken.trim();
+        }
+      } catch (err) {
+        console.warn("[ChatBot] Could not load stored bot tokens:", err && err.message ? err.message : err);
+      }
+    }
+    persistTokens() {
+      if (!this.isPrimary || !this.sourceToken) return;
+      if (typeof SE_API === "undefined" || !SE_API.store || typeof SE_API.store.set !== "function") return;
+      try {
+        const p = SE_API.store.set(this.storeKey, {
+          sourceToken: this.sourceToken,
+          accessToken: this.accessToken,
+          refreshToken: this.refreshToken
+        });
+        if (p && typeof p.catch === "function") {
+          p.catch((err) => console.warn("[ChatBot] Could not persist refreshed tokens:", err && err.message ? err.message : err));
+        }
+      } catch (err) {
+        console.warn("[ChatBot] Could not persist refreshed tokens:", err && err.message ? err.message : err);
+      }
+    }
+    async refreshAccessToken() {
+      if (!this.refreshToken) return false;
+      if (this.refreshPromise) return this.refreshPromise;
+      this.refreshPromise = (async () => {
+        try {
+          const res = await fetch(TTG_REFRESH_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ refresh_token: this.refreshToken })
+          });
+          const data = await res.json().catch(() => null);
+          if (!res.ok || !data || !data.success || !data.access_token) {
+            console.warn("[ChatBot] Token refresh failed (HTTP " + res.status + ").");
+            return false;
+          }
+          this.accessToken = String(data.access_token).trim();
+          if (data.refresh_token) {
+            this.refreshToken = String(data.refresh_token).trim();
+          }
+          this.persistTokens();
+          return true;
+        } catch (err) {
+          console.warn("[ChatBot] Token refresh error:", err && err.message ? err.message : err);
+          return false;
+        } finally {
+          this.refreshPromise = null;
+        }
+      })();
+      return this.refreshPromise;
+    }
+    async sendOne(message, allowRefresh = true) {
+      try {
+        const res = await fetch(HELIX_CHAT_MESSAGES, {
+          method: "POST",
+          headers: {
+            "Client-Id": this.clientId,
+            "Authorization": "Bearer " + this.accessToken,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            broadcaster_id: this.broadcasterId,
+            sender_id: this.botUserId,
+            message
+          })
+        });
+        if (res.status === 401 && allowRefresh && this.refreshToken) {
+          const refreshed = await this.refreshAccessToken();
+          if (refreshed) return this.sendOne(message, false);
+          return false;
+        }
+        if (!res.ok) {
+          const body = await res.text().catch(() => "");
+          console.warn("[ChatBot] Helix chat send failed (HTTP " + res.status + "): " + body.slice(0, 200));
+          return false;
+        }
+        return true;
+      } catch (err) {
+        console.warn("[ChatBot] Helix chat send error:", err && err.message ? err.message : err);
+        return false;
+      }
+    }
+    // Sends one string (auto-split if > 500 chars) or an array of pre-formatted messages.
+    // No-op on non-primary instances (e.g. StreamElements editor preview).
+    async send(input) {
+      if (!this.isPrimary || !this.isConfigured()) return false;
+      const parts = Array.isArray(input) ? input.flatMap((m) => splitChatMessage(m)) : splitChatMessage(input);
+      if (!parts.length) return false;
+      let allOk = true;
+      for (const part of parts) {
+        const ok = await this.sendOne(part, true);
+        if (!ok) allOk = false;
+      }
+      return allOk;
     }
   };
 
@@ -3490,7 +3646,7 @@
       bubbleWrap.appendChild(this.pixelSvg(TAIL_ROWS, 4, "wt-tail"));
       card.appendChild(bubbleWrap);
       const stage = this.div("wt-stage");
-      stage.appendChild(this.div("wt-rays"));
+      const rays = this.div("wt-rays");
       const appendLayer = (path, cls) => {
         const img = gear(path);
         if (img) stage.appendChild(this.artCanvas(img, "wt-layer " + cls));
@@ -3509,11 +3665,13 @@
         appendLayer(TOAST_ART.capsuleShadow, "wt-cap-shadow");
         appendLayer(mode === "reindeer" ? TOAST_ART.iconReindeer : TOAST_ART.iconWardrobe, "wt-plaque-icon");
         appendLayer(TOAST_ART.capsuleUpperOpened, "wt-cap-open");
-        stage.appendChild(reveal);
         appendLayer(TOAST_ART.capsuleBottom, "wt-cap-bottom");
         appendLayer(TOAST_ART.capsuleUpperClosed, "wt-cap-closed");
         appendLayer(BOW_BY_RARITY[rarity] || TOAST_ART.bowCommon, "wt-cap-bow");
+        stage.appendChild(rays);
+        stage.appendChild(reveal);
       } else {
+        stage.appendChild(rays);
         stage.appendChild(this.pixelSvg(BASE_ROWS, 12, "wt-base"));
         const capsule = this.div("wt-capsule");
         const capW = CAPSULE_ROWS[0].length * 8;
@@ -3600,6 +3758,103 @@
     }
   };
 
+  // streamelements/src/systems/wardrobe-card.js
+  var DURATION_MS = 1e4;
+  var OUT_MS2 = 300;
+  var ICON_SIZE = 24;
+  var WardrobeCard = class {
+    constructor(overlay, assets) {
+      this.overlay = overlay;
+      this.assets = assets;
+      this.current = null;
+      this.timers = [];
+      this.anchor = document.createElement("div");
+      this.anchor.id = "wardrobe-card-anchor";
+      overlay.appendChild(this.anchor);
+    }
+    el(tag, cls, text) {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text !== void 0) node.textContent = text;
+      return node;
+    }
+    // Draws frame 0 of a preloaded wardrobe item into a tiny crisp 24x24 pixelated canvas.
+    renderItemIcon(item) {
+      if (!this.assets || !item) return null;
+      const img = this.assets.gearImage(item.frontSrc || item.src || item.backSrc);
+      if (!img || !img.naturalWidth) return null;
+      const frames = Math.max(1, Math.floor(Number(item.frames)) || 1);
+      const fw = Math.floor(img.naturalWidth / frames);
+      const fh = img.naturalHeight;
+      const cv = document.createElement("canvas");
+      cv.className = "wc-icon";
+      cv.width = fw;
+      cv.height = fh;
+      const ctx = cv.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, 0, 0, fw, fh, 0, 0, fw, fh);
+      cv.style.width = ICON_SIZE + "px";
+      cv.style.height = ICON_SIZE + "px";
+      return cv;
+    }
+    build({ user, owned, equipped, totalCount }) {
+      const card = this.el("div", "wc-card");
+      const header = this.el("div", "wc-header");
+      header.appendChild(this.el("div", "wc-title", user + "'s Wardrobe"));
+      header.appendChild(this.el("div", "wc-count", owned.length + " / " + totalCount));
+      card.appendChild(header);
+      const bySlot = {};
+      WARDROBE_SLOTS.forEach((slot) => {
+        bySlot[slot] = [];
+      });
+      owned.forEach((id) => {
+        const item = WARDROBE_ITEMS[id];
+        if (item && bySlot[item.slot]) bySlot[item.slot].push(id);
+      });
+      const body = this.el("div", "wc-body");
+      WARDROBE_SLOTS.forEach((slot) => {
+        const ids = bySlot[slot];
+        if (!ids.length) return;
+        const group = this.el("div", "wc-group");
+        group.appendChild(this.el("div", "wc-slot-label", slot.toUpperCase()));
+        const chips = this.el("div", "wc-chips");
+        ids.forEach((id) => {
+          const item = WARDROBE_ITEMS[id];
+          const isEquipped = !!(equipped && equipped[slot] === id);
+          const rarityCls = "wc-r-" + lc(item.rarity || "common");
+          const chip = this.el("div", "wc-chip " + rarityCls + (isEquipped ? " equipped" : ""));
+          const icon = this.renderItemIcon(item);
+          if (icon) chip.appendChild(icon);
+          chip.appendChild(this.el("span", "wc-chip-id", id));
+          if (isEquipped) chip.appendChild(this.el("span", "wc-check", "\u2713"));
+          chips.appendChild(chip);
+        });
+        group.appendChild(chips);
+        body.appendChild(group);
+      });
+      card.appendChild(body);
+      card.appendChild(this.el("div", "wc-footer", "Tip: !reindeer equip <id>  \u2022  !reindeer unequip <slot|all>"));
+      return card;
+    }
+    // Shows the card, replacing any currently visible card and resetting the 10 s auto-hide timer.
+    show(info) {
+      if (!info || !Array.isArray(info.owned) || !info.owned.length) return;
+      this.clear();
+      const card = this.build(info);
+      this.current = card;
+      this.anchor.appendChild(card);
+      this.timers.push(setTimeout(() => card.classList.add("out"), DURATION_MS - OUT_MS2));
+      this.timers.push(setTimeout(() => this.clear(), DURATION_MS));
+    }
+    // Cancels timers and removes the card immediately (World.clear / Reset All Data).
+    clear() {
+      this.timers.forEach((id) => clearTimeout(id));
+      this.timers = [];
+      if (this.current && this.current.parentNode) this.current.parentNode.removeChild(this.current);
+      this.current = null;
+    }
+  };
+
   // streamelements/src/world.js
   var World = class {
     constructor(layers, cfg, assets, sfx2) {
@@ -3624,6 +3879,13 @@
         document.body.appendChild(wtOverlay);
       }
       this.wardrobeToast = new WardrobeToast(wtOverlay, cfg.wardrobeToast, assets);
+      let wcOverlay = document.getElementById("wardrobe-card-overlay");
+      if (!wcOverlay) {
+        wcOverlay = document.createElement("div");
+        wcOverlay.id = "wardrobe-card-overlay";
+        document.body.appendChild(wcOverlay);
+      }
+      this.wardrobeCard = new WardrobeCard(wcOverlay, assets);
       this.emoteFx = /* @__PURE__ */ new Map();
     }
     // Appends a transient effect to the emotes layer with a tracked removal timer and a hard cap.
@@ -3640,6 +3902,9 @@
     }
     toast(sender, target, isSelfHit) {
       if (this.toasts) this.toasts.show(sender, target, isSelfHit);
+    }
+    showWardrobeCard(info) {
+      if (this.wardrobeCard) this.wardrobeCard.show(info);
     }
     // Chain helpers (loops are impossible by construction; the cap is only a safety net).
     chainHead(deer) {
@@ -3832,6 +4097,7 @@
       this.parade.clear();
       if (this.toasts) this.toasts.clear();
       if (this.wardrobeToast) this.wardrobeToast.clear();
+      if (this.wardrobeCard) this.wardrobeCard.clear();
       this.sweatCount = 0;
     }
     update(delta) {
@@ -3973,12 +4239,19 @@
     history[userKey] = data;
     return { rarity, pity4: data.pity4, pity5: data.pity5, totalRolls: data.totalRolls };
   }
+  function ownedItemsForSlot(owned, slot) {
+    if (!Array.isArray(owned) || !owned.length) return [];
+    const ownedSet = new Set(owned);
+    return WARDROBE_ITEM_IDS.filter((id) => WARDROBE_ITEMS[id].slot === slot && ownedSet.has(id));
+  }
   var GameLogic = class {
-    constructor(state, world, cfg, persister) {
+    constructor(state, world, cfg, persister, broadcasterLogin = "", bot = null) {
       this.state = state;
       this.world = world;
       this.cfg = cfg;
       this.persister = persister;
+      this.broadcasterLogin = lc(broadcasterLogin).trim();
+      this.bot = bot;
       this.lastSeen = {};
       this.seenRedemptions = /* @__PURE__ */ new Set();
       this.hitQueue = [];
@@ -3997,6 +4270,7 @@
       this.chatActions = { left: "RUN_LEFT", right: "RUN_RIGHT", jump: "JUMP_ALL", zero: "ZERO_GRAVITY" };
       this.lastActionAt = 0;
       this.lastStatsAt = {};
+      this.lastHelpAt = 0;
       this.emoteCache = /* @__PURE__ */ new Map();
       this.pendingEmotes = /* @__PURE__ */ new Map();
       this.testWardrobe = {};
@@ -4024,6 +4298,9 @@
     // Strict: moderators and VIPs do NOT qualify.
     isBroadcaster(data) {
       return this.badgesOf(data).includes("broadcaster");
+    }
+    isBroadcasterLogin(login) {
+      return !!this.broadcasterLogin && login === this.broadcasterLogin;
     }
     // Spawns a real Mythic deer (aura + star trail) outside the game tables: no gacha roll,
     // no collection, no pity, no saving. Spawning again replaces the previous test deer.
@@ -4172,6 +4449,7 @@
       this.nextHitAt = 0;
       this.lastActionAt = 0;
       this.lastStatsAt = {};
+      this.lastHelpAt = 0;
       this.emoteCache.clear();
       this.pendingEmotes.clear();
       this.testWardrobe = {};
@@ -4229,6 +4507,7 @@
     onChat(data, renderedText) {
       const login = lc(data && data.nick);
       if (!login) return;
+      if (this.isBroadcaster(data)) this.broadcasterLogin = login;
       const name = data.displayName || data.nick;
       this.touch(login);
       const isReward = !!(data.tags && data.tags["custom-reward-id"]);
@@ -4236,18 +4515,17 @@
       if (isReward) return;
       const parts = String(data.text || "").trim().split(/\s+/);
       const first = lc(parts[0]);
-      if (first === "!equip" || first === "!unequip" || first === "!wardrobe") {
-        this.handleWardrobeCommand(login, name, first, parts.slice(1));
-        return;
-      }
       if (first !== "!reindeer") return;
       const sub = lc(parts[1]);
       if (sub === "change") this.handleChange(login, name, parts.slice(2).join(" "));
       else if (sub === "deletewish") this.handleDeleteWish(login);
-      else if (sub === "stats") this.handleStats(login);
+      else if (sub === "stats") this.handleStats(login, name);
+      else if (sub === "help") this.handleHelp(login, name);
       else if (sub === "hit") this.handleHit(login, name, parts[2]);
       else if (sub === "follow") this.handleFollow(login, parts[2]);
-      else if (sub === "test") {
+      else if (sub === "wardrobe" || sub === "equip" || sub === "unequip") {
+        this.handleWardrobeCommand(login, name, sub, parts.slice(2));
+      } else if (sub === "test") {
         if (lc(parts[2]) === "mythic" && this.isBroadcaster(data)) this.spawnTestMythic();
       } else if (this.chatActions[sub]) this.handleActionCommand(data, this.chatActions[sub]);
     }
@@ -4332,16 +4610,18 @@
     wardrobeTable(login) {
       return login === TEST_TIP_KEY ? this.testWardrobe : this.state.wardrobe;
     }
-    // The user's closet { owned: [ids], equipped: { head, neck, back } }, sanitized against the item config.
+    // The user's closet { owned: [ids], equipped: { head, face, neck, back } }, sanitized against the item config.
+    // The channel broadcaster automatically owns every item in WARDROBE_ITEM_IDS.
     wardrobeRecord(login, create) {
       const table = this.wardrobeTable(login);
+      const isBroadcaster = this.isBroadcasterLogin(login);
       let rec = table[login];
       if (!isPlainObject(rec)) {
-        if (!create) return null;
+        if (!create) return isBroadcaster ? { owned: WARDROBE_ITEM_IDS.slice(), equipped: {} } : null;
         rec = { owned: [], equipped: {} };
         table[login] = rec;
       }
-      rec.owned = (Array.isArray(rec.owned) ? rec.owned : []).filter((id, i, a) => WARDROBE_ITEMS[id] && a.indexOf(id) === i);
+      rec.owned = isBroadcaster ? WARDROBE_ITEM_IDS.slice() : (Array.isArray(rec.owned) ? rec.owned : []).filter((id, i, a) => WARDROBE_ITEMS[id] && a.indexOf(id) === i);
       if (!isPlainObject(rec.equipped)) rec.equipped = {};
       WARDROBE_SLOTS.forEach((slot) => {
         const id = rec.equipped[slot];
@@ -4538,28 +4818,104 @@
         });
       }
     }
-    // !equip <item_id> | !unequip <head|neck|back|all> | !wardrobe
+    // Formats a compact wardrobe slot count summary for `!reindeer wardrobe`.
+    formatWardrobeSummary(displayName, owned) {
+      const counts = [];
+      WARDROBE_SLOTS.forEach((slot) => {
+        const n = owned.filter((id) => WARDROBE_ITEMS[id] && WARDROBE_ITEMS[id].slot === slot).length;
+        if (n > 0) counts.push(cap(slot) + ": " + n);
+      });
+      return "@" + displayName + " Wardrobe (" + owned.length + "/" + WARDROBE_ITEM_IDS.length + ") | " + counts.join(" \u2022 ") + " \u2014 View items: !reindeer wardrobe <head|face|neck|back>";
+    }
+    // Formats one wardrobe slot's owned items numbered 1..N per slot, with ★ on the equipped item.
+    formatWardrobeSlot(displayName, slot, slotItems, equippedId) {
+      const entries = slotItems.map((id, i) => {
+        const mark = id === equippedId ? "\u2605" : "";
+        return i + 1 + ". " + mark + id.replace(/_/g, " ");
+      });
+      const prefix = "@" + displayName + " " + cap(slot) + " (" + slotItems.length + "): ";
+      const suffix = " \u2014 Equip: !reindeer equip " + slot + " <number> or <name>";
+      const single = prefix + entries.join(" \u2022 ") + suffix;
+      if (single.length <= 500 || entries.length <= 1) return single;
+      const first = [];
+      const second = [];
+      entries.forEach((entry) => {
+        const candidate = prefix + first.concat(entry).join(" \u2022 ");
+        if (!second.length && (!first.length || candidate.length <= 500)) first.push(entry);
+        else second.push(entry);
+      });
+      if (!second.length) return single;
+      return [
+        prefix + first.join(" \u2022 "),
+        "@" + displayName + " " + second.join(" \u2022 ") + suffix
+      ];
+    }
+    // !reindeer equip <slot> <number> | <item_id> | !reindeer unequip <head|face|neck|back|all> | !reindeer wardrobe [slot]
     handleWardrobeCommand(login, name, cmd, args) {
       if (!this.cfg.wardrobeEnabled) return;
-      const rec = this.wardrobeRecord(login, false);
+      const rec = this.wardrobeRecord(login, this.isBroadcasterLogin(login) && cmd !== "wardrobe");
       let deer = this.world.map.get(login);
       if (!deer && rec && rec.owned.length) deer = this.ensureWardrobeDeer(login, name);
       if (!deer) return;
-      if (cmd === "!wardrobe") {
+      if (cmd === "wardrobe") {
         const now = Date.now();
         if (now - (this.lastWardrobeAt[login] || 0) < this.cfg.statsCooldownMs) return;
         this.lastWardrobeAt[login] = now;
         deer.jump();
         deer.showNametag();
-        const text = rec && rec.owned.length ? "Wardrobe " + rec.owned.length + "/" + WARDROBE_ITEM_IDS.length + ": " + rec.owned.join(", ") : "No outfits yet - tips unlock accessories!";
-        deer.sayTemporary(text, "cloud", 1e4);
+        if (!rec || !rec.owned.length) {
+          if (this.bot && this.bot.isConfigured()) {
+            this.bot.send("@" + name + " No outfits yet \u2014 tips unlock accessories!");
+          } else {
+            deer.sayTemporary("No outfits yet - tips unlock accessories!", "cloud", 1e4);
+          }
+          return;
+        }
+        if (this.bot && this.bot.isConfigured()) {
+          const slotArg = lc(args[0]).trim();
+          if (!slotArg) {
+            this.bot.send(this.formatWardrobeSummary(name, rec.owned));
+          } else if (WARDROBE_SLOTS.includes(slotArg)) {
+            const slotItems = ownedItemsForSlot(rec.owned, slotArg);
+            if (!slotItems.length) {
+              this.bot.send("@" + name + " No " + slotArg + " items unlocked yet.");
+            } else {
+              this.bot.send(this.formatWardrobeSlot(name, slotArg, slotItems, rec.equipped[slotArg]));
+            }
+          } else {
+            this.bot.send("@" + name + " Use: !reindeer wardrobe [head|face|neck|back]");
+          }
+          return;
+        }
+        this.world.showWardrobeCard({
+          user: name,
+          owned: rec.owned,
+          equipped: rec.equipped,
+          totalCount: WARDROBE_ITEM_IDS.length
+        });
         return;
       }
-      if (cmd === "!equip") {
-        const id = lc(args.join("_")).replace(/[\s-]+/g, "_");
+      if (cmd === "equip") {
+        const first = lc(args[0]).trim();
+        const second = String(args[1] || "").trim();
+        if (args.length === 1 && /^\d+$/.test(first)) {
+          deer.sayTemporary("Use: !reindeer equip <slot> <number> or <name>", "cloud", 4e3);
+          return;
+        }
+        let id = "";
+        let missingLabel = "";
+        if (WARDROBE_SLOTS.includes(first) && args.length === 2 && /^\d+$/.test(second)) {
+          const slotItems = rec ? ownedItemsForSlot(rec.owned, first) : [];
+          const num = parseInt(second, 10);
+          id = num >= 1 && num <= slotItems.length ? slotItems[num - 1] : "";
+          missingLabel = first + " " + second;
+        } else {
+          id = lc(args.join("_")).replace(/[\s-]+/g, "_");
+          missingLabel = id;
+        }
         const item = WARDROBE_ITEMS[id];
         if (!item || !rec || !rec.owned.includes(id)) {
-          if (id) deer.sayTemporary("Not unlocked: " + id, "cloud", 4e3);
+          if (missingLabel) deer.sayTemporary("Not unlocked: " + missingLabel, "cloud", 4e3);
           return;
         }
         rec.equipped[item.slot] = id;
@@ -4571,7 +4927,7 @@
       }
       const which = lc(args[0]);
       if (!rec || !(which === "all" || WARDROBE_SLOTS.includes(which))) {
-        deer.sayTemporary("Use: !unequip head|face|neck|back|all", "cloud", 4e3);
+        deer.sayTemporary("Use: !reindeer unequip head|face|neck|back|all", "cloud", 4e3);
         return;
       }
       WARDROBE_SLOTS.forEach((slot) => {
@@ -4676,8 +5032,43 @@
         exitDirection: Math.random() < 0.5 ? "left" : "right"
       });
     }
-    handleStats(login) {
-      if (!this.world.map.has(login)) return;
+    handleHelp(login, name) {
+      const now = Date.now();
+      if (now - this.lastHelpAt < this.cfg.statsCooldownMs) return;
+      this.lastHelpAt = now;
+      const deer = this.world.map.get(login);
+      if (this.bot && this.bot.isConfigured()) {
+        if (deer) {
+          deer.jump();
+          deer.showNametag();
+        }
+        if (this.cfg.docsUrl) {
+          this.bot.send("@" + name + " \u{1F98C} View all Reindeer commands, rarities, and wardrobe items here: " + this.cfg.docsUrl);
+          return;
+        }
+        let msg = "@" + name + " \u{1F98C} Commands: !reindeer stats \u2022 change <rarity> \u2022 deletewish \u2022 hit [user] \u2022 follow [user]";
+        if (!this.cfg.actionModOnly) msg += " \u2022 left/right/jump/zero";
+        if (this.cfg.wardrobeEnabled) {
+          msg += " | \u{1F380} Wardrobe: !reindeer wardrobe [head|face|neck|back] \u2022 equip <slot> <#> or <name> \u2022 unequip <slot|all>";
+        }
+        this.bot.send(msg);
+        return;
+      }
+      if (deer) {
+        deer.jump();
+        deer.showNametag();
+        if (this.cfg.docsUrl) {
+          deer.sayTemporary("Guide: " + this.cfg.docsUrl, "cloud", 1e4);
+          return;
+        }
+        let shortHelp = "!reindeer stats | change | deletewish | hit | follow";
+        if (this.cfg.wardrobeEnabled) shortHelp += " | wardrobe | equip | unequip";
+        deer.sayTemporary(shortHelp, "cloud", 1e4);
+      }
+    }
+    handleStats(login, name) {
+      const deer = this.world.map.get(login);
+      if (!deer) return;
       const now = Date.now();
       if (now - (this.lastStatsAt[login] || 0) < this.cfg.statsCooldownMs) return;
       this.lastStatsAt[login] = now;
@@ -4689,6 +5080,13 @@
         pityLeft: Math.max(0, GACHA.FIVE_STAR.HARD_PITY - (history.pity5 || 0))
       };
       const text = this.cfg.msg.stats.replace(/\{(rolls|collected|pityLeft)\}/g, (m, k) => values[k]);
+      if (this.bot && this.bot.isConfigured()) {
+        deer.jump();
+        deer.showNametag();
+        const displayName = name || deer.data && deer.data.owner || login;
+        this.bot.send("@" + displayName + " " + text);
+        return;
+      }
       this.world.apply({ type: "STATS", key: login, text });
     }
     handleDeleteWish(login) {
@@ -4768,7 +5166,8 @@
     if (typeof ResizeObserver === "function") new ResizeObserver(fitStage).observe(document.documentElement);
     const setStatus = makeStatusSetter(cfg);
     const assets = new Assets(cfg);
-    const [loaded] = await Promise.all([loadState(cfg.storeKey), assets.load()]);
+    const bot = new ChatBot(cfg, isPrimary);
+    const [loaded] = await Promise.all([loadState(cfg.storeKey), assets.load(), bot.loadStoredTokens()]);
     const state = loaded.state;
     if (!loaded.ok) setStatus.setNote("could not read saved data - saving disabled");
     let fxLayer = document.getElementById("fx-layer");
@@ -4811,7 +5210,8 @@
     statusRef = setStatus;
     storeKeyRef = cfg.storeKey;
     allowSaving = isPrimary;
-    logic = new GameLogic(state, world, cfg, persister);
+    const broadcasterLogin = lc(detail.channel && detail.channel.username).trim();
+    logic = new GameLogic(state, world, cfg, persister, broadcasterLogin, bot);
     if (cfg.restoreOnLoad || isEditor) logic.restoreAll();
     let last = performance.now();
     const tick = (now) => {

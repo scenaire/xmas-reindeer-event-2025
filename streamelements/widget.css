@@ -791,16 +791,30 @@ body {
 @keyframes wt-out { to { opacity: 0; transform: translateY(-14px); } }
 /* ---------- Diorama mode: 10 aligned 128x88 transparent layers stacked at 0,0 (3x pixelated) ---------- */
 .wt-card.has-diorama .wt-stage { margin-top: 10px; }
-.wt-card.has-diorama .wt-rays { top: 33%; }
 .wt-layer { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
 
+/* Explicit z-order (back -> front): base(1) -> capsule(2) -> rays(3) -> reindeer(4) -> sparkles & plaques(5). */
+.wt-card.has-diorama .wt-diorama,
+.wt-card.has-diorama .wt-cap-shadow,
+.wt-card.has-diorama .wt-plaque-icon { z-index: 1; }
+.wt-card.has-diorama .wt-cap-open,
+.wt-card.has-diorama .wt-cap-bottom,
+.wt-card.has-diorama .wt-cap-closed,
+.wt-card.has-diorama .wt-cap-bow { z-index: 2; }
+.wt-card.has-diorama .wt-rays { top: 30%; z-index: 3; }
+.wt-card.has-diorama .wt-reveal { bottom: auto; top: -12px; z-index: 4; }
+.wt-card.has-diorama .wt-sparkle,
+.wt-card.has-diorama .wt-flake,
+.wt-card.has-diorama .wt-plaques { z-index: 5; }
+
 /* Capsule shake (~450 ms): bottom + closed lid + rarity bow wobble in sync around the capsule base,
-   then closed lid hides while open lid appears behind the deer and the deer bounces out in front of it. */
+   then closed lid hides while open lid, sunburst rays, and the reindeer appear in front of the capsule. */
 .wt-cap-bottom, .wt-cap-closed, .wt-cap-bow { transform-origin: 50% 68%; }
 .wt-card.has-diorama.play .wt-cap-bottom,
 .wt-card.has-diorama.play .wt-cap-bow { animation: wt-diorama-shake 0.45s ease-in-out both; }
 .wt-card.has-diorama.play .wt-cap-closed { animation: wt-diorama-closed 0.45s ease-in-out forwards; }
-.wt-card.has-diorama.play .wt-cap-open { animation: wt-diorama-show 0.01s 0.45s steps(1) both; }
+.wt-card.has-diorama.play .wt-cap-open,
+.wt-card.has-diorama.play .wt-rays { animation: wt-diorama-show 0.01s 0.45s steps(1) both; }
 .wt-card.has-diorama.play .wt-reveal { animation: wt-bounce 0.7s 0.45s ease-out both; }
 .wt-card.has-diorama.static .wt-cap-closed { display: none; }
 
@@ -830,18 +844,160 @@ body {
     100% { opacity: 1; }
 }
 
-.wt-card.has-diorama .wt-reveal { bottom: auto; top: -2px; }
 .wt-card.has-diorama .wt-plaques { position: absolute; inset: 0; margin: 0; display: block; }
 .wt-card.has-diorama .wt-plaque {
     position: absolute;
     bottom: 24px;
-    width: 124px;
     min-width: 0;
     padding: 0;
     background: none;
     box-shadow: none;
     font-size: 14px;
+    line-height: 1;
 }
 .wt-card.has-diorama .wt-plaque::before { display: none; }
-.wt-card.has-diorama .wt-progress { left: 3px; padding-left: 26px; width: 110px; }  /* clears icon_wardrobe / icon_reindeer */
+/* Left sign spans 0..114px (hanger icon ends at ~36px): center text cleanly across 36..114px. */
+.wt-card.has-diorama .wt-progress { left: 36px; width: 78px; bottom: 26px; }
 .wt-card.has-diorama .wt-rarity { right: -1px; padding-right: 22px; width: 110px; }  /* clears the holly */
+
+/* ---------- Wardrobe Card pop-up (!reindeer wardrobe) ---------- */
+#wardrobe-card-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9997;
+}
+#wardrobe-card-anchor {
+    position: absolute;
+    left: 50%;
+    top: 28%;
+    transform: translate(-50%, -50%);
+    transform-origin: center center;
+}
+.wc-card {
+    min-width: 360px;
+    max-width: 780px;
+    padding: 14px 18px 12px;
+    background: #f7f4f0;
+    color: #352520;
+    border: 4px solid #352520;
+    box-shadow: 0 6px 0 rgba(53, 37, 32, 0.3), inset 0 0 0 3px #e8dfd5;
+    image-rendering: pixelated;
+    animation: wc-in 0.24s ease-out both;
+}
+.wc-card.out { animation: wc-out 0.3s steps(4) forwards; }
+
+.wc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 3px solid #e3d6c4;
+}
+.wc-title {
+    font-family: 'Daydream', sans-serif;
+    font-size: 16px;
+    color: #d96c8e;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 580px;
+}
+.wc-count {
+    flex-shrink: 0;
+    padding: 4px 10px;
+    background: #b87c4b;
+    color: #fff5e1;
+    border: 2px solid #593a2b;
+    box-shadow: inset 0 -2px 0 #915832;
+    font-family: 'Daydream', sans-serif;
+    font-size: 12px;
+    text-shadow: 1px 1px 0 #593a2b;
+}
+
+.wc-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.wc-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+.wc-slot-label {
+    flex-shrink: 0;
+    width: 58px;
+    padding-top: 6px;
+    font-family: 'Daydream', sans-serif;
+    font-size: 10px;
+    color: #915832;
+    letter-spacing: 0.5px;
+}
+.wc-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: 1;
+}
+.wc-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    background: #fffdf9;
+    border: 2px solid #cbb9a4;
+    color: #352520;
+    box-shadow: 0 2px 0 rgba(53, 37, 32, 0.12);
+}
+.wc-chip.wc-r-rare {
+    background: #f0faff;
+    border-color: #8ccae6;
+}
+.wc-chip.wc-r-ultra {
+    background: #fffbe6;
+    border-color: #e6ba45;
+}
+.wc-chip.equipped {
+    background: #fff2bd;
+    border-color: #d49217;
+    box-shadow: 0 0 0 1px #d49217, 0 2px 0 rgba(89, 58, 43, 0.25);
+}
+.wc-icon {
+    display: block;
+    flex-shrink: 0;
+    image-rendering: pixelated;
+}
+.wc-chip-id {
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+.wc-check {
+    font-size: 13px;
+    font-weight: 900;
+    color: #b86f00;
+    line-height: 1;
+}
+
+.wc-footer {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 2px dashed #dfd2c3;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: #7d5f4d;
+    text-align: center;
+}
+
+@keyframes wc-in {
+    0% { opacity: 0; transform: translateY(10px) scale(0.96); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes wc-out {
+    to { opacity: 0; transform: translateY(-10px); }
+}

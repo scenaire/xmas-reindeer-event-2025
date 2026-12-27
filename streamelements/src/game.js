@@ -84,15 +84,25 @@ function rollGacha(history, userKey, rng = Math.random) {
 }
 
 
+// Returns a user's owned items for one slot in WARDROBE_ITEM_IDS order.
+export function ownedItemsForSlot(owned, slot) {
+  if (!Array.isArray(owned) || !owned.length) return [];
+  const ownedSet = new Set(owned);
+  return WARDROBE_ITEM_IDS.filter((id) => WARDROBE_ITEMS[id].slot === slot && ownedSet.has(id));
+}
+
+
 // ---------------------------------------------------------------------------
 // GameLogic: redemptions, chat commands, presence. Mutates `state`, drives `world`.
 // ---------------------------------------------------------------------------
 export class GameLogic {
-  constructor(state, world, cfg, persister) {
+  constructor(state, world, cfg, persister, broadcasterLogin = '', bot = null) {
     this.state = state;
     this.world = world;
     this.cfg = cfg;
     this.persister = persister;
+    this.broadcasterLogin = lc(broadcasterLogin).trim(); // lowercase channel owner login (auto-unlocks all wardrobe items)
+    this.bot = bot;
     this.lastSeen = {};
     this.seenRedemptions = new Set();
     this.hitQueue = [];      // FIFO of { sender, targetKey } snowball throws
@@ -113,6 +123,7 @@ export class GameLogic {
     this.chatActions = { left: 'RUN_LEFT', right: 'RUN_RIGHT', jump: 'JUMP_ALL', zero: 'ZERO_GRAVITY' };
     this.lastActionAt = 0; // global cooldown for chat-triggered actions
     this.lastStatsAt = {}; // per-user cooldown for !reindeer stats
+    this.lastHelpAt = 0;   // global cooldown for !reindeer help
     this.emoteCache = new Map();    // "login|text" -> { html, at }  (SE chat message arrived first)
     this.pendingEmotes = new Map(); // "login|text" -> { at }        (EventSub redemption arrived first)
     this.testWardrobe = {};         // wardrobe of the temporary test deer (never saved)
@@ -144,6 +155,10 @@ export class GameLogic {
   // Strict: moderators and VIPs do NOT qualify.
   isBroadcaster(data) {
     return this.badgesOf(data).includes('broadcaster');
+  }
+
+  isBroadcasterLogin(login) {
+    return !!this.broadcasterLogin && login === this.broadcasterLogin;
   }
 
   // Spawns a real Mythic deer (aura + star trail) outside the game tables: no gacha roll,
@@ -303,6 +318,7 @@ export class GameLogic {
     this.nextHitAt = 0;
     this.lastActionAt = 0;
     this.lastStatsAt = {};
+    this.lastHelpAt = 0;
     this.emoteCache.clear();
     this.pendingEmotes.clear();
     this.testWardrobe = {};
@@ -363,6 +379,7 @@ export class GameLogic {
   onChat(data, renderedText) {
     const login = lc(data && data.nick);
     if (!login) return;
+    if (this.isBroadcaster(data)) this.broadcasterLogin = login;
     const name = data.displayName || data.nick;
     this.touch(login);
 
@@ -373,17 +390,17 @@ export class GameLogic {
 
     const parts = String(data.text || '').trim().split(/\s+/);
     const first = lc(parts[0]);
-    if (first === '!equip' || first === '!unequip' || first === '!wardrobe') {
-      this.handleWardrobeCommand(login, name, first, parts.slice(1));
-      return;
-    }
     if (first !== '!reindeer') return;
     const sub = lc(parts[1]);
     if (sub === 'change') this.handleChange(login, name, parts.slice(2).join(' '));
     else if (sub === 'deletewish') this.handleDeleteWish(login);
-    else if (sub === 'stats') this.handleStats(login);
+    else if (sub === 'stats') this.handleStats(login, name);
+    else if (sub === 'help') this.handleHelp(login, name);
     else if (sub === 'hit') this.handleHit(login, name, parts[2]);
     else if (sub === 'follow') this.handleFollow(login, parts[2]);
+    else if (sub === 'wardrobe' || sub === 'equip' || sub === 'unequip') {
+      this.handleWardrobeCommand(login, name, sub, parts.slice(2));
+    }
     else if (sub === 'test') {
       if (lc(parts[2]) === 'mythic' && this.isBroadcaster(data)) this.spawnTestMythic();
     }
@@ -469,16 +486,20 @@ export class GameLogic {
   // ---- wardrobe (tips) ----
   wardrobeTable(login) { return login === TEST_TIP_KEY ? this.testWardrobe : this.state.wardrobe; }
 
-  // The user's closet { owned: [ids], equipped: { head, neck, back } }, sanitized against the item config.
+  // The user's closet { owned: [ids], equipped: { head, face, neck, back } }, sanitized against the item config.
+  // The channel broadcaster automatically owns every item in WARDROBE_ITEM_IDS.
   wardrobeRecord(login, create) {
     const table = this.wardrobeTable(login);
+    const isBroadcaster = this.isBroadcasterLogin(login);
     let rec = table[login];
     if (!isPlainObject(rec)) {
-      if (!create) return null;
+      if (!create) return isBroadcaster ? { owned: WARDROBE_ITEM_IDS.slice(), equipped: {} } : null;
       rec = { owned: [], equipped: {} };
       table[login] = rec;
     }
-    rec.owned = (Array.isArray(rec.owned) ? rec.owned : []).filter((id, i, a) => WARDROBE_ITEMS[id] && a.indexOf(id) === i);
+    rec.owned = isBroadcaster
+      ? WARDROBE_ITEM_IDS.slice()
+      : (Array.isArray(rec.owned) ? rec.owned : []).filter((id, i, a) => WARDROBE_ITEMS[id] && a.indexOf(id) === i);
     if (!isPlainObject(rec.equipped)) rec.equipped = {};
     WARDROBE_SLOTS.forEach((slot) => {
       const id = rec.equipped[slot];
@@ -673,32 +694,111 @@ export class GameLogic {
     }
   }
 
-  // !equip <item_id> | !unequip <head|neck|back|all> | !wardrobe
+  // Formats a compact wardrobe slot count summary for `!reindeer wardrobe`.
+  formatWardrobeSummary(displayName, owned) {
+    const counts = [];
+    WARDROBE_SLOTS.forEach((slot) => {
+      const n = owned.filter((id) => WARDROBE_ITEMS[id] && WARDROBE_ITEMS[id].slot === slot).length;
+      if (n > 0) counts.push(cap(slot) + ': ' + n);
+    });
+    return '@' + displayName + ' Wardrobe (' + owned.length + '/' + WARDROBE_ITEM_IDS.length + ') | ' +
+      counts.join(' • ') + ' — View items: !reindeer wardrobe <head|face|neck|back>';
+  }
+
+  // Formats one wardrobe slot's owned items numbered 1..N per slot, with ★ on the equipped item.
+  formatWardrobeSlot(displayName, slot, slotItems, equippedId) {
+    const entries = slotItems.map((id, i) => {
+      const mark = id === equippedId ? '★' : '';
+      return (i + 1) + '. ' + mark + id.replace(/_/g, ' ');
+    });
+    const prefix = '@' + displayName + ' ' + cap(slot) + ' (' + slotItems.length + '): ';
+    const suffix = ' — Equip: !reindeer equip ' + slot + ' <number> or <name>';
+    const single = prefix + entries.join(' • ') + suffix;
+    if (single.length <= 500 || entries.length <= 1) return single;
+
+    // Split cleanly across two messages at an item boundary if a slot grows past 500 chars.
+    const first = [];
+    const second = [];
+    entries.forEach((entry) => {
+      const candidate = prefix + first.concat(entry).join(' • ');
+      if (!second.length && (!first.length || candidate.length <= 500)) first.push(entry);
+      else second.push(entry);
+    });
+    if (!second.length) return single;
+    return [
+      prefix + first.join(' • '),
+      '@' + displayName + ' ' + second.join(' • ') + suffix
+    ];
+  }
+
+  // !reindeer equip <slot> <number> | <item_id> | !reindeer unequip <head|face|neck|back|all> | !reindeer wardrobe [slot]
   handleWardrobeCommand(login, name, cmd, args) {
     if (!this.cfg.wardrobeEnabled) return;
-    const rec = this.wardrobeRecord(login, false);
+    const rec = this.wardrobeRecord(login, this.isBroadcasterLogin(login) && cmd !== 'wardrobe');
     let deer = this.world.map.get(login);
     if (!deer && rec && rec.owned.length) deer = this.ensureWardrobeDeer(login, name);
     if (!deer) return;
 
-    if (cmd === '!wardrobe') {
+    if (cmd === 'wardrobe') {
       const now = Date.now();
       if (now - (this.lastWardrobeAt[login] || 0) < this.cfg.statsCooldownMs) return;
       this.lastWardrobeAt[login] = now;
       deer.jump();
       deer.showNametag();
-      const text = rec && rec.owned.length
-        ? 'Wardrobe ' + rec.owned.length + '/' + WARDROBE_ITEM_IDS.length + ': ' + rec.owned.join(', ')
-        : 'No outfits yet - tips unlock accessories!';
-      deer.sayTemporary(text, 'cloud', 10000);
+      if (!rec || !rec.owned.length) {
+        if (this.bot && this.bot.isConfigured()) {
+          this.bot.send('@' + name + ' No outfits yet — tips unlock accessories!');
+        } else {
+          deer.sayTemporary('No outfits yet - tips unlock accessories!', 'cloud', 10000);
+        }
+        return;
+      }
+      if (this.bot && this.bot.isConfigured()) {
+        const slotArg = lc(args[0]).trim();
+        if (!slotArg) {
+          this.bot.send(this.formatWardrobeSummary(name, rec.owned));
+        } else if (WARDROBE_SLOTS.includes(slotArg)) {
+          const slotItems = ownedItemsForSlot(rec.owned, slotArg);
+          if (!slotItems.length) {
+            this.bot.send('@' + name + ' No ' + slotArg + ' items unlocked yet.');
+          } else {
+            this.bot.send(this.formatWardrobeSlot(name, slotArg, slotItems, rec.equipped[slotArg]));
+          }
+        } else {
+          this.bot.send('@' + name + ' Use: !reindeer wardrobe [head|face|neck|back]');
+        }
+        return;
+      }
+      this.world.showWardrobeCard({
+        user: name,
+        owned: rec.owned,
+        equipped: rec.equipped,
+        totalCount: WARDROBE_ITEM_IDS.length
+      });
       return;
     }
 
-    if (cmd === '!equip') {
-      const id = lc(args.join('_')).replace(/[\s-]+/g, '_');
+    if (cmd === 'equip') {
+      const first = lc(args[0]).trim();
+      const second = String(args[1] || '').trim();
+      if (args.length === 1 && /^\d+$/.test(first)) {
+        deer.sayTemporary('Use: !reindeer equip <slot> <number> or <name>', 'cloud', 4000);
+        return;
+      }
+      let id = '';
+      let missingLabel = '';
+      if (WARDROBE_SLOTS.includes(first) && args.length === 2 && /^\d+$/.test(second)) {
+        const slotItems = rec ? ownedItemsForSlot(rec.owned, first) : [];
+        const num = parseInt(second, 10);
+        id = num >= 1 && num <= slotItems.length ? slotItems[num - 1] : '';
+        missingLabel = first + ' ' + second;
+      } else {
+        id = lc(args.join('_')).replace(/[\s-]+/g, '_');
+        missingLabel = id;
+      }
       const item = WARDROBE_ITEMS[id];
       if (!item || !rec || !rec.owned.includes(id)) {
-        if (id) deer.sayTemporary('Not unlocked: ' + id, 'cloud', 4000);
+        if (missingLabel) deer.sayTemporary('Not unlocked: ' + missingLabel, 'cloud', 4000);
         return;
       }
       rec.equipped[item.slot] = id;
@@ -709,10 +809,10 @@ export class GameLogic {
       return;
     }
 
-    // !unequip
+    // unequip
     const which = lc(args[0]);
     if (!rec || !(which === 'all' || WARDROBE_SLOTS.includes(which))) {
-      deer.sayTemporary('Use: !unequip head|face|neck|back|all', 'cloud', 4000);
+      deer.sayTemporary('Use: !reindeer unequip head|face|neck|back|all', 'cloud', 4000);
       return;
     }
     WARDROBE_SLOTS.forEach((slot) => { if (which === 'all' || which === slot) rec.equipped[slot] = null; });
@@ -833,9 +933,47 @@ export class GameLogic {
     });
   }
 
-  handleStats(login) {
+  handleHelp(login, name) {
+    const now = Date.now();
+    if (now - this.lastHelpAt < this.cfg.statsCooldownMs) return;
+    this.lastHelpAt = now;
+
+    const deer = this.world.map.get(login);
+    if (this.bot && this.bot.isConfigured()) {
+      if (deer) {
+        deer.jump();
+        deer.showNametag();
+      }
+      if (this.cfg.docsUrl) {
+        this.bot.send('@' + name + ' 🦌 View all Reindeer commands, rarities, and wardrobe items here: ' + this.cfg.docsUrl);
+        return;
+      }
+      let msg = '@' + name + ' 🦌 Commands: !reindeer stats • change <rarity> • deletewish • hit [user] • follow [user]';
+      if (!this.cfg.actionModOnly) msg += ' • left/right/jump/zero';
+      if (this.cfg.wardrobeEnabled) {
+        msg += ' | 🎀 Wardrobe: !reindeer wardrobe [head|face|neck|back] • equip <slot> <#> or <name> • unequip <slot|all>';
+      }
+      this.bot.send(msg);
+      return;
+    }
+
+    if (deer) {
+      deer.jump();
+      deer.showNametag();
+      if (this.cfg.docsUrl) {
+        deer.sayTemporary('Guide: ' + this.cfg.docsUrl, 'cloud', 10000);
+        return;
+      }
+      let shortHelp = '!reindeer stats | change | deletewish | hit | follow';
+      if (this.cfg.wardrobeEnabled) shortHelp += ' | wardrobe | equip | unequip';
+      deer.sayTemporary(shortHelp, 'cloud', 10000);
+    }
+  }
+
+  handleStats(login, name) {
     // touch() already brought the viewer's deer back from saved data, so no deer = no deer yet.
-    if (!this.world.map.has(login)) return;
+    const deer = this.world.map.get(login);
+    if (!deer) return;
     const now = Date.now();
     if (now - (this.lastStatsAt[login] || 0) < this.cfg.statsCooldownMs) return;
     this.lastStatsAt[login] = now;
@@ -848,6 +986,13 @@ export class GameLogic {
       pityLeft: Math.max(0, GACHA.FIVE_STAR.HARD_PITY - (history.pity5 || 0))
     };
     const text = this.cfg.msg.stats.replace(/\{(rolls|collected|pityLeft)\}/g, (m, k) => values[k]);
+    if (this.bot && this.bot.isConfigured()) {
+      deer.jump();
+      deer.showNametag();
+      const displayName = name || (deer.data && deer.data.owner) || login;
+      this.bot.send('@' + displayName + ' ' + text);
+      return;
+    }
     this.world.apply({ type: 'STATS', key: login, text });
   }
 

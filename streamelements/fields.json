@@ -723,5 +723,35 @@
     "min": 2,
     "max": 15,
     "group": "16. Wardrobe Toast (Gachapon)"
+  },
+  "botUserId": {
+    "type": "text",
+    "label": "Bot user ID (numeric, e.g. 1393426098)",
+    "value": "",
+    "group": "17. Chat Bot (Helix)"
+  },
+  "botClientId": {
+    "type": "text",
+    "label": "Bot Client ID (must match the bot OAuth token)",
+    "value": "",
+    "group": "17. Chat Bot (Helix)"
+  },
+  "botOAuthToken": {
+    "type": "text",
+    "label": "Bot OAuth access token (scope: user:write:chat)",
+    "value": "",
+    "group": "17. Chat Bot (Helix)"
+  },
+  "botRefreshToken": {
+    "type": "text",
+    "label": "Bot refresh token (optional — auto-refreshes via Twitch Token Generator)",
+    "value": "",
+    "group": "17. Chat Bot (Helix)"
+  },
+  "docsUrl": {
+    "type": "text",
+    "label": "Docs website URL (linked by !reindeer help)",
+    "value": "https://scenaire.github.io/xmas-reindeer-event-2025/",
+    "group": "17. Chat Bot (Helix)"
   }
 }

@@ -194,7 +194,7 @@ export class WardrobeToast {
     card.appendChild(bubbleWrap);
 
     const stage = this.div('wt-stage');
-    stage.appendChild(this.div('wt-rays'));
+    const rays = this.div('wt-rays');
     const appendLayer = (path, cls) => {
       const img = gear(path);
       if (img) stage.appendChild(this.artCanvas(img, 'wt-layer ' + cls));
@@ -211,17 +211,20 @@ export class WardrobeToast {
     if (dioramaImg) {
       stage.style.width = dioramaImg.naturalWidth * DIORAMA_PX + 'px';
       stage.style.height = dioramaImg.naturalHeight * DIORAMA_PX + 'px';
-      // 10-layer z-order (back -> front): static base -> open lid (behind deer) -> deer -> bottom + closed lid + bow (in front)
+      // 10-layer z-order (back -> front):
+      // base (bg, shadow, plaque icon) -> capsule (open, bottom, closed, bow) -> rays -> reindeer -> sparkles & plaques
       stage.appendChild(this.artCanvas(dioramaImg, 'wt-layer wt-diorama'));
       appendLayer(TOAST_ART.capsuleShadow, 'wt-cap-shadow');
       appendLayer(mode === 'reindeer' ? TOAST_ART.iconReindeer : TOAST_ART.iconWardrobe, 'wt-plaque-icon');
       appendLayer(TOAST_ART.capsuleUpperOpened, 'wt-cap-open');
-      stage.appendChild(reveal);
       appendLayer(TOAST_ART.capsuleBottom, 'wt-cap-bottom');
       appendLayer(TOAST_ART.capsuleUpperClosed, 'wt-cap-closed');
       appendLayer(BOW_BY_RARITY[rarity] || TOAST_ART.bowCommon, 'wt-cap-bow');
+      stage.appendChild(rays);
+      stage.appendChild(reveal);
     } else {
-      // Fallback when diorama_bg.webp is unavailable: inline pixel-art base + shaking SVG capsule.
+      // Fallback when diorama_bg.webp is unavailable: rays behind inline pixel-art base + shaking SVG capsule.
+      stage.appendChild(rays);
       stage.appendChild(this.pixelSvg(BASE_ROWS, 12, 'wt-base'));
       const capsule = this.div('wt-capsule');
       const capW = CAPSULE_ROWS[0].length * 8;

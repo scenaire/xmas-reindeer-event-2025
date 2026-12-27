@@ -1,0 +1,628 @@
+{
+  "version": 1,
+  "exportedAt": "2026-12-26T09:18:16.986Z",
+  "storeKey": "reindeerGacha",
+  "summary": {
+    "reindeer": 30,
+    "collections": 30,
+    "gachaProfiles": 30,
+    "wardrobes": 6
+  },
+  "data": {
+    "gameState": {
+      "ann3851": {
+        "bubbleType": "default",
+        "login": "ann3851",
+        "owner": "ANN3851",
+        "rarity": "Rare",
+        "timestamp": 1798214301720,
+        "wish": "merry christmas",
+        "wishHtml": null
+      },
+      "biegarja": {
+        "bubbleType": "default",
+        "login": "biegarja",
+        "owner": "biegarja",
+        "rarity": "Common",
+        "timestamp": 1798220443529,
+        "wish": "",
+        "wishHtml": null
+      },
+      "bl4xk": {
+        "bubbleType": "default",
+        "login": "bl4xk",
+        "owner": "BL4XK",
+        "rarity": "Uncommon",
+        "timestamp": 1798217183645,
+        "wish": "",
+        "wishHtml": null
+      },
+      "catreeo123": {
+        "bubbleType": "default",
+        "login": "catreeo123",
+        "owner": "catreeo123",
+        "rarity": "Uncommon",
+        "timestamp": 1798214482809,
+        "wish": "",
+        "wishHtml": null
+      },
+      "chanamnom": {
+        "bubbleType": "default",
+        "login": "chanamnom",
+        "owner": "Chanamnom",
+        "rarity": "Mythic",
+        "timestamp": 1798215137886,
+        "wish": "",
+        "wishHtml": null
+      },
+      "cownele": {
+        "bubbleType": "default",
+        "login": "cownele",
+        "owner": "cownele",
+        "rarity": "Common",
+        "timestamp": 1798215666956,
+        "wish": "",
+        "wishHtml": null
+      },
+      "fairy_lnwza007x": {
+        "bubbleType": "default",
+        "login": "fairy_lnwza007x",
+        "owner": "Fairy_lnwza007x",
+        "rarity": "Uncommon",
+        "timestamp": 1798219485795,
+        "wish": "",
+        "wishHtml": null
+      },
+      "g2garuda": {
+        "bubbleType": "default",
+        "login": "g2garuda",
+        "owner": "g2garuda",
+        "rarity": "Mythic",
+        "timestamp": 1798218359304,
+        "wish": "",
+        "wishHtml": null
+      },
+      "hibiscus548": {
+        "bubbleType": "default",
+        "login": "hibiscus548",
+        "owner": "Hibiscus548",
+        "rarity": "Mythic",
+        "timestamp": 1798216166494,
+        "wish": "",
+        "wishHtml": null
+      },
+      "iamthenightrose": {
+        "bubbleType": "default",
+        "login": "iamthenightrose",
+        "owner": "IamTheNightRose",
+        "rarity": "Uncommon",
+        "timestamp": 1798217234507,
+        "wish": "",
+        "wishHtml": null
+      },
+      "jaja_chaiwat": {
+        "bubbleType": "default",
+        "login": "jaja_chaiwat",
+        "owner": "jaja_chaiwat",
+        "rarity": "Common",
+        "timestamp": 1798214536354,
+        "wish": "",
+        "wishHtml": null
+      },
+      "lazyjenga": {
+        "bubbleType": "default",
+        "login": "lazyjenga",
+        "owner": "lazyjenga",
+        "rarity": "Mythic",
+        "timestamp": 1798216698717,
+        "wish": "",
+        "wishHtml": null
+      },
+      "luminarr_": {
+        "bubbleType": "default",
+        "login": "luminarr_",
+        "owner": "Luminarr_",
+        "rarity": "Mythic",
+        "timestamp": 1798215407636,
+        "wish": "",
+        "wishHtml": null
+      },
+      "mrbob_001": {
+        "bubbleType": "default",
+        "login": "mrbob_001",
+        "owner": "Mrbob_001",
+        "rarity": "Common",
+        "timestamp": 1798219894612,
+        "wish": "",
+        "wishHtml": null
+      },
+      "nilawa0910": {
+        "bubbleType": "default",
+        "login": "nilawa0910",
+        "owner": "Nilawa0910",
+        "rarity": "Common",
+        "timestamp": 1798065019612,
+        "wish": "",
+        "wishHtml": null
+      },
+      "nongimamark2": {
+        "bubbleType": "default",
+        "login": "nongimamark2",
+        "owner": "nongimamark2",
+        "rarity": "Rare",
+        "timestamp": 1798214520654,
+        "wish": "",
+        "wishHtml": null
+      },
+      "nongkai_team1": {
+        "bubbleType": "default",
+        "login": "nongkai_team1",
+        "owner": "Nongkai_Team1",
+        "rarity": "Rare",
+        "timestamp": 1798216336660,
+        "wish": "",
+        "wishHtml": null
+      },
+      "nutty1999x20": {
+        "bubbleType": "default",
+        "login": "nutty1999x20",
+        "owner": "Nutty1999x20",
+        "rarity": "Mythic",
+        "timestamp": 1798215175812,
+        "wish": "",
+        "wishHtml": null
+      },
+      "nxnaire": {
+        "bubbleType": "default",
+        "login": "nxnaire",
+        "owner": "nxnaire",
+        "rarity": "Epic",
+        "timestamp": 1797605177321,
+        "wish": "",
+        "wishHtml": null
+      },
+      "pangpond_kup": {
+        "bubbleType": "default",
+        "login": "pangpond_kup",
+        "owner": "pangpond_kup",
+        "rarity": "Epic",
+        "timestamp": 1798215829044,
+        "wish": "",
+        "wishHtml": null
+      },
+      "pbiegar": {
+        "bubbleType": "default",
+        "login": "pbiegar",
+        "owner": "PBiegar",
+        "rarity": "Rare",
+        "timestamp": 1798215314931,
+        "wish": "",
+        "wishHtml": null
+      },
+      "pla_maw": {
+        "bubbleType": "default",
+        "login": "pla_maw",
+        "owner": "pla_maw",
+        "rarity": "Common",
+        "timestamp": 1798214591465,
+        "wish": "",
+        "wishHtml": null
+      },
+      "rayzlixztz": {
+        "bubbleType": "default",
+        "login": "rayzlixztz",
+        "owner": "RayzLixztz",
+        "rarity": "Uncommon",
+        "timestamp": 1798214794530,
+        "wish": "",
+        "wishHtml": null
+      },
+      "reazy_inraz_pher": {
+        "bubbleType": "default",
+        "login": "reazy_inraz_pher",
+        "owner": "reazy_inraz_pher",
+        "rarity": "Epic",
+        "timestamp": 1798215042807,
+        "wish": "",
+        "wishHtml": null
+      },
+      "seegun": {
+        "bubbleType": "default",
+        "login": "seegun",
+        "owner": "seegun",
+        "rarity": "Uncommon",
+        "timestamp": 1798216907870,
+        "wish": "",
+        "wishHtml": null
+      },
+      "shibi290": {
+        "bubbleType": "default",
+        "login": "shibi290",
+        "owner": "shibi290",
+        "rarity": "Uncommon",
+        "timestamp": 1798214154933,
+        "wish": "",
+        "wishHtml": null
+      },
+      "sleafy12": {
+        "bubbleType": "default",
+        "login": "sleafy12",
+        "owner": "Sleafy12",
+        "rarity": "Rare",
+        "timestamp": 1798217462267,
+        "wish": "",
+        "wishHtml": null
+      },
+      "tinyborbor": {
+        "bubbleType": "default",
+        "login": "tinyborbor",
+        "owner": "tinyborbor",
+        "rarity": "Common",
+        "timestamp": 1798061693908,
+        "wish": "",
+        "wishHtml": null
+      },
+      "xeinellette": {
+        "bubbleType": "default",
+        "login": "xeinellette",
+        "owner": "XEINELLETTE",
+        "rarity": "Uncommon",
+        "timestamp": 1798064282566,
+        "wish": "",
+        "wishHtml": null
+      },
+      "yukinas4m4": {
+        "bubbleType": "default",
+        "login": "yukinas4m4",
+        "owner": "yukinas4m4",
+        "rarity": "Epic",
+        "timestamp": 1798215430595,
+        "wish": "",
+        "wishHtml": null
+      }
+    },
+    "collection": {
+      "ann3851": [
+        "Rare"
+      ],
+      "biegarja": [
+        "Common"
+      ],
+      "bl4xk": [
+        "Common",
+        "Uncommon"
+      ],
+      "catreeo123": [
+        "Uncommon"
+      ],
+      "chanamnom": [
+        "Common",
+        "Rare",
+        "Uncommon",
+        "Epic",
+        "Mythic"
+      ],
+      "cownele": [
+        "Common"
+      ],
+      "fairy_lnwza007x": [
+        "Uncommon"
+      ],
+      "g2garuda": [
+        "Common",
+        "Uncommon",
+        "Rare",
+        "Epic",
+        "Mythic"
+      ],
+      "hibiscus548": [
+        "Common",
+        "Rare",
+        "Uncommon",
+        "Epic",
+        "Mythic"
+      ],
+      "iamthenightrose": [
+        "Uncommon"
+      ],
+      "jaja_chaiwat": [
+        "Common"
+      ],
+      "lazyjenga": [
+        "Common",
+        "Uncommon",
+        "Rare",
+        "Epic",
+        "Mythic"
+      ],
+      "luminarr_": [
+        "Common",
+        "Uncommon",
+        "Rare",
+        "Epic",
+        "Mythic"
+      ],
+      "mrbob_001": [
+        "Common"
+      ],
+      "nilawa0910": [
+        "Common"
+      ],
+      "nongimamark2": [
+        "Rare"
+      ],
+      "nongkai_team1": [
+        "Rare"
+      ],
+      "nutty1999x20": [
+        "Uncommon",
+        "Common",
+        "Rare",
+        "Epic",
+        "Mythic"
+      ],
+      "nxnaire": [
+        "Common",
+        "Uncommon",
+        "Rare",
+        "Epic"
+      ],
+      "pangpond_kup": [
+        "Common",
+        "Uncommon",
+        "Rare",
+        "Epic"
+      ],
+      "pbiegar": [
+        "Common",
+        "Uncommon",
+        "Rare"
+      ],
+      "pla_maw": [
+        "Common"
+      ],
+      "rayzlixztz": [
+        "Uncommon",
+        "Common"
+      ],
+      "reazy_inraz_pher": [
+        "Epic"
+      ],
+      "seegun": [
+        "Uncommon"
+      ],
+      "shibi290": [
+        "Uncommon"
+      ],
+      "sleafy12": [
+        "Rare"
+      ],
+      "tinyborbor": [
+        "Common"
+      ],
+      "xeinellette": [
+        "Uncommon"
+      ],
+      "yukinas4m4": [
+        "Uncommon",
+        "Common",
+        "Rare",
+        "Epic"
+      ]
+    },
+    "gachaHistory": {
+      "ann3851": {
+        "pity4": 1,
+        "pity5": 1,
+        "totalRolls": 1
+      },
+      "biegarja": {
+        "pity4": 1,
+        "pity5": 1,
+        "totalRolls": 1
+      },
+      "bl4xk": {
+        "pity4": 3,
+        "pity5": 3,
+        "totalRolls": 3
+      },
+      "catreeo123": {
+        "pity4": 1,
+        "pity5": 1,
+        "totalRolls": 1
+      },
+      "chanamnom": {
+        "pity4": 0,
+        "pity5": 0,
+        "totalRolls": 66
+      },
+      "cownele": {
+        "pity4": 1,
+        "pity5": 1,
+        "totalRolls": 1
+      },
+      "fairy_lnwza007x": {
+        "pity4": 1,
+        "pity5": 1,
+        "totalRolls": 1
+      },
+      "g2garuda": {
+        "pity4": 0,
+        "pity5": 0,
+        "totalRolls": 70
+      },
+      "hibiscus548": {
+        "pity4": 7,
+        "pity5": 7,
+        "totalRolls": 77
+      },
+      "iamthenightrose": {
+        "pity4": 1,
+        "pity5": 1,
+        "totalRolls": 1
+      },
+      "jaja_chaiwat": {
+        "pity4": 1,
+        "pity5": 1,
+        "totalRolls": 1
+      },
+      "lazyjenga": {
+        "pity4": 1,
+        "pity5": 1,
+        "totalRolls": 72
+      },
+      "luminarr_": {
+        "pity4": 0,
+        "pity5": 0,
+        "totalRolls": 68
+      },
+      "mrbob_001": {
+        "pity4": 1,
+        "pity5": 1,
+        "totalRolls": 1
+      },
+      "nilawa0910": {
+        "pity4": 1,
+        "pity5": 1,
+        "totalRolls": 1
+      },
+      "nongimamark2": {
+        "pity4": 1,
+        "pity5": 1,
+        "totalRolls": 1
+      },
+      "nongkai_team1": {
+        "pity4": 1,
+        "pity5": 1,
+        "totalRolls": 1
+      },
+      "nutty1999x20": {
+        "pity4": 1,
+        "pity5": 1,
+        "totalRolls": 69
+      },
+      "nxnaire": {
+        "pity4": 1,
+        "pity5": 10,
+        "totalRolls": 10
+      },
+      "pangpond_kup": {
+        "pity4": 5,
+        "pity5": 35,
+        "totalRolls": 35
+      },
+      "pbiegar": {
+        "pity4": 7,
+        "pity5": 7,
+        "totalRolls": 7
+      },
+      "pla_maw": {
+        "pity4": 1,
+        "pity5": 1,
+        "totalRolls": 1
+      },
+      "rayzlixztz": {
+        "pity4": 5,
+        "pity5": 5,
+        "totalRolls": 5
+      },
+      "reazy_inraz_pher": {
+        "pity4": 0,
+        "pity5": 1,
+        "totalRolls": 1
+      },
+      "seegun": {
+        "pity4": 1,
+        "pity5": 1,
+        "totalRolls": 1
+      },
+      "shibi290": {
+        "pity4": 1,
+        "pity5": 1,
+        "totalRolls": 1
+      },
+      "sleafy12": {
+        "pity4": 1,
+        "pity5": 1,
+        "totalRolls": 1
+      },
+      "tinyborbor": {
+        "pity4": 1,
+        "pity5": 1,
+        "totalRolls": 1
+      },
+      "xeinellette": {
+        "pity4": 1,
+        "pity5": 1,
+        "totalRolls": 1
+      },
+      "yukinas4m4": {
+        "pity4": 11,
+        "pity5": 32,
+        "totalRolls": 32
+      }
+    },
+    "wardrobe": {
+      "chanamnom": {
+        "equipped": {
+          "back": null,
+          "face": null,
+          "head": "party_hat",
+          "neck": null
+        },
+        "owned": [
+          "party_hat"
+        ]
+      },
+      "hibiscus548": {
+        "equipped": {
+          "back": null,
+          "face": null,
+          "head": "blue_headphone",
+          "neck": "bowtie"
+        },
+        "owned": [
+          "party_hat",
+          "bowtie",
+          "blue_headphone"
+        ]
+      },
+      "lazyjenga": {
+        "equipped": {
+          "back": null,
+          "face": null,
+          "head": "wizard_hat",
+          "neck": null
+        },
+        "owned": [
+          "wizard_hat","lotus_leaf"
+        ]
+      },
+      "shibi290": {
+        "equipped": {
+          "back": null,
+          "face": null,
+          "head": "red_bow",
+          "neck": "bowtie"
+        },
+        "owned": [
+          "red_bow",
+          "bowtie"
+        ]
+      },
+      "sleafy12": {
+        "equipped": {
+          "back": null,
+          "face": "sunglasses",
+          "head": "earmuff",
+          "neck": null
+        },
+        "owned": [
+          "eyepatch",
+          "sunglasses",
+          "earmuff"
+        ]
+      }
+    }
+  }
+}

@@ -4,6 +4,7 @@
  *
  * CHEAT SHEET
  * Chat commands (case-insensitive):
+ *   !reindeer help              post the Reindeer docs website link in Twitch chat (global cooldown; works without a deer)
  *   !reindeer change <rarity>   switch to a rarity you own (common|uncommon|rare|epic|mythic)
  *   !reindeer deletewish        delete your wish bubble
  *   !reindeer stats             show your rolls, collection and rolls left until 5-star pity (per-user cooldown)
@@ -33,7 +34,7 @@
  * Wardrobe (StreamElements tips, `tip-latest`): a tip >= wardrobeTipMin unlocks one accessory (no duplicates)
  *   and auto-equips it; slots: head / face / neck / back (9-layer avatar, see WARDROBE_ITEMS / OFFSET_MAP). Tips below wardrobeTipRare roll Common 88 / Rare 10 / Ultra 2,
  *   wardrobeTipRare+ roll Rare 75 / Ultra 25, wardrobeTipUltra+ is a guaranteed Ultra plus a big celebration.
- *   !equip <item_id> | !unequip <head|face|neck|back|all> | !wardrobe   (per-user, saved in SE_API.store)
+ *   !reindeer equip <slot> <number> | <item_id> | !reindeer unequip <head|face|neck|back|all> | !reindeer wardrobe [head|face|neck|back]   (per-user, saved in SE_API.store; broadcaster auto-owns all items)
  *   "Test Tip" settings buttons preview unlocks on a temporary deer without saving anything.
  * Settings buttons: "Reset All Data" wipes saved data and clears the screen;
  *   "Test Spawn Mythic" spawns the same temporary test deer (aura + star trail check).
@@ -42,11 +43,12 @@
  *   when sfxEnabled is on. Restoring saved deer, switching rarity and re-entering are silent.
  */
 import { MAX_DELTA, STAGE_H, STAGE_W, SWEEP_INTERVAL_MS, buildConfig } from './config.js';
-import { isPlainObject } from './utils/helpers.js';
+import { isPlainObject, lc } from './utils/helpers.js';
 import { buildBackup, createPersister, loadState, parseBackup } from './services/store.js';
 import { Assets } from './services/assets.js';
 import { SoundFx } from './services/sfx.js';
 import { EventSubClient } from './services/eventsub.js';
+import { ChatBot } from './services/chat-bot.js';
 import { World } from './world.js';
 import { GameLogic } from './game.js';
 
@@ -124,7 +126,8 @@ async function init(detail) {
 
   const setStatus = makeStatusSetter(cfg);
   const assets = new Assets(cfg);
-  const [loaded] = await Promise.all([loadState(cfg.storeKey), assets.load()]);
+  const bot = new ChatBot(cfg, isPrimary);
+  const [loaded] = await Promise.all([loadState(cfg.storeKey), assets.load(), bot.loadStoredTokens()]);
   const state = loaded.state;
   if (!loaded.ok) setStatus.setNote('could not read saved data - saving disabled');
 
@@ -169,7 +172,8 @@ async function init(detail) {
   statusRef = setStatus;
   storeKeyRef = cfg.storeKey;
   allowSaving = isPrimary;
-  logic = new GameLogic(state, world, cfg, persister);
+  const broadcasterLogin = lc(detail.channel && detail.channel.username).trim();
+  logic = new GameLogic(state, world, cfg, persister, broadcasterLogin, bot);
 
   if (cfg.restoreOnLoad || isEditor) logic.restoreAll();
 

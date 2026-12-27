@@ -9,6 +9,7 @@
     "dev": "nodemon server.js",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "build:widget": "node streamelements/build.mjs",
+    "build:docs": "node scripts/build-docs.mjs",
     "release": "node scripts/release.mjs"
   },
   "dependencies": {

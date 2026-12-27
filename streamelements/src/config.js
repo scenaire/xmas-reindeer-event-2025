@@ -45,6 +45,10 @@ export const EVENTSUB_URL = 'wss://eventsub.wss.twitch.tv/ws';
 
 export const HELIX_SUBSCRIPTIONS = 'https://api.twitch.tv/helix/eventsub/subscriptions';
 
+export const HELIX_CHAT_MESSAGES = 'https://api.twitch.tv/helix/chat/messages';
+
+export const TTG_REFRESH_URL = 'https://twitchtokengenerator.com/api/v2/tokens/refresh';
+
 export const REDEMPTION_TYPE = 'channel.channel_points_custom_reward_redemption.add';
 
 
@@ -387,6 +391,11 @@ export function buildConfig(fd) {
     broadcasterId: txt('broadcasterId', '').trim(),
     clientId: txt('twitchClientId', '').trim(),
     token: txt('twitchOAuthToken', '').trim().replace(/^oauth:/i, ''),
+    botUserId: txt('botUserId', '').trim(),
+    botClientId: txt('botClientId', '').trim(),
+    botToken: txt('botOAuthToken', '').trim().replace(/^oauth:/i, ''),
+    botRefreshToken: txt('botRefreshToken', '').trim(),
+    docsUrl: txt('docsUrl', 'https://scenaire.github.io/xmas-reindeer-event-2025/').trim(),
     isPrimary: fd.isPrimaryInstance !== false,
     storeKey: txt('storeKey', 'reindeerGacha').replace(/[^A-Za-z0-9]/g, '') || 'reindeerGacha',
     debug: fd.debugBadge === true,

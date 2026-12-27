@@ -7,6 +7,7 @@ import { SnackManager } from './systems/snacks.js';
 import { SnowFx, ToastFx } from './systems/snowball.js';
 import { RaidParade } from './systems/raid-parade.js';
 import { WardrobeToast } from './systems/wardrobe-toast.js';
+import { WardrobeCard } from './systems/wardrobe-card.js';
 
 
 // ---------------------------------------------------------------------------
@@ -36,6 +37,13 @@ export class World {
       document.body.appendChild(wtOverlay);
     }
     this.wardrobeToast = new WardrobeToast(wtOverlay, cfg.wardrobeToast, assets);
+    let wcOverlay = document.getElementById('wardrobe-card-overlay');
+    if (!wcOverlay) {
+      wcOverlay = document.createElement('div');
+      wcOverlay.id = 'wardrobe-card-overlay';
+      document.body.appendChild(wcOverlay);
+    }
+    this.wardrobeCard = new WardrobeCard(wcOverlay, assets);
     this.emoteFx = new Map(); // transient emote-layer DOM effect -> removal timer id
   }
 
@@ -54,6 +62,10 @@ export class World {
 
   toast(sender, target, isSelfHit) {
     if (this.toasts) this.toasts.show(sender, target, isSelfHit);
+  }
+
+  showWardrobeCard(info) {
+    if (this.wardrobeCard) this.wardrobeCard.show(info);
   }
 
   // Chain helpers (loops are impossible by construction; the cap is only a safety net).
@@ -261,6 +273,7 @@ export class World {
     this.parade.clear();
     if (this.toasts) this.toasts.clear();
     if (this.wardrobeToast) this.wardrobeToast.clear();
+    if (this.wardrobeCard) this.wardrobeCard.clear();
     this.sweatCount = 0;
   }
 
