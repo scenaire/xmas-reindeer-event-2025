@@ -3,16 +3,16 @@
  * Rendering is plain DOM + requestAnimationFrame (no PixiJS, no external scripts).
  *
  * CHEAT SHEET
- * Chat commands (case-insensitive):
- *   !reindeer help              post the Reindeer docs website link in Twitch chat (global cooldown; works without a deer)
- *   !reindeer change <rarity>   switch to a rarity you own (common|uncommon|rare|epic|mythic)
- *   !reindeer deletewish        delete your wish bubble
- *   !reindeer stats             show your rolls, collection and rolls left until 5-star pity (per-user cooldown)
+ * Chat commands (case-insensitive; prefix `!rd` works identically to `!reindeer`):
+ *   !reindeer help (h)          post the Reindeer docs website link in Twitch chat (global cooldown; works without a deer)
+ *   !reindeer change (c) <rarity>  switch to a rarity you own (common|uncommon|rare|epic|mythic)
+ *   !reindeer deletewish (dw)   delete your wish bubble
+ *   !reindeer stats (s)         show your rolls, collection and rolls left until 5-star pity (per-user cooldown)
  *   !reindeer left | right      all reindeer run off-screen left / right   (cooldown applies)
  *   !reindeer jump              all reindeer jump                          (cooldown applies)
  *   !reindeer zero              zero gravity for everyone                  (cooldown applies)
  *   !reindeer hit               throw at a random OTHER reindeer (self-toss if you are the only one on screen)
- *   !reindeer follow [user]     your reindeer joins a follow train for followDuration seconds (60): behind <user>, or
+ *   !reindeer follow (f) [user] your reindeer joins a follow train for followDuration seconds (60): behind <user>, or
  *                               at the tail of an existing train, or behind a random reindeer. Broken by a snowball
  *                               hit, left / right / zero, timeout, or either deer leaving.
  *   !reindeer hit <user>        throw a snowball at <user>'s reindeer (leading @ optional). Unknown / off-screen
@@ -34,7 +34,7 @@
  * Wardrobe (StreamElements tips, `tip-latest`): a tip >= wardrobeTipMin unlocks one accessory (no duplicates)
  *   and auto-equips it; slots: head / face / neck / back (9-layer avatar, see WARDROBE_ITEMS / OFFSET_MAP). Tips below wardrobeTipRare roll Common 88 / Rare 10 / Ultra 2,
  *   wardrobeTipRare+ roll Rare 75 / Ultra 25, wardrobeTipUltra+ is a guaranteed Ultra plus a big celebration.
- *   !reindeer equip <slot> <number> | <item_id> | !reindeer unequip <head|face|neck|back|all> | !reindeer wardrobe [head|face|neck|back]   (per-user, saved in SE_API.store; broadcaster auto-owns all items)
+ *   !reindeer equip (eq) <slot> <number> | <item_id> | !reindeer unequip (uneq) <slot|all> | !reindeer wardrobe (w) [slot]   (slot aliases: h/f/n/b; per-user, saved in SE_API.store; broadcaster auto-owns all items)
  *   "Test Tip" settings buttons preview unlocks on a temporary deer without saving anything.
  * Settings buttons: "Reset All Data" wipes saved data and clears the screen;
  *   "Test Spawn Mythic" spawns the same temporary test deer (aura + star trail check).
@@ -4239,6 +4239,27 @@
     history[userKey] = data;
     return { rarity, pity4: data.pity4, pity5: data.pity5, totalRolls: data.totalRolls };
   }
+  var SUBCOMMAND_ALIASES = {
+    h: "help",
+    s: "stats",
+    c: "change",
+    dw: "deletewish",
+    f: "follow",
+    w: "wardrobe",
+    eq: "equip",
+    uneq: "unequip"
+  };
+  var SLOT_ALIASES = {
+    h: "head",
+    f: "face",
+    n: "neck",
+    b: "back"
+  };
+  function resolveWardrobeSlot(raw) {
+    const key = lc(raw).trim();
+    const mapped = SLOT_ALIASES[key] || key;
+    return WARDROBE_SLOTS.includes(mapped) ? mapped : "";
+  }
   function ownedItemsForSlot(owned, slot) {
     if (!Array.isArray(owned) || !owned.length) return [];
     const ownedSet = new Set(owned);
@@ -4515,8 +4536,9 @@
       if (isReward) return;
       const parts = String(data.text || "").trim().split(/\s+/);
       const first = lc(parts[0]);
-      if (first !== "!reindeer") return;
-      const sub = lc(parts[1]);
+      if (first !== "!reindeer" && first !== "!rd") return;
+      const rawSub = lc(parts[1]);
+      const sub = SUBCOMMAND_ALIASES[rawSub] || rawSub;
       if (sub === "change") this.handleChange(login, name, parts.slice(2).join(" "));
       else if (sub === "deletewish") this.handleDeleteWish(login);
       else if (sub === "stats") this.handleStats(login, name);
@@ -4872,15 +4894,16 @@
           return;
         }
         if (this.bot && this.bot.isConfigured()) {
-          const slotArg = lc(args[0]).trim();
-          if (!slotArg) {
+          const rawSlot = lc(args[0]).trim();
+          const slot = resolveWardrobeSlot(rawSlot);
+          if (!rawSlot) {
             this.bot.send(this.formatWardrobeSummary(name, rec.owned));
-          } else if (WARDROBE_SLOTS.includes(slotArg)) {
-            const slotItems = ownedItemsForSlot(rec.owned, slotArg);
+          } else if (slot) {
+            const slotItems = ownedItemsForSlot(rec.owned, slot);
             if (!slotItems.length) {
-              this.bot.send("@" + name + " No " + slotArg + " items unlocked yet.");
+              this.bot.send("@" + name + " No " + slot + " items unlocked yet.");
             } else {
-              this.bot.send(this.formatWardrobeSlot(name, slotArg, slotItems, rec.equipped[slotArg]));
+              this.bot.send(this.formatWardrobeSlot(name, slot, slotItems, rec.equipped[slot]));
             }
           } else {
             this.bot.send("@" + name + " Use: !reindeer wardrobe [head|face|neck|back]");
@@ -4904,11 +4927,12 @@
         }
         let id = "";
         let missingLabel = "";
-        if (WARDROBE_SLOTS.includes(first) && args.length === 2 && /^\d+$/.test(second)) {
-          const slotItems = rec ? ownedItemsForSlot(rec.owned, first) : [];
+        const slot = resolveWardrobeSlot(first);
+        if (slot && args.length === 2 && /^\d+$/.test(second)) {
+          const slotItems = rec ? ownedItemsForSlot(rec.owned, slot) : [];
           const num = parseInt(second, 10);
           id = num >= 1 && num <= slotItems.length ? slotItems[num - 1] : "";
-          missingLabel = first + " " + second;
+          missingLabel = slot + " " + second;
         } else {
           id = lc(args.join("_")).replace(/[\s-]+/g, "_");
           missingLabel = id;
@@ -4925,8 +4949,9 @@
         deer.sayTemporary("Equipped " + item.name + "!", "cloud", 3e3);
         return;
       }
-      const which = lc(args[0]);
-      if (!rec || !(which === "all" || WARDROBE_SLOTS.includes(which))) {
+      const rawWhich = lc(args[0]).trim();
+      const which = rawWhich === "all" ? "all" : resolveWardrobeSlot(rawWhich);
+      if (!rec || !which) {
         deer.sayTemporary("Use: !reindeer unequip head|face|neck|back|all", "cloud", 4e3);
         return;
       }

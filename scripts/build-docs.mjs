@@ -19,6 +19,8 @@ const srcAssetsDir = path.join(rootDir, 'streamelements', 'assets');
 const docsDir = path.join(rootDir, 'docs');
 const docsAssetsDir = path.join(docsDir, 'assets');
 
+const SLOT_SHORT = { head: 'h', face: 'f', neck: 'n', back: 'b' };
+
 function ensureDir(dir) {
   fs.mkdirSync(dir, { recursive: true });
 }
@@ -40,11 +42,26 @@ const nonMythicFactor = 1 - GACHA.FIVE_STAR.BASE_RATE;
 const weightSum = GACHA.WEIGHTS.reduce((sum, [, w]) => sum + w, 0);
 
 const RARITY_NOTES = {
-  Common: 'A cozy classic reindeer — your first friend on the winter stage.',
-  Uncommon: 'A lively seasonal variant with a fresh festive coat.',
-  Rare: 'Larger sprite scale (2.2x) with a distinctive winter look.',
-  Epic: 'Guaranteed at least once every 30 rolls (4-star hard pity) with special Epic SFX.',
-  Mythic: 'Top-tier 5-star reindeer with aura, star trail, and Mythic SFX. Soft pity starts at roll 65 (+6%/roll); guaranteed at roll 80.'
+  Common: {
+    en: 'A cozy classic reindeer — your first friend on the winter stage.',
+    th: 'กวางเรนเดียร์คลาสสิกสุดอบอุ่น เพื่อนตัวแรกของคุณบนหน้าจอสตรีม'
+  },
+  Uncommon: {
+    en: 'A lively seasonal variant with a fresh festive coat.',
+    th: 'กวางเรนเดียร์ลายพิเศษสีสันสดใส ประจำเทศกาลฤดูหนาว'
+  },
+  Rare: {
+    en: 'Larger sprite scale (2.2x) with a distinctive winter look.',
+    th: 'ตัวใหญ่ขึ้น (2.2x) พร้อมลวดลายหน้าหนาวสุดโดดเด่น'
+  },
+  Epic: {
+    en: 'Guaranteed at least once every 30 rolls (4-star hard pity) with special Epic SFX.',
+    th: 'การันตีอย่างน้อย 1 ตัวทุก 30 โรล (Pity 4 ดาว) พร้อมเสียงเอฟเฟกต์ Epic พิเศษ'
+  },
+  Mythic: {
+    en: 'Top-tier 5-star reindeer with aura, star trail, and Mythic SFX. Soft pity starts at roll 65 (+6%/roll); guaranteed at roll 80.',
+    th: 'กวาง 5 ดาวระดับสูงสุด มีออร่า ดาววิบวับ และเสียง Mythic พิเศษ (Soft pity เริ่มโรลที่ 65 +6%/โรล การันตีที่โรล 80)'
+  }
 };
 
 const reindeers = RARITIES.map((rarity) => {
@@ -53,10 +70,19 @@ const reindeers = RARITIES.map((rarity) => {
     ? mythicPct
     : +((weightMap[rarity] / weightSum) * nonMythicFactor * 100).toFixed(2);
 
-  let pity = 'Standard pool';
-  if (rarity === 'Epic') pity = `4-star hard pity at ${GACHA.FOUR_STAR.HARD_PITY} rolls`;
+  let pity = { en: 'Standard pool', th: 'สุ่มตามเรทปกติ' };
+  if (rarity === 'Epic') {
+    pity = {
+      en: `4-star hard pity at ${GACHA.FOUR_STAR.HARD_PITY} rolls`,
+      th: `การันตี 4 ดาวทุก ${GACHA.FOUR_STAR.HARD_PITY} โรล`
+    };
+  }
   if (rarity === 'Mythic') {
-    pity = `Soft pity at ${GACHA.FIVE_STAR.SOFT_PITY} (+${Math.round(GACHA.FIVE_STAR.INCREMENT * 100)}%/roll), hard pity at ${GACHA.FIVE_STAR.HARD_PITY}`;
+    const inc = Math.round(GACHA.FIVE_STAR.INCREMENT * 100);
+    pity = {
+      en: `Soft pity at ${GACHA.FIVE_STAR.SOFT_PITY} (+${inc}%/roll), hard pity at ${GACHA.FIVE_STAR.HARD_PITY}`,
+      th: `Soft pity ที่ ${GACHA.FIVE_STAR.SOFT_PITY} (+${inc}%/โรล) • การันตีที่ ${GACHA.FIVE_STAR.HARD_PITY} โรล`
+    };
   }
 
   return {
@@ -66,11 +92,12 @@ const reindeers = RARITIES.map((rarity) => {
     dropRateNum: baseRatePct,
     scale: `${RARITY_SCALE[rarity].toFixed(1)}x`,
     pity,
-    description: RARITY_NOTES[rarity] || '',
+    description: RARITY_NOTES[rarity] || { en: '', th: '' },
     frames: 6,
     idleSprite: copyAsset(`sprites/${key}_idle.png`),
     walkSprite: copyAsset(`sprites/${key}_walk.png`),
-    switchCmd: `!reindeer change ${key}`
+    switchCmd: `!reindeer change ${key}`,
+    switchAliasCmd: `!rd c ${key}`
   };
 });
 
@@ -88,6 +115,7 @@ const wardrobeItems = WARDROBE_ITEM_IDS.map((id) => {
   return {
     id,
     slot: item.slot,
+    slotAlias: SLOT_SHORT[item.slot] || item.slot,
     slotNum,
     rarity: item.rarity,
     name: item.name,
@@ -96,110 +124,176 @@ const wardrobeItems = WARDROBE_ITEM_IDS.map((id) => {
     frontSrc,
     backSrc,
     equipCmd: `!reindeer equip ${item.slot} ${slotNum}`,
+    equipAliasCmd: `!rd eq ${SLOT_SHORT[item.slot] || item.slot} ${slotNum}`,
     equipByNameCmd: `!reindeer equip ${chatName}`
   };
 });
 
 const wardrobeSlots = WARDROBE_SLOTS.map((slot) => ({
   id: slot,
-  label: slot.charAt(0).toUpperCase() + slot.slice(1),
+  alias: SLOT_SHORT[slot] || slot,
+  label: {
+    en: slot.charAt(0).toUpperCase() + slot.slice(1),
+    th: { head: 'หัว (Head)', face: 'หน้า (Face)', neck: 'คอ (Neck)', back: 'หลัง (Back)' }[slot] || slot
+  },
   count: slotCounters[slot] || 0
 }));
 
-// 3. Copy decorative icons used in the header/hero.
+// 3. Copy decorative icons used in the header.
 const icons = {
   reindeer: copyAsset('toast/icon_reindeer.webp'),
   wardrobe: copyAsset('toast/icon_wardrobe.webp')
 };
 
-// 4. Commands catalog reflecting streamelements/src/game.js & main.js.
+// 4. Commands catalog reflecting streamelements/src/game.js in exact display order.
 const commands = {
-  general: [
-    {
-      name: '!reindeer help',
-      usage: '!reindeer help',
-      copy: '!reindeer help',
-      description: 'Posts a quick link to this guide in Twitch chat. Works for any viewer, even before spawning a reindeer.',
-      badge: 'Chat Bot'
-    },
-    {
-      name: '!reindeer stats',
-      usage: '!reindeer stats',
-      copy: '!reindeer stats',
-      description: 'Replies in chat with your total gacha rolls, collected reindeer rarities (X/5), and rolls left until guaranteed 5-star Mythic pity.',
-      badge: 'Chat Bot'
-    },
-    {
-      name: '!reindeer change <rarity>',
-      usage: '!reindeer change mythic',
-      copy: '!reindeer change ',
-      description: 'Switch your active on-screen reindeer to any rarity you have already unlocked (common, uncommon, rare, epic, or mythic).',
-      badge: 'On Screen'
-    },
-    {
-      name: '!reindeer deletewish',
-      usage: '!reindeer deletewish',
-      copy: '!reindeer deletewish',
-      description: 'Clears your reindeer\'s current wish speech bubble.',
-      badge: 'On Screen'
-    },
-    {
-      name: '!reindeer hit [user]',
-      usage: '!reindeer hit @username',
-      copy: '!reindeer hit',
-      description: 'Throws a snowball at a specific viewer\'s reindeer (or a random reindeer if no name is given). Includes dodge, critical hit, and freeze mechanics!',
-      badge: 'Fun'
-    },
-    {
-      name: '!reindeer follow [user]',
-      usage: '!reindeer follow @username',
-      copy: '!reindeer follow',
-      description: 'Your reindeer joins a follow train behind a chosen viewer, the tail of an existing train, or a random reindeer.',
-      badge: 'Fun'
-    },
-    {
-      name: '!reindeer left | right | jump | zero',
-      usage: '!reindeer jump',
-      copy: '!reindeer jump',
-      description: 'Triggers a stage-wide herd action: run off-screen left/right, jump all together, or activate zero gravity! Shares a global cooldown.',
-      badge: 'Herd Action'
+  pinned: {
+    name: '!reindeer help',
+    alias: '!rd h',
+    copy: '!reindeer help',
+    description: {
+      th: 'ส่งลิงก์คู่มือนี้ลงในแชท Twitch ใช้ได้ทุกคนแม้ยังไม่มีกวางบนหน้าจอ',
+      en: 'Posts a quick link to this guide in Twitch chat. Works for any viewer, even without a reindeer on screen.'
     }
-  ],
-  wardrobe: [
+  },
+  sections: [
     {
-      name: '!reindeer wardrobe',
-      usage: '!reindeer wardrobe',
-      copy: '!reindeer wardrobe',
-      description: 'Replies in chat with a compact count of your unlocked accessories per slot.',
-      badge: 'Chat Bot'
+      id: 'stats',
+      title: {
+        th: 'เช็กข้อมูล & เปลี่ยนร่าง',
+        en: 'Stats & Transform'
+      },
+      items: [
+        {
+          name: '!reindeer stats',
+          alias: '!rd s',
+          copy: '!reindeer stats',
+          description: {
+            th: 'เช็กจำนวนโรลกาชาทั้งหมด กวางที่สะสมได้ (X/5) และจำนวนโรลที่เหลือก่อนการันตี 5 ดาว',
+            en: 'Shows your total gacha rolls, collected rarities (X/5), and rolls left until guaranteed 5-star Mythic pity.'
+          }
+        },
+        {
+          name: '!reindeer change <rarity>',
+          alias: '!rd c <rarity>',
+          copy: '!reindeer change ',
+          description: {
+            th: 'เปลี่ยนร่างกวางบนหน้าจอเป็นระดับความหายากที่คุณเคยสุ่มปลดล็อกไว้แล้ว',
+            en: 'Switch your active reindeer to any rarity you have already unlocked.'
+          },
+          quickCopies: RARITIES.map((r) => ({
+            label: r,
+            copy: `!reindeer change ${r.toLowerCase()}`
+          }))
+        },
+        {
+          name: '!reindeer deletewish',
+          alias: '!rd dw',
+          copy: '!reindeer deletewish',
+          description: {
+            th: 'ลบข้อความคำอธิษฐาน (Speech Bubble) บนหัวกวางของคุณออก',
+            en: 'Clears the current wish speech bubble above your reindeer.'
+          }
+        }
+      ]
     },
     {
-      name: '!reindeer wardrobe <slot>',
-      usage: '!reindeer wardrobe head',
-      copy: '!reindeer wardrobe head',
-      description: 'Lists your unlocked items in a specific slot (head, face, neck, or back) with per-slot numbers and ★ on your equipped item.',
-      badge: 'Chat Bot'
+      id: 'play',
+      title: {
+        th: 'เล่นกับเพื่อน & ท่าทาง',
+        en: 'Play & Actions'
+      },
+      items: [
+        {
+          name: '!reindeer hit [user]',
+          alias: '!rd hit [user]',
+          copy: '!reindeer hit',
+          description: {
+            th: 'ปาบอลหิมะใส่กวางของเพื่อน (หรือสุ่มปาถ้าไม่ใส่ชื่อ) มีระบบหลบ คริติคอล และแช่แข็ง!',
+            en: 'Throws a snowball at a friend\'s reindeer (or a random one if omitted). Includes dodge, crit, and freeze!'
+          }
+        },
+        {
+          name: '!reindeer follow [user]',
+          alias: '!rd f [user]',
+          copy: '!reindeer follow',
+          description: {
+            th: 'ให้กวางของคุณเดินต่อแถวตามหลังเพื่อน หรือต่อท้ายขบวนรถไฟกวางที่มีอยู่',
+            en: 'Your reindeer joins a follow train behind a chosen viewer, an existing train, or a random deer.'
+          }
+        },
+        {
+          name: '!reindeer left | right | jump | zero',
+          alias: '!rd left | right | jump | zero',
+          description: {
+            th: 'สั่งฝูงกวางทั้งหน้าจอวิ่งไปซ้าย/ขวา กระโดดพร้อมกัน หรือเปิดโหมดไร้แรงโน้มถ่วง (ใช้คูลดาวน์ร่วมกัน)',
+            en: 'Triggers a stage-wide herd action: run left/right, jump all together, or activate zero gravity (shared cooldown).'
+          },
+          quickCopies: [
+            { label: 'left', copy: '!reindeer left' },
+            { label: 'right', copy: '!reindeer right' },
+            { label: 'jump', copy: '!reindeer jump' },
+            { label: 'zero', copy: '!reindeer zero' }
+          ]
+        }
+      ]
     },
     {
-      name: '!reindeer equip <slot> <#>',
-      usage: '!reindeer equip head 1',
-      copy: '!reindeer equip head 1',
-      description: 'Equips an unlocked accessory using its slot and per-slot shortcut number (from !reindeer wardrobe <slot> or the Wardrobe tab here).',
-      badge: 'Wardrobe'
-    },
-    {
-      name: '!reindeer equip <name>',
-      usage: '!reindeer equip party hat',
-      copy: '!reindeer equip ',
-      description: 'Equips an unlocked accessory by name (spaces or underscores both work, e.g. "party hat" or "party_hat").',
-      badge: 'Wardrobe'
-    },
-    {
-      name: '!reindeer unequip <slot|all>',
-      usage: '!reindeer unequip all',
-      copy: '!reindeer unequip all',
-      description: 'Removes the accessory from a specific slot (head, face, neck, back) or clears your entire outfit with "all".',
-      badge: 'Wardrobe'
+      id: 'wardrobe',
+      title: {
+        th: 'แต่งตัวกวาง',
+        en: 'Wardrobe'
+      },
+      items: [
+        {
+          name: '!reindeer wardrobe [slot]',
+          alias: '!rd w [h|f|n|b]',
+          description: {
+            th: 'ดูสรุปจำนวนของแต่งตัว หรือระบุหมวดเพื่อดูรายการพร้อมเลข # (★ คือชิ้นที่ใส่อยู่)',
+            en: 'View your unlocked accessory counts, or pass a slot to list items with # shortcuts (★ = equipped).'
+          },
+          quickCopies: [
+            { label: 'summary', copy: '!reindeer wardrobe' },
+            { label: 'head (h)', copy: '!reindeer wardrobe head' },
+            { label: 'face (f)', copy: '!reindeer wardrobe face' },
+            { label: 'neck (n)', copy: '!reindeer wardrobe neck' },
+            { label: 'back (b)', copy: '!reindeer wardrobe back' }
+          ]
+        },
+        {
+          name: '!reindeer equip <slot> <#>',
+          alias: '!rd eq <h|f|n|b> <#>',
+          copy: '!reindeer equip head 1',
+          description: {
+            th: 'ใส่ของแต่งตัวด้วยหมวดและเลขลำดับ # (ดูเลขได้จาก !rd w <หมวด> หรือแท็บ Wardrobe)',
+            en: 'Equips an unlocked accessory using its slot and per-slot # shortcut.'
+          }
+        },
+        {
+          name: '!reindeer equip <name>',
+          alias: '!rd eq <name>',
+          copy: '!reindeer equip party hat',
+          description: {
+            th: 'ใส่ของแต่งตัวด้วยชื่อไอเทมโดยตรง พิมพ์เว้นวรรคหรือขีดล่างก็ได้ (เช่น party hat)',
+            en: 'Equips an unlocked accessory by name (spaces or underscores both work, e.g. party hat).'
+          }
+        },
+        {
+          name: '!reindeer unequip <slot|all>',
+          alias: '!rd uneq <h|f|n|b|all>',
+          description: {
+            th: 'ถอดของแต่งตัวเฉพาะหมวดที่เลือก หรือพิมพ์ all เพื่อถอดออกทั้งหมด',
+            en: 'Removes the accessory from a specific slot, or use all to clear your entire outfit.'
+          },
+          quickCopies: [
+            { label: 'head', copy: '!reindeer unequip head' },
+            { label: 'face', copy: '!reindeer unequip face' },
+            { label: 'neck', copy: '!reindeer unequip neck' },
+            { label: 'back', copy: '!reindeer unequip back' },
+            { label: 'all', copy: '!reindeer unequip all' }
+          ]
+        }
+      ]
     }
   ]
 };
@@ -229,7 +323,8 @@ const data = {
 ensureDir(docsDir);
 fs.writeFileSync(path.join(docsDir, 'data.json'), JSON.stringify(data, null, 2) + '\n', 'utf8');
 
+const totalCommands = 1 + commands.sections.reduce((n, s) => n + s.items.length, 0);
 console.log(
   `[build-docs] Generated docs/data.json (${reindeers.length} reindeers, ${wardrobeItems.length} wardrobe items, ` +
-  `${commands.general.length + commands.wardrobe.length} commands) and synced assets to docs/assets/.`
+  `${totalCommands} commands) and synced assets to docs/assets/.`
 );

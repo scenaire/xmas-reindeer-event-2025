@@ -3,10 +3,85 @@
 
 const SPRITE_SIZE = 48;
 const FRAME_MS = 150;
+const LANG_STORAGE_KEY = 'reindeerDocsLang';
 const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const UI_TEXT = {
+  th: {
+    subtitle: 'คู่มือคำสั่งแชท Twitch • กาชากวางเรนเดียร์ & ตู้เสื้อผ้า',
+    searchPlaceholder: 'ค้นหาคำสั่ง ระดับกวาง หรือของแต่งตัว...',
+    tabCommands: 'คำสั่ง',
+    tabReindeers: 'กวางเรนเดียร์',
+    tabWardrobe: 'ตู้เสื้อผ้า',
+    commandsHeading: 'คำสั่งแชท Twitch',
+    commandsSubtitle: 'พิมพ์คำสั่งในแชทเพื่อเล่นกับกวางเรนเดียร์ กดปุ่ม Copy เพื่อคัดลอกได้ทันที',
+    shortcutTipHtml: '<strong>เคล็ดลับพิมพ์ไว:</strong> ใช้ <code>!rd</code> แทน <code>!reindeer</code> ได้ทุกคำสั่ง • หมวดของแต่งตัวใช้ตัวย่อ <code>h</code> (head), <code>f</code> (face), <code>n</code> (neck), <code>b</code> (back) เช่น <code>!rd eq h 1</code>',
+    reindeersHeading: 'คอลเลกชันกวางเรนเดียร์',
+    gachaSummary: (g) =>
+      `แลกแต้มช่อง "Spawn Reindeer" เพื่อสุ่มกวาง • การันตี 4 ดาว (Epic) ทุก ${g.fourStarHardPity} โรล • ` +
+      `5 ดาว (Mythic) เริ่ม Soft pity โรลที่ ${g.fiveStarSoftPity} (+${g.fiveStarSoftIncrementPct}%/โรล) การันตีที่โรล ${g.fiveStarHardPity}`,
+    wardrobeHeading: 'ตู้เสื้อผ้า & ของแต่งตัว',
+    wardrobeSubtitle: 'โดเนท (Tip) เพื่อสุ่มปลดล็อกของแต่งตัวแบบไม่ซ้ำชิ้น กดปุ่ม Copy เพื่อคัดลอกคำสั่งใส่ได้ทันที',
+    allFilter: 'ทั้งหมด',
+    baseRate: 'เรทพื้นฐาน',
+    scale: 'ขนาดตัว',
+    copy: 'Copy',
+    copied: 'คัดลอกแล้ว!',
+    copiedToast: (t) => `คัดลอกแล้ว: ${t}`,
+    copyFailed: 'ไม่สามารถคัดลอกได้',
+    copyEquip: (slot, num) => `Copy: equip ${slot} ${num}`,
+    emptyCommands: 'ไม่พบคำสั่งที่ค้นหา',
+    emptyReindeers: 'ไม่พบกวางที่ตรงกับตัวกรอง',
+    emptyWardrobe: 'ไม่พบของแต่งตัวที่ตรงกับตัวกรอง',
+    searchMatches: (q, n) => `ผลการค้นหา "${q}" — พบ ${n} รายการในแท็บนี้`,
+    alsoFoundIn: 'พบเพิ่มเติมใน: ',
+    footerNote: 'หมายเหตุ: เลข # ในแชทจะเรียงตามชิ้นที่คุณปลดล็อกไว้แล้ว หรือสามารถพิมพ์ใส่ด้วยชื่อไอเทมได้เสมอ',
+    aliasLabel: 'ย่อ:'
+  },
+  en: {
+    subtitle: 'Twitch chat commands, gacha rarities & wardrobe catalog',
+    searchPlaceholder: 'Search commands, rarities, or accessories...',
+    tabCommands: 'Commands',
+    tabReindeers: 'Reindeers',
+    tabWardrobe: 'Wardrobe',
+    commandsHeading: 'Chat Commands',
+    commandsSubtitle: 'Type these commands in Twitch chat to interact with your reindeer. Click any Copy button to grab a command.',
+    shortcutTipHtml: '<strong>Quick shortcuts:</strong> Use <code>!rd</code> instead of <code>!reindeer</code> for every command • Wardrobe slot aliases: <code>h</code> (head), <code>f</code> (face), <code>n</code> (neck), <code>b</code> (back), e.g. <code>!rd eq h 1</code>',
+    reindeersHeading: 'Reindeer Collection',
+    gachaSummary: (g) =>
+      `Redeem "Spawn Reindeer" to roll. 4-star Epic guaranteed every ${g.fourStarHardPity} rolls; ` +
+      `5-star Mythic soft pity starts at roll ${g.fiveStarSoftPity} (+${g.fiveStarSoftIncrementPct}%/roll) and guarantees at roll ${g.fiveStarHardPity}.`,
+    wardrobeHeading: 'Wardrobe Accessories',
+    wardrobeSubtitle: 'Tips unlock random accessories with no duplicates. Click Copy to grab !reindeer equip <slot> <#> (or equip by name).',
+    allFilter: 'All',
+    baseRate: 'Base Rate',
+    scale: 'Scale',
+    copy: 'Copy',
+    copied: 'Copied!',
+    copiedToast: (t) => `Copied: ${t}`,
+    copyFailed: 'Could not copy to clipboard.',
+    copyEquip: (slot, num) => `Copy: equip ${slot} ${num}`,
+    emptyCommands: 'No commands matched your search.',
+    emptyReindeers: 'No reindeers matched your filter or search.',
+    emptyWardrobe: 'No wardrobe items matched your filter or search.',
+    searchMatches: (q, n) => `Matches for "${q}" — ${n} in this tab`,
+    alsoFoundIn: 'Also found in: ',
+    footerNote: 'Note: Per-slot # shortcuts in chat depend on the items you have unlocked; you can always equip by name too.',
+    aliasLabel: 'Short:'
+  }
+};
+
+function loadInitialLang() {
+  try {
+    const saved = localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved === 'en' || saved === 'th') return saved;
+  } catch { /* ignore storage errors */ }
+  return 'th';
+}
 
 const state = {
   data: null,
+  lang: loadInitialLang(),
   tab: 'commands',
   query: '',
   rarityFilter: 'All',
@@ -59,11 +134,29 @@ async function preloadAllAssets(data) {
   await Promise.all(Array.from(paths, (p) => loadImage(p)));
 }
 
+function t(field) {
+  if (field && typeof field === 'object' && !Array.isArray(field)) {
+    return field[state.lang] || field.en || field.th || '';
+  }
+  return String(field || '');
+}
+
+function ui() {
+  return UI_TEXT[state.lang] || UI_TEXT.th;
+}
+
 const els = {
+  siteSubtitle: document.getElementById('site-subtitle'),
   searchInput: document.getElementById('search-input'),
   searchClear: document.getElementById('search-clear'),
   searchBanner: document.getElementById('search-banner'),
+  langButtons: Array.from(document.querySelectorAll('.lang-btn')),
   tabButtons: Array.from(document.querySelectorAll('.tab-btn')),
+  tabLabels: {
+    commands: document.getElementById('tab-label-commands'),
+    reindeers: document.getElementById('tab-label-reindeers'),
+    wardrobe: document.getElementById('tab-label-wardrobe')
+  },
   panels: {
     commands: document.getElementById('panel-commands'),
     reindeers: document.getElementById('panel-reindeers'),
@@ -74,17 +167,24 @@ const els = {
     reindeers: document.getElementById('count-reindeers'),
     wardrobe: document.getElementById('count-wardrobe')
   },
-  commandsGeneral: document.getElementById('commands-general'),
-  commandsWardrobe: document.getElementById('commands-wardrobe'),
+  commandsHeading: document.getElementById('commands-heading'),
+  commandsSubtitle: document.getElementById('commands-subtitle'),
+  shortcutTip: document.getElementById('shortcut-tip'),
+  commandsPinned: document.getElementById('commands-pinned'),
+  commandsSections: document.getElementById('commands-sections'),
   commandsEmpty: document.getElementById('commands-empty'),
+  reindeersHeading: document.getElementById('reindeers-heading'),
   gachaSummary: document.getElementById('gacha-summary'),
   rarityFilters: document.getElementById('rarity-filters'),
   reindeersGrid: document.getElementById('reindeers-grid'),
   reindeersEmpty: document.getElementById('reindeers-empty'),
   animButtons: Array.from(document.querySelectorAll('.toggle-btn')),
+  wardrobeHeading: document.getElementById('wardrobe-heading'),
+  wardrobeSubtitle: document.getElementById('wardrobe-subtitle'),
   slotFilters: document.getElementById('slot-filters'),
   wardrobeGrid: document.getElementById('wardrobe-grid'),
   wardrobeEmpty: document.getElementById('wardrobe-empty'),
+  footerNote: document.getElementById('footer-note'),
   toast: document.getElementById('toast')
 };
 
@@ -120,19 +220,19 @@ async function copyText(text, btn) {
   }
 
   if (ok) {
-    showToast(`Copied: ${text}`);
+    showToast(ui().copiedToast(text));
     if (btn) {
       const original = btn.dataset.label || btn.textContent;
       btn.dataset.label = original;
-      btn.textContent = 'Copied!';
+      btn.textContent = ui().copied;
       btn.classList.add('copied');
       setTimeout(() => {
         btn.textContent = original;
         btn.classList.remove('copied');
-      }, 1400);
+      }, 1300);
     }
   } else {
-    showToast('Could not copy to clipboard.');
+    showToast(ui().copyFailed);
   }
 }
 
@@ -156,6 +256,17 @@ function matchesQuery(fields, query) {
   if (!query) return true;
   const q = query.toLowerCase();
   return fields.some((f) => String(f || '').toLowerCase().includes(q));
+}
+
+function commandMatches(cmd, query) {
+  return matchesQuery([
+    cmd.name,
+    cmd.alias,
+    cmd.copy,
+    cmd.description && cmd.description.th,
+    cmd.description && cmd.description.en,
+    ...(cmd.quickCopies || []).flatMap((q) => [q.label, q.copy])
+  ], query);
 }
 
 // Draws one frame of a sprite sheet onto a fixed 48x48 canvas without resizing it.
@@ -210,6 +321,48 @@ function drawWardrobeCanvas(ctx, layerPaths) {
   return true;
 }
 
+function applyStaticUiText() {
+  const strings = ui();
+  document.documentElement.lang = state.lang;
+  els.siteSubtitle.textContent = strings.subtitle;
+  els.searchInput.placeholder = strings.searchPlaceholder;
+  els.tabLabels.commands.textContent = strings.tabCommands;
+  els.tabLabels.reindeers.textContent = strings.tabReindeers;
+  els.tabLabels.wardrobe.textContent = strings.tabWardrobe;
+  els.commandsHeading.textContent = strings.commandsHeading;
+  els.commandsSubtitle.textContent = strings.commandsSubtitle;
+  els.shortcutTip.innerHTML = strings.shortcutTipHtml;
+  els.commandsEmpty.textContent = strings.emptyCommands;
+  els.reindeersHeading.textContent = strings.reindeersHeading;
+  els.reindeersEmpty.textContent = strings.emptyReindeers;
+  els.wardrobeHeading.textContent = strings.wardrobeHeading;
+  els.wardrobeSubtitle.textContent = strings.wardrobeSubtitle;
+  els.wardrobeEmpty.textContent = strings.emptyWardrobe;
+  els.footerNote.textContent = strings.footerNote;
+
+  if (state.data) {
+    els.gachaSummary.textContent = strings.gachaSummary(state.data.gacha);
+  }
+
+  els.langButtons.forEach((btn) => {
+    const active = btn.dataset.lang === state.lang;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+}
+
+function setLang(lang) {
+  if (lang !== 'th' && lang !== 'en') return;
+  state.lang = lang;
+  try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch { /* ignore */ }
+  applyStaticUiText();
+  if (state.data) {
+    renderRarityFilters();
+    renderSlotFilters();
+    renderAll();
+  }
+}
+
 function switchTab(tab, updateHash = true) {
   if (!els.panels[tab]) return;
   state.tab = tab;
@@ -229,43 +382,68 @@ function switchTab(tab, updateHash = true) {
   syncDeerAnimationLoop();
 }
 
-function renderCommands() {
-  const { general, wardrobe } = state.data.commands;
-  const filterList = (list) => list.filter((c) => matchesQuery([c.name, c.usage, c.description, c.badge], state.query));
-
-  const genMatches = filterList(general);
-  const wardMatches = filterList(wardrobe);
-
-  const buildCard = (cmd) => {
-    const copyBtn = el('button', {
+function buildCommandRow(cmd, isPinned = false) {
+  const actions = [];
+  if (Array.isArray(cmd.quickCopies) && cmd.quickCopies.length) {
+    cmd.quickCopies.forEach((q) => {
+      actions.push(el('button', {
+        type: 'button',
+        class: 'copy-btn pill-btn',
+        text: q.label,
+        title: q.copy,
+        onClick: (e) => copyText(q.copy, e.currentTarget)
+      }));
+    });
+  } else if (cmd.copy) {
+    actions.push(el('button', {
       type: 'button',
       class: 'copy-btn',
-      text: 'Copy',
+      text: ui().copy,
+      title: cmd.copy,
       onClick: (e) => copyText(cmd.copy, e.currentTarget)
-    });
+    }));
+  }
 
-    return el('article', { class: 'cmd-card' }, [
-      el('div', { class: 'cmd-top' }, [
-        el('div', { class: 'cmd-syntax', text: cmd.name }),
-        el('span', { class: 'cmd-badge', text: cmd.badge })
-      ]),
-      el('p', { class: 'cmd-desc', text: cmd.description }),
-      el('div', { class: 'cmd-footer' }, [
-        el('div', { class: 'cmd-example' }, [
-          'Example: ',
-          el('code', { text: cmd.usage })
-        ]),
-        copyBtn
-      ])
-    ]);
-  };
+  const lineChildren = [el('span', { class: 'cmd-syntax', text: cmd.name })];
+  if (cmd.alias) {
+    lineChildren.push(el('span', { class: 'cmd-alias', text: `${ui().aliasLabel} ${cmd.alias}` }));
+  }
 
-  els.commandsGeneral.replaceChildren(...genMatches.map(buildCard));
-  els.commandsWardrobe.replaceChildren(...wardMatches.map(buildCard));
+  return el('article', { class: 'cmd-row' + (isPinned ? ' is-pinned' : '') }, [
+    el('div', { class: 'cmd-info' }, [
+      el('div', { class: 'cmd-line' }, lineChildren),
+      el('p', { class: 'cmd-desc', text: t(cmd.description) })
+    ]),
+    el('div', { class: 'cmd-actions' }, actions)
+  ]);
+}
 
-  els.commandsGeneral.parentElement.hidden = genMatches.length === 0;
-  els.commandsWardrobe.parentElement.hidden = wardMatches.length === 0;
-  els.commandsEmpty.hidden = genMatches.length + wardMatches.length > 0;
+function renderCommands() {
+  const { pinned, sections } = state.data.commands;
+  let visibleCount = 0;
+
+  if (pinned && commandMatches(pinned, state.query)) {
+    els.commandsPinned.replaceChildren(buildCommandRow(pinned, true));
+    els.commandsPinned.hidden = false;
+    visibleCount += 1;
+  } else {
+    els.commandsPinned.replaceChildren();
+    els.commandsPinned.hidden = true;
+  }
+
+  const sectionNodes = [];
+  sections.forEach((sec) => {
+    const matched = sec.items.filter((cmd) => commandMatches(cmd, state.query));
+    if (!matched.length) return;
+    visibleCount += matched.length;
+    sectionNodes.push(el('div', { class: 'command-section' }, [
+      el('h3', { class: 'group-heading', text: t(sec.title) }),
+      el('div', { class: 'command-list' }, matched.map((cmd) => buildCommandRow(cmd, false)))
+    ]));
+  });
+
+  els.commandsSections.replaceChildren(...sectionNodes);
+  els.commandsEmpty.hidden = visibleCount > 0;
 }
 
 function renderRarityFilters() {
@@ -273,7 +451,7 @@ function renderRarityFilters() {
   els.rarityFilters.replaceChildren(...rarities.map((r) => el('button', {
     type: 'button',
     class: 'filter-pill' + (state.rarityFilter === r ? ' active' : ''),
-    text: r,
+    text: r === 'All' ? ui().allFilter : r,
     onClick: () => {
       state.rarityFilter = r;
       renderRarityFilters();
@@ -285,7 +463,16 @@ function renderRarityFilters() {
 function renderReindeers() {
   const list = state.data.reindeers.filter((d) => {
     if (state.rarityFilter !== 'All' && d.rarity !== state.rarityFilter) return false;
-    return matchesQuery([d.rarity, d.description, d.pity, d.dropRate, d.switchCmd], state.query);
+    return matchesQuery([
+      d.rarity,
+      d.description && d.description.th,
+      d.description && d.description.en,
+      d.pity && d.pity.th,
+      d.pity && d.pity.en,
+      d.dropRate,
+      d.switchCmd,
+      d.switchAliasCmd
+    ], state.query);
   });
 
   activeDeerCanvases = [];
@@ -302,7 +489,6 @@ function renderReindeers() {
     const entry = { ctx, spritePath, frames: d.frames || 6, lastFrame: -1, lastPath: '' };
     activeDeerCanvases.push(entry);
 
-    // Draw frame 0 immediately if cached, or once preloaded.
     drawDeerFrame(entry, 0);
     if (!isImageReady(getCachedImage(spritePath))) {
       loadImage(spritePath).then(() => drawDeerFrame(entry, 0));
@@ -311,7 +497,7 @@ function renderReindeers() {
     const copyBtn = el('button', {
       type: 'button',
       class: 'copy-btn',
-      text: 'Copy',
+      text: ui().copy,
       onClick: (e) => copyText(d.switchCmd, e.currentTarget)
     });
 
@@ -324,16 +510,16 @@ function renderReindeers() {
         ]),
         el('div', { class: 'deer-stats' }, [
           el('div', { class: 'stat-box' }, [
-            el('span', { class: 'stat-label', text: 'Base Rate' }),
+            el('span', { class: 'stat-label', text: ui().baseRate }),
             el('span', { class: 'stat-value', text: d.dropRate })
           ]),
           el('div', { class: 'stat-box' }, [
-            el('span', { class: 'stat-label', text: 'Scale' }),
+            el('span', { class: 'stat-label', text: ui().scale }),
             el('span', { class: 'stat-value', text: d.scale })
           ])
         ]),
-        el('p', { class: 'deer-desc', text: d.description }),
-        el('div', { class: 'deer-pity', text: d.pity }),
+        el('p', { class: 'deer-desc', text: t(d.description) }),
+        el('div', { class: 'deer-pity', text: t(d.pity) }),
         el('div', { class: 'deer-actions' }, [
           el('code', { text: d.switchCmd }),
           copyBtn
@@ -349,7 +535,10 @@ function renderReindeers() {
 
 function renderSlotFilters() {
   const total = state.data.wardrobeItems.length;
-  const tabs = [{ id: 'all', label: 'All', count: total }, ...state.data.wardrobeSlots];
+  const tabs = [
+    { id: 'all', label: ui().allFilter, count: total },
+    ...state.data.wardrobeSlots.map((s) => ({ id: s.id, label: t(s.label), count: s.count }))
+  ];
   els.slotFilters.replaceChildren(...tabs.map((s) => el('button', {
     type: 'button',
     class: 'filter-pill' + (state.slotFilter === s.id ? ' active' : ''),
@@ -365,10 +554,17 @@ function renderSlotFilters() {
 function renderWardrobe() {
   const list = state.data.wardrobeItems.filter((item) => {
     if (state.slotFilter !== 'all' && item.slot !== state.slotFilter) return false;
-    return matchesQuery(
-      [item.name, item.chatName, item.id, item.slot, item.rarity, `#${item.slotNum}`, item.equipCmd],
-      state.query
-    );
+    return matchesQuery([
+      item.name,
+      item.chatName,
+      item.id,
+      item.slot,
+      item.slotAlias,
+      item.rarity,
+      `#${item.slotNum}`,
+      item.equipCmd,
+      item.equipAliasCmd
+    ], state.query);
   });
 
   const cards = list.map((item) => {
@@ -394,7 +590,7 @@ function renderWardrobe() {
     const copyBtn = el('button', {
       type: 'button',
       class: 'copy-btn item-copy-btn',
-      text: `Copy: equip ${item.slot} ${item.slotNum}`,
+      text: ui().copyEquip(item.slot, item.slotNum),
       title: item.equipCmd,
       onClick: (e) => copyText(item.equipCmd, e.currentTarget)
     });
@@ -422,35 +618,47 @@ function renderWardrobe() {
 
 function renderSearchBanner() {
   if (!state.data || !state.query) {
+    els.searchBanner.replaceChildren();
     els.searchBanner.hidden = true;
     return;
   }
   const q = state.query;
-  const cmdCount = [...state.data.commands.general, ...state.data.commands.wardrobe]
-    .filter((c) => matchesQuery([c.name, c.usage, c.description, c.badge], q)).length;
-  const deerCount = state.data.reindeers
-    .filter((d) => matchesQuery([d.rarity, d.description, d.pity, d.dropRate, d.switchCmd], q)).length;
-  const wardCount = state.data.wardrobeItems
-    .filter((i) => matchesQuery([i.name, i.chatName, i.id, i.slot, i.rarity, `#${i.slotNum}`, i.equipCmd], q)).length;
+  const allCmds = [
+    ...(state.data.commands.pinned ? [state.data.commands.pinned] : []),
+    ...state.data.commands.sections.flatMap((s) => s.items)
+  ];
+  const cmdCount = allCmds.filter((c) => commandMatches(c, q)).length;
+  const deerCount = state.data.reindeers.filter((d) => matchesQuery([
+    d.rarity, d.description && d.description.th, d.description && d.description.en, d.dropRate, d.switchCmd
+  ], q)).length;
+  const wardCount = state.data.wardrobeItems.filter((i) => matchesQuery([
+    i.name, i.chatName, i.id, i.slot, i.slotAlias, i.rarity, `#${i.slotNum}`, i.equipCmd
+  ], q)).length;
 
   const counts = { commands: cmdCount, reindeers: deerCount, wardrobe: wardCount };
   const others = Object.entries(counts).filter(([tab, n]) => tab !== state.tab && n > 0);
 
   if (counts[state.tab] > 0 && others.length === 0) {
+    els.searchBanner.replaceChildren();
     els.searchBanner.hidden = true;
     return;
   }
 
-  const label = `Matches for "${q}" — ${counts[state.tab]} in this tab`;
+  const tabName = (key) => ({
+    commands: ui().tabCommands,
+    reindeers: ui().tabReindeers,
+    wardrobe: ui().tabWardrobe
+  }[key] || key);
+
   const links = others.map(([tab, n]) => el('button', {
     type: 'button',
-    text: `${tab.charAt(0).toUpperCase() + tab.slice(1)} (${n})`,
+    text: `${tabName(tab)} (${n})`,
     onClick: () => switchTab(tab)
   }));
 
   els.searchBanner.replaceChildren(
-    el('span', { text: label }),
-    links.length ? el('span', {}, ['Also found in: ', ...links]) : null
+    el('span', { text: ui().searchMatches(q, counts[state.tab]) }),
+    links.length ? el('span', {}, [ui().alsoFoundIn, ...links]) : null
   );
   els.searchBanner.hidden = false;
 }
@@ -463,6 +671,8 @@ function renderAll() {
 }
 
 async function boot() {
+  applyStaticUiText();
+
   try {
     const res = await fetch('./data.json');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -477,22 +687,23 @@ async function boot() {
   // Preload and cache every sprite sheet and wardrobe asset before rendering canvases.
   await preloadAllAssets(state.data);
 
-  const totalCmds = state.data.commands.general.length + state.data.commands.wardrobe.length;
+  const totalCmds = (state.data.commands.pinned ? 1 : 0) +
+    state.data.commands.sections.reduce((sum, s) => sum + s.items.length, 0);
   els.counts.commands.textContent = String(totalCmds);
   els.counts.reindeers.textContent = String(state.data.reindeers.length);
   els.counts.wardrobe.textContent = String(state.data.wardrobeItems.length);
 
-  const g = state.data.gacha;
-  els.gachaSummary.textContent =
-    `Redeem "Spawn Reindeer" to roll. 4-star Epic guaranteed every ${g.fourStarHardPity} rolls; ` +
-    `5-star Mythic soft pity starts at roll ${g.fiveStarSoftPity} (+${g.fiveStarSoftIncrementPct}%/roll) and guarantees at roll ${g.fiveStarHardPity}.`;
-
+  applyStaticUiText();
   renderRarityFilters();
   renderSlotFilters();
   renderAll();
 
   els.tabButtons.forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  els.langButtons.forEach((btn) => {
+    btn.addEventListener('click', () => setLang(btn.dataset.lang));
   });
 
   els.animButtons.forEach((btn) => {

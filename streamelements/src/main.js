@@ -3,16 +3,16 @@
  * Rendering is plain DOM + requestAnimationFrame (no PixiJS, no external scripts).
  *
  * CHEAT SHEET
- * Chat commands (case-insensitive):
- *   !reindeer help              post the Reindeer docs website link in Twitch chat (global cooldown; works without a deer)
- *   !reindeer change <rarity>   switch to a rarity you own (common|uncommon|rare|epic|mythic)
- *   !reindeer deletewish        delete your wish bubble
- *   !reindeer stats             show your rolls, collection and rolls left until 5-star pity (per-user cooldown)
+ * Chat commands (case-insensitive; prefix `!rd` works identically to `!reindeer`):
+ *   !reindeer help (h)          post the Reindeer docs website link in Twitch chat (global cooldown; works without a deer)
+ *   !reindeer change (c) <rarity>  switch to a rarity you own (common|uncommon|rare|epic|mythic)
+ *   !reindeer deletewish (dw)   delete your wish bubble
+ *   !reindeer stats (s)         show your rolls, collection and rolls left until 5-star pity (per-user cooldown)
  *   !reindeer left | right      all reindeer run off-screen left / right   (cooldown applies)
  *   !reindeer jump              all reindeer jump                          (cooldown applies)
  *   !reindeer zero              zero gravity for everyone                  (cooldown applies)
  *   !reindeer hit               throw at a random OTHER reindeer (self-toss if you are the only one on screen)
- *   !reindeer follow [user]     your reindeer joins a follow train for followDuration seconds (60): behind <user>, or
+ *   !reindeer follow (f) [user] your reindeer joins a follow train for followDuration seconds (60): behind <user>, or
  *                               at the tail of an existing train, or behind a random reindeer. Broken by a snowball
  *                               hit, left / right / zero, timeout, or either deer leaving.
  *   !reindeer hit <user>        throw a snowball at <user>'s reindeer (leading @ optional). Unknown / off-screen
@@ -34,7 +34,7 @@
  * Wardrobe (StreamElements tips, `tip-latest`): a tip >= wardrobeTipMin unlocks one accessory (no duplicates)
  *   and auto-equips it; slots: head / face / neck / back (9-layer avatar, see WARDROBE_ITEMS / OFFSET_MAP). Tips below wardrobeTipRare roll Common 88 / Rare 10 / Ultra 2,
  *   wardrobeTipRare+ roll Rare 75 / Ultra 25, wardrobeTipUltra+ is a guaranteed Ultra plus a big celebration.
- *   !reindeer equip <slot> <number> | <item_id> | !reindeer unequip <head|face|neck|back|all> | !reindeer wardrobe [head|face|neck|back]   (per-user, saved in SE_API.store; broadcaster auto-owns all items)
+ *   !reindeer equip (eq) <slot> <number> | <item_id> | !reindeer unequip (uneq) <slot|all> | !reindeer wardrobe (w) [slot]   (slot aliases: h/f/n/b; per-user, saved in SE_API.store; broadcaster auto-owns all items)
  *   "Test Tip" settings buttons preview unlocks on a temporary deer without saving anything.
  * Settings buttons: "Reset All Data" wipes saved data and clears the screen;
  *   "Test Spawn Mythic" spawns the same temporary test deer (aura + star trail check).

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T09:28:18.557Z",
+  "generatedAt": "2026-12-27T15:11:17.929Z",
   "gacha": {
     "fourStarHardPity": 30,
     "fiveStarSoftPity": 65,
@@ -86,12 +86,19 @@
       "dropRate": "58%",
       "dropRateNum": 58,
       "scale": "2.0x",
-      "pity": "Standard pool",
-      "description": "A cozy classic reindeer — your first friend on the winter stage.",
+      "pity": {
+        "en": "Standard pool",
+        "th": "สุ่มตามเรทปกติ"
+      },
+      "description": {
+        "en": "A cozy classic reindeer — your first friend on the winter stage.",
+        "th": "กวางเรนเดียร์คลาสสิกสุดอบอุ่น เพื่อนตัวแรกของคุณบนหน้าจอสตรีม"
+      },
       "frames": 6,
       "idleSprite": "assets/sprites/common_idle.png",
       "walkSprite": "assets/sprites/common_walk.png",
-      "switchCmd": "!reindeer change common"
+      "switchCmd": "!reindeer change common",
+      "switchAliasCmd": "!rd c common"
     },
     {
       "id": "uncommon",
@@ -99,12 +106,19 @@
       "dropRate": "30%",
       "dropRateNum": 30,
       "scale": "2.0x",
-      "pity": "Standard pool",
-      "description": "A lively seasonal variant with a fresh festive coat.",
+      "pity": {
+        "en": "Standard pool",
+        "th": "สุ่มตามเรทปกติ"
+      },
+      "description": {
+        "en": "A lively seasonal variant with a fresh festive coat.",
+        "th": "กวางเรนเดียร์ลายพิเศษสีสันสดใส ประจำเทศกาลฤดูหนาว"
+      },
       "frames": 6,
       "idleSprite": "assets/sprites/uncommon_idle.png",
       "walkSprite": "assets/sprites/uncommon_walk.png",
-      "switchCmd": "!reindeer change uncommon"
+      "switchCmd": "!reindeer change uncommon",
+      "switchAliasCmd": "!rd c uncommon"
     },
     {
       "id": "rare",
@@ -112,12 +126,19 @@
       "dropRate": "9.5%",
       "dropRateNum": 9.5,
       "scale": "2.2x",
-      "pity": "Standard pool",
-      "description": "Larger sprite scale (2.2x) with a distinctive winter look.",
+      "pity": {
+        "en": "Standard pool",
+        "th": "สุ่มตามเรทปกติ"
+      },
+      "description": {
+        "en": "Larger sprite scale (2.2x) with a distinctive winter look.",
+        "th": "ตัวใหญ่ขึ้น (2.2x) พร้อมลวดลายหน้าหนาวสุดโดดเด่น"
+      },
       "frames": 6,
       "idleSprite": "assets/sprites/rare_idle.png",
       "walkSprite": "assets/sprites/rare_walk.png",
-      "switchCmd": "!reindeer change rare"
+      "switchCmd": "!reindeer change rare",
+      "switchAliasCmd": "!rd c rare"
     },
     {
       "id": "epic",
@@ -125,12 +146,19 @@
       "dropRate": "2%",
       "dropRateNum": 2,
       "scale": "2.2x",
-      "pity": "4-star hard pity at 30 rolls",
-      "description": "Guaranteed at least once every 30 rolls (4-star hard pity) with special Epic SFX.",
+      "pity": {
+        "en": "4-star hard pity at 30 rolls",
+        "th": "การันตี 4 ดาวทุก 30 โรล"
+      },
+      "description": {
+        "en": "Guaranteed at least once every 30 rolls (4-star hard pity) with special Epic SFX.",
+        "th": "การันตีอย่างน้อย 1 ตัวทุก 30 โรล (Pity 4 ดาว) พร้อมเสียงเอฟเฟกต์ Epic พิเศษ"
+      },
       "frames": 6,
       "idleSprite": "assets/sprites/epic_idle.png",
       "walkSprite": "assets/sprites/epic_walk.png",
-      "switchCmd": "!reindeer change epic"
+      "switchCmd": "!reindeer change epic",
+      "switchAliasCmd": "!rd c epic"
     },
     {
       "id": "mythic",
@@ -138,33 +166,56 @@
       "dropRate": "0.5%",
       "dropRateNum": 0.5,
       "scale": "2.2x",
-      "pity": "Soft pity at 65 (+6%/roll), hard pity at 80",
-      "description": "Top-tier 5-star reindeer with aura, star trail, and Mythic SFX. Soft pity starts at roll 65 (+6%/roll); guaranteed at roll 80.",
+      "pity": {
+        "en": "Soft pity at 65 (+6%/roll), hard pity at 80",
+        "th": "Soft pity ที่ 65 (+6%/โรล) • การันตีที่ 80 โรล"
+      },
+      "description": {
+        "en": "Top-tier 5-star reindeer with aura, star trail, and Mythic SFX. Soft pity starts at roll 65 (+6%/roll); guaranteed at roll 80.",
+        "th": "กวาง 5 ดาวระดับสูงสุด มีออร่า ดาววิบวับ และเสียง Mythic พิเศษ (Soft pity เริ่มโรลที่ 65 +6%/โรล การันตีที่โรล 80)"
+      },
       "frames": 6,
       "idleSprite": "assets/sprites/mythic_idle.png",
       "walkSprite": "assets/sprites/mythic_walk.png",
-      "switchCmd": "!reindeer change mythic"
+      "switchCmd": "!reindeer change mythic",
+      "switchAliasCmd": "!rd c mythic"
     }
   ],
   "wardrobeSlots": [
     {
       "id": "head",
-      "label": "Head",
+      "alias": "h",
+      "label": {
+        "en": "Head",
+        "th": "หัว (Head)"
+      },
       "count": 14
     },
     {
       "id": "face",
-      "label": "Face",
+      "alias": "f",
+      "label": {
+        "en": "Face",
+        "th": "หน้า (Face)"
+      },
       "count": 3
     },
     {
       "id": "neck",
-      "label": "Neck",
+      "alias": "n",
+      "label": {
+        "en": "Neck",
+        "th": "คอ (Neck)"
+      },
       "count": 6
     },
     {
       "id": "back",
-      "label": "Back",
+      "alias": "b",
+      "label": {
+        "en": "Back",
+        "th": "หลัง (Back)"
+      },
       "count": 0
     }
   ],
@@ -172,6 +223,7 @@
     {
       "id": "eyepatch",
       "slot": "face",
+      "slotAlias": "f",
       "slotNum": 1,
       "rarity": "Common",
       "name": "Eyepatch",
@@ -180,11 +232,13 @@
       "frontSrc": null,
       "backSrc": null,
       "equipCmd": "!reindeer equip face 1",
+      "equipAliasCmd": "!rd eq f 1",
       "equipByNameCmd": "!reindeer equip eyepatch"
     },
     {
       "id": "round_glasses",
       "slot": "face",
+      "slotAlias": "f",
       "slotNum": 2,
       "rarity": "Common",
       "name": "Round Glasses",
@@ -193,11 +247,13 @@
       "frontSrc": null,
       "backSrc": null,
       "equipCmd": "!reindeer equip face 2",
+      "equipAliasCmd": "!rd eq f 2",
       "equipByNameCmd": "!reindeer equip round glasses"
     },
     {
       "id": "sunglasses",
       "slot": "face",
+      "slotAlias": "f",
       "slotNum": 3,
       "rarity": "Common",
       "name": "Sunglasses",
@@ -206,11 +262,13 @@
       "frontSrc": null,
       "backSrc": null,
       "equipCmd": "!reindeer equip face 3",
+      "equipAliasCmd": "!rd eq f 3",
       "equipByNameCmd": "!reindeer equip sunglasses"
     },
     {
       "id": "flower_hair_pin",
       "slot": "head",
+      "slotAlias": "h",
       "slotNum": 1,
       "rarity": "Common",
       "name": "Flower Hair Pin",
@@ -219,11 +277,13 @@
       "frontSrc": null,
       "backSrc": null,
       "equipCmd": "!reindeer equip head 1",
+      "equipAliasCmd": "!rd eq h 1",
       "equipByNameCmd": "!reindeer equip flower hair pin"
     },
     {
       "id": "fried_egg",
       "slot": "head",
+      "slotAlias": "h",
       "slotNum": 2,
       "rarity": "Common",
       "name": "Fried Egg",
@@ -232,11 +292,13 @@
       "frontSrc": null,
       "backSrc": null,
       "equipCmd": "!reindeer equip head 2",
+      "equipAliasCmd": "!rd eq h 2",
       "equipByNameCmd": "!reindeer equip fried egg"
     },
     {
       "id": "lotus_leaf",
       "slot": "head",
+      "slotAlias": "h",
       "slotNum": 3,
       "rarity": "Common",
       "name": "Lotus Leaf",
@@ -245,11 +307,13 @@
       "frontSrc": null,
       "backSrc": null,
       "equipCmd": "!reindeer equip head 3",
+      "equipAliasCmd": "!rd eq h 3",
       "equipByNameCmd": "!reindeer equip lotus leaf"
     },
     {
       "id": "orange",
       "slot": "head",
+      "slotAlias": "h",
       "slotNum": 4,
       "rarity": "Common",
       "name": "Orange",
@@ -258,11 +322,13 @@
       "frontSrc": null,
       "backSrc": null,
       "equipCmd": "!reindeer equip head 4",
+      "equipAliasCmd": "!rd eq h 4",
       "equipByNameCmd": "!reindeer equip orange"
     },
     {
       "id": "party_hat",
       "slot": "head",
+      "slotAlias": "h",
       "slotNum": 5,
       "rarity": "Common",
       "name": "Party Hat",
@@ -271,11 +337,13 @@
       "frontSrc": null,
       "backSrc": null,
       "equipCmd": "!reindeer equip head 5",
+      "equipAliasCmd": "!rd eq h 5",
       "equipByNameCmd": "!reindeer equip party hat"
     },
     {
       "id": "red_bow",
       "slot": "head",
+      "slotAlias": "h",
       "slotNum": 6,
       "rarity": "Common",
       "name": "Red Bow",
@@ -284,11 +352,13 @@
       "frontSrc": null,
       "backSrc": null,
       "equipCmd": "!reindeer equip head 6",
+      "equipAliasCmd": "!rd eq h 6",
       "equipByNameCmd": "!reindeer equip red bow"
     },
     {
       "id": "rubber_duck",
       "slot": "head",
+      "slotAlias": "h",
       "slotNum": 7,
       "rarity": "Common",
       "name": "Rubber Duck",
@@ -297,11 +367,13 @@
       "frontSrc": null,
       "backSrc": null,
       "equipCmd": "!reindeer equip head 7",
+      "equipAliasCmd": "!rd eq h 7",
       "equipByNameCmd": "!reindeer equip rubber duck"
     },
     {
       "id": "sprout",
       "slot": "head",
+      "slotAlias": "h",
       "slotNum": 8,
       "rarity": "Common",
       "name": "Sprout",
@@ -310,11 +382,13 @@
       "frontSrc": null,
       "backSrc": null,
       "equipCmd": "!reindeer equip head 8",
+      "equipAliasCmd": "!rd eq h 8",
       "equipByNameCmd": "!reindeer equip sprout"
     },
     {
       "id": "star_hair_pin",
       "slot": "head",
+      "slotAlias": "h",
       "slotNum": 9,
       "rarity": "Common",
       "name": "Star Hair Pin",
@@ -323,11 +397,13 @@
       "frontSrc": null,
       "backSrc": null,
       "equipCmd": "!reindeer equip head 9",
+      "equipAliasCmd": "!rd eq h 9",
       "equipByNameCmd": "!reindeer equip star hair pin"
     },
     {
       "id": "bandana",
       "slot": "neck",
+      "slotAlias": "n",
       "slotNum": 1,
       "rarity": "Common",
       "name": "Bandana",
@@ -336,11 +412,13 @@
       "frontSrc": null,
       "backSrc": null,
       "equipCmd": "!reindeer equip neck 1",
+      "equipAliasCmd": "!rd eq n 1",
       "equipByNameCmd": "!reindeer equip bandana"
     },
     {
       "id": "bell",
       "slot": "neck",
+      "slotAlias": "n",
       "slotNum": 2,
       "rarity": "Common",
       "name": "Bell",
@@ -349,11 +427,13 @@
       "frontSrc": null,
       "backSrc": null,
       "equipCmd": "!reindeer equip neck 2",
+      "equipAliasCmd": "!rd eq n 2",
       "equipByNameCmd": "!reindeer equip bell"
     },
     {
       "id": "bowtie",
       "slot": "neck",
+      "slotAlias": "n",
       "slotNum": 3,
       "rarity": "Common",
       "name": "Bowtie",
@@ -362,11 +442,13 @@
       "frontSrc": null,
       "backSrc": null,
       "equipCmd": "!reindeer equip neck 3",
+      "equipAliasCmd": "!rd eq n 3",
       "equipByNameCmd": "!reindeer equip bowtie"
     },
     {
       "id": "necktie",
       "slot": "neck",
+      "slotAlias": "n",
       "slotNum": 4,
       "rarity": "Common",
       "name": "Necktie",
@@ -375,11 +457,13 @@
       "frontSrc": null,
       "backSrc": null,
       "equipCmd": "!reindeer equip neck 4",
+      "equipAliasCmd": "!rd eq n 4",
       "equipByNameCmd": "!reindeer equip necktie"
     },
     {
       "id": "scarf",
       "slot": "neck",
+      "slotAlias": "n",
       "slotNum": 5,
       "rarity": "Common",
       "name": "Scarf",
@@ -388,11 +472,13 @@
       "frontSrc": null,
       "backSrc": null,
       "equipCmd": "!reindeer equip neck 5",
+      "equipAliasCmd": "!rd eq n 5",
       "equipByNameCmd": "!reindeer equip scarf"
     },
     {
       "id": "antlers_light",
       "slot": "head",
+      "slotAlias": "h",
       "slotNum": 10,
       "rarity": "Rare",
       "name": "Light Antlers",
@@ -401,11 +487,13 @@
       "frontSrc": null,
       "backSrc": null,
       "equipCmd": "!reindeer equip head 10",
+      "equipAliasCmd": "!rd eq h 10",
       "equipByNameCmd": "!reindeer equip antlers light"
     },
     {
       "id": "blue_headphone",
       "slot": "head",
+      "slotAlias": "h",
       "slotNum": 11,
       "rarity": "Rare",
       "name": "Blue Headphones",
@@ -414,11 +502,13 @@
       "frontSrc": null,
       "backSrc": null,
       "equipCmd": "!reindeer equip head 11",
+      "equipAliasCmd": "!rd eq h 11",
       "equipByNameCmd": "!reindeer equip blue headphone"
     },
     {
       "id": "earmuff",
       "slot": "head",
+      "slotAlias": "h",
       "slotNum": 12,
       "rarity": "Rare",
       "name": "Earmuffs",
@@ -427,11 +517,13 @@
       "frontSrc": null,
       "backSrc": null,
       "equipCmd": "!reindeer equip head 12",
+      "equipAliasCmd": "!rd eq h 12",
       "equipByNameCmd": "!reindeer equip earmuff"
     },
     {
       "id": "pink_headphone",
       "slot": "head",
+      "slotAlias": "h",
       "slotNum": 13,
       "rarity": "Rare",
       "name": "Pink Headphones",
@@ -440,11 +532,13 @@
       "frontSrc": null,
       "backSrc": null,
       "equipCmd": "!reindeer equip head 13",
+      "equipAliasCmd": "!rd eq h 13",
       "equipByNameCmd": "!reindeer equip pink headphone"
     },
     {
       "id": "wizard_hat",
       "slot": "head",
+      "slotAlias": "h",
       "slotNum": 14,
       "rarity": "Rare",
       "name": "Wizard Hat",
@@ -453,11 +547,13 @@
       "frontSrc": null,
       "backSrc": null,
       "equipCmd": "!reindeer equip head 14",
+      "equipAliasCmd": "!rd eq h 14",
       "equipByNameCmd": "!reindeer equip wizard hat"
     },
     {
       "id": "royal_cape",
       "slot": "neck",
+      "slotAlias": "n",
       "slotNum": 6,
       "rarity": "Rare",
       "name": "Royal Cape",
@@ -466,96 +562,218 @@
       "frontSrc": "assets/wardrobe/rare/neck/royalCape_front.webp",
       "backSrc": "assets/wardrobe/rare/neck/royalCape_back.webp",
       "equipCmd": "!reindeer equip neck 6",
+      "equipAliasCmd": "!rd eq n 6",
       "equipByNameCmd": "!reindeer equip royal cape"
     }
   ],
   "commands": {
-    "general": [
-      {
-        "name": "!reindeer help",
-        "usage": "!reindeer help",
-        "copy": "!reindeer help",
-        "description": "Posts a quick link to this guide in Twitch chat. Works for any viewer, even before spawning a reindeer.",
-        "badge": "Chat Bot"
-      },
-      {
-        "name": "!reindeer stats",
-        "usage": "!reindeer stats",
-        "copy": "!reindeer stats",
-        "description": "Replies in chat with your total gacha rolls, collected reindeer rarities (X/5), and rolls left until guaranteed 5-star Mythic pity.",
-        "badge": "Chat Bot"
-      },
-      {
-        "name": "!reindeer change <rarity>",
-        "usage": "!reindeer change mythic",
-        "copy": "!reindeer change ",
-        "description": "Switch your active on-screen reindeer to any rarity you have already unlocked (common, uncommon, rare, epic, or mythic).",
-        "badge": "On Screen"
-      },
-      {
-        "name": "!reindeer deletewish",
-        "usage": "!reindeer deletewish",
-        "copy": "!reindeer deletewish",
-        "description": "Clears your reindeer's current wish speech bubble.",
-        "badge": "On Screen"
-      },
-      {
-        "name": "!reindeer hit [user]",
-        "usage": "!reindeer hit @username",
-        "copy": "!reindeer hit",
-        "description": "Throws a snowball at a specific viewer's reindeer (or a random reindeer if no name is given). Includes dodge, critical hit, and freeze mechanics!",
-        "badge": "Fun"
-      },
-      {
-        "name": "!reindeer follow [user]",
-        "usage": "!reindeer follow @username",
-        "copy": "!reindeer follow",
-        "description": "Your reindeer joins a follow train behind a chosen viewer, the tail of an existing train, or a random reindeer.",
-        "badge": "Fun"
-      },
-      {
-        "name": "!reindeer left | right | jump | zero",
-        "usage": "!reindeer jump",
-        "copy": "!reindeer jump",
-        "description": "Triggers a stage-wide herd action: run off-screen left/right, jump all together, or activate zero gravity! Shares a global cooldown.",
-        "badge": "Herd Action"
+    "pinned": {
+      "name": "!reindeer help",
+      "alias": "!rd h",
+      "copy": "!reindeer help",
+      "description": {
+        "th": "ส่งลิงก์คู่มือนี้ลงในแชท Twitch ใช้ได้ทุกคนแม้ยังไม่มีกวางบนหน้าจอ",
+        "en": "Posts a quick link to this guide in Twitch chat. Works for any viewer, even without a reindeer on screen."
       }
-    ],
-    "wardrobe": [
+    },
+    "sections": [
       {
-        "name": "!reindeer wardrobe",
-        "usage": "!reindeer wardrobe",
-        "copy": "!reindeer wardrobe",
-        "description": "Replies in chat with a compact count of your unlocked accessories per slot.",
-        "badge": "Chat Bot"
+        "id": "stats",
+        "title": {
+          "th": "เช็กข้อมูล & เปลี่ยนร่าง",
+          "en": "Stats & Transform"
+        },
+        "items": [
+          {
+            "name": "!reindeer stats",
+            "alias": "!rd s",
+            "copy": "!reindeer stats",
+            "description": {
+              "th": "เช็กจำนวนโรลกาชาทั้งหมด กวางที่สะสมได้ (X/5) และจำนวนโรลที่เหลือก่อนการันตี 5 ดาว",
+              "en": "Shows your total gacha rolls, collected rarities (X/5), and rolls left until guaranteed 5-star Mythic pity."
+            }
+          },
+          {
+            "name": "!reindeer change <rarity>",
+            "alias": "!rd c <rarity>",
+            "copy": "!reindeer change ",
+            "description": {
+              "th": "เปลี่ยนร่างกวางบนหน้าจอเป็นระดับความหายากที่คุณเคยสุ่มปลดล็อกไว้แล้ว",
+              "en": "Switch your active reindeer to any rarity you have already unlocked."
+            },
+            "quickCopies": [
+              {
+                "label": "Common",
+                "copy": "!reindeer change common"
+              },
+              {
+                "label": "Uncommon",
+                "copy": "!reindeer change uncommon"
+              },
+              {
+                "label": "Rare",
+                "copy": "!reindeer change rare"
+              },
+              {
+                "label": "Epic",
+                "copy": "!reindeer change epic"
+              },
+              {
+                "label": "Mythic",
+                "copy": "!reindeer change mythic"
+              }
+            ]
+          },
+          {
+            "name": "!reindeer deletewish",
+            "alias": "!rd dw",
+            "copy": "!reindeer deletewish",
+            "description": {
+              "th": "ลบข้อความคำอธิษฐาน (Speech Bubble) บนหัวกวางของคุณออก",
+              "en": "Clears the current wish speech bubble above your reindeer."
+            }
+          }
+        ]
       },
       {
-        "name": "!reindeer wardrobe <slot>",
-        "usage": "!reindeer wardrobe head",
-        "copy": "!reindeer wardrobe head",
-        "description": "Lists your unlocked items in a specific slot (head, face, neck, or back) with per-slot numbers and ★ on your equipped item.",
-        "badge": "Chat Bot"
+        "id": "play",
+        "title": {
+          "th": "เล่นกับเพื่อน & ท่าทาง",
+          "en": "Play & Actions"
+        },
+        "items": [
+          {
+            "name": "!reindeer hit [user]",
+            "alias": "!rd hit [user]",
+            "copy": "!reindeer hit",
+            "description": {
+              "th": "ปาบอลหิมะใส่กวางของเพื่อน (หรือสุ่มปาถ้าไม่ใส่ชื่อ) มีระบบหลบ คริติคอล และแช่แข็ง!",
+              "en": "Throws a snowball at a friend's reindeer (or a random one if omitted). Includes dodge, crit, and freeze!"
+            }
+          },
+          {
+            "name": "!reindeer follow [user]",
+            "alias": "!rd f [user]",
+            "copy": "!reindeer follow",
+            "description": {
+              "th": "ให้กวางของคุณเดินต่อแถวตามหลังเพื่อน หรือต่อท้ายขบวนรถไฟกวางที่มีอยู่",
+              "en": "Your reindeer joins a follow train behind a chosen viewer, an existing train, or a random deer."
+            }
+          },
+          {
+            "name": "!reindeer left | right | jump | zero",
+            "alias": "!rd left | right | jump | zero",
+            "description": {
+              "th": "สั่งฝูงกวางทั้งหน้าจอวิ่งไปซ้าย/ขวา กระโดดพร้อมกัน หรือเปิดโหมดไร้แรงโน้มถ่วง (ใช้คูลดาวน์ร่วมกัน)",
+              "en": "Triggers a stage-wide herd action: run left/right, jump all together, or activate zero gravity (shared cooldown)."
+            },
+            "quickCopies": [
+              {
+                "label": "left",
+                "copy": "!reindeer left"
+              },
+              {
+                "label": "right",
+                "copy": "!reindeer right"
+              },
+              {
+                "label": "jump",
+                "copy": "!reindeer jump"
+              },
+              {
+                "label": "zero",
+                "copy": "!reindeer zero"
+              }
+            ]
+          }
+        ]
       },
       {
-        "name": "!reindeer equip <slot> <#>",
-        "usage": "!reindeer equip head 1",
-        "copy": "!reindeer equip head 1",
-        "description": "Equips an unlocked accessory using its slot and per-slot shortcut number (from !reindeer wardrobe <slot> or the Wardrobe tab here).",
-        "badge": "Wardrobe"
-      },
-      {
-        "name": "!reindeer equip <name>",
-        "usage": "!reindeer equip party hat",
-        "copy": "!reindeer equip ",
-        "description": "Equips an unlocked accessory by name (spaces or underscores both work, e.g. \"party hat\" or \"party_hat\").",
-        "badge": "Wardrobe"
-      },
-      {
-        "name": "!reindeer unequip <slot|all>",
-        "usage": "!reindeer unequip all",
-        "copy": "!reindeer unequip all",
-        "description": "Removes the accessory from a specific slot (head, face, neck, back) or clears your entire outfit with \"all\".",
-        "badge": "Wardrobe"
+        "id": "wardrobe",
+        "title": {
+          "th": "แต่งตัวกวาง",
+          "en": "Wardrobe"
+        },
+        "items": [
+          {
+            "name": "!reindeer wardrobe [slot]",
+            "alias": "!rd w [h|f|n|b]",
+            "description": {
+              "th": "ดูสรุปจำนวนของแต่งตัว หรือระบุหมวดเพื่อดูรายการพร้อมเลข # (★ คือชิ้นที่ใส่อยู่)",
+              "en": "View your unlocked accessory counts, or pass a slot to list items with # shortcuts (★ = equipped)."
+            },
+            "quickCopies": [
+              {
+                "label": "summary",
+                "copy": "!reindeer wardrobe"
+              },
+              {
+                "label": "head (h)",
+                "copy": "!reindeer wardrobe head"
+              },
+              {
+                "label": "face (f)",
+                "copy": "!reindeer wardrobe face"
+              },
+              {
+                "label": "neck (n)",
+                "copy": "!reindeer wardrobe neck"
+              },
+              {
+                "label": "back (b)",
+                "copy": "!reindeer wardrobe back"
+              }
+            ]
+          },
+          {
+            "name": "!reindeer equip <slot> <#>",
+            "alias": "!rd eq <h|f|n|b> <#>",
+            "copy": "!reindeer equip head 1",
+            "description": {
+              "th": "ใส่ของแต่งตัวด้วยหมวดและเลขลำดับ # (ดูเลขได้จาก !rd w <หมวด> หรือแท็บ Wardrobe)",
+              "en": "Equips an unlocked accessory using its slot and per-slot # shortcut."
+            }
+          },
+          {
+            "name": "!reindeer equip <name>",
+            "alias": "!rd eq <name>",
+            "copy": "!reindeer equip party hat",
+            "description": {
+              "th": "ใส่ของแต่งตัวด้วยชื่อไอเทมโดยตรง พิมพ์เว้นวรรคหรือขีดล่างก็ได้ (เช่น party hat)",
+              "en": "Equips an unlocked accessory by name (spaces or underscores both work, e.g. party hat)."
+            }
+          },
+          {
+            "name": "!reindeer unequip <slot|all>",
+            "alias": "!rd uneq <h|f|n|b|all>",
+            "description": {
+              "th": "ถอดของแต่งตัวเฉพาะหมวดที่เลือก หรือพิมพ์ all เพื่อถอดออกทั้งหมด",
+              "en": "Removes the accessory from a specific slot, or use all to clear your entire outfit."
+            },
+            "quickCopies": [
+              {
+                "label": "head",
+                "copy": "!reindeer unequip head"
+              },
+              {
+                "label": "face",
+                "copy": "!reindeer unequip face"
+              },
+              {
+                "label": "neck",
+                "copy": "!reindeer unequip neck"
+              },
+              {
+                "label": "back",
+                "copy": "!reindeer unequip back"
+              },
+              {
+                "label": "all",
+                "copy": "!reindeer unequip all"
+              }
+            ]
+          }
+        ]
       }
     ]
   }

@@ -84,6 +84,31 @@ function rollGacha(history, userKey, rng = Math.random) {
 }
 
 
+// Command and wardrobe slot aliases (full forms and short forms work identically).
+const SUBCOMMAND_ALIASES = {
+  h: 'help',
+  s: 'stats',
+  c: 'change',
+  dw: 'deletewish',
+  f: 'follow',
+  w: 'wardrobe',
+  eq: 'equip',
+  uneq: 'unequip'
+};
+
+const SLOT_ALIASES = {
+  h: 'head',
+  f: 'face',
+  n: 'neck',
+  b: 'back'
+};
+
+export function resolveWardrobeSlot(raw) {
+  const key = lc(raw).trim();
+  const mapped = SLOT_ALIASES[key] || key;
+  return WARDROBE_SLOTS.includes(mapped) ? mapped : '';
+}
+
 // Returns a user's owned items for one slot in WARDROBE_ITEM_IDS order.
 export function ownedItemsForSlot(owned, slot) {
   if (!Array.isArray(owned) || !owned.length) return [];
@@ -390,8 +415,9 @@ export class GameLogic {
 
     const parts = String(data.text || '').trim().split(/\s+/);
     const first = lc(parts[0]);
-    if (first !== '!reindeer') return;
-    const sub = lc(parts[1]);
+    if (first !== '!reindeer' && first !== '!rd') return;
+    const rawSub = lc(parts[1]);
+    const sub = SUBCOMMAND_ALIASES[rawSub] || rawSub;
     if (sub === 'change') this.handleChange(login, name, parts.slice(2).join(' '));
     else if (sub === 'deletewish') this.handleDeleteWish(login);
     else if (sub === 'stats') this.handleStats(login, name);
@@ -754,15 +780,16 @@ export class GameLogic {
         return;
       }
       if (this.bot && this.bot.isConfigured()) {
-        const slotArg = lc(args[0]).trim();
-        if (!slotArg) {
+        const rawSlot = lc(args[0]).trim();
+        const slot = resolveWardrobeSlot(rawSlot);
+        if (!rawSlot) {
           this.bot.send(this.formatWardrobeSummary(name, rec.owned));
-        } else if (WARDROBE_SLOTS.includes(slotArg)) {
-          const slotItems = ownedItemsForSlot(rec.owned, slotArg);
+        } else if (slot) {
+          const slotItems = ownedItemsForSlot(rec.owned, slot);
           if (!slotItems.length) {
-            this.bot.send('@' + name + ' No ' + slotArg + ' items unlocked yet.');
+            this.bot.send('@' + name + ' No ' + slot + ' items unlocked yet.');
           } else {
-            this.bot.send(this.formatWardrobeSlot(name, slotArg, slotItems, rec.equipped[slotArg]));
+            this.bot.send(this.formatWardrobeSlot(name, slot, slotItems, rec.equipped[slot]));
           }
         } else {
           this.bot.send('@' + name + ' Use: !reindeer wardrobe [head|face|neck|back]');
@@ -787,11 +814,12 @@ export class GameLogic {
       }
       let id = '';
       let missingLabel = '';
-      if (WARDROBE_SLOTS.includes(first) && args.length === 2 && /^\d+$/.test(second)) {
-        const slotItems = rec ? ownedItemsForSlot(rec.owned, first) : [];
+      const slot = resolveWardrobeSlot(first);
+      if (slot && args.length === 2 && /^\d+$/.test(second)) {
+        const slotItems = rec ? ownedItemsForSlot(rec.owned, slot) : [];
         const num = parseInt(second, 10);
         id = num >= 1 && num <= slotItems.length ? slotItems[num - 1] : '';
-        missingLabel = first + ' ' + second;
+        missingLabel = slot + ' ' + second;
       } else {
         id = lc(args.join('_')).replace(/[\s-]+/g, '_');
         missingLabel = id;
@@ -810,8 +838,9 @@ export class GameLogic {
     }
 
     // unequip
-    const which = lc(args[0]);
-    if (!rec || !(which === 'all' || WARDROBE_SLOTS.includes(which))) {
+    const rawWhich = lc(args[0]).trim();
+    const which = rawWhich === 'all' ? 'all' : resolveWardrobeSlot(rawWhich);
+    if (!rec || !which) {
       deer.sayTemporary('Use: !reindeer unequip head|face|neck|back|all', 'cloud', 4000);
       return;
     }

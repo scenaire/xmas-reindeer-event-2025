@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="th">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,7 +7,7 @@
   <meta name="description" content="Browse all Twitch Reindeer bot commands, reindeer rarities, drop rates, and wardrobe accessories." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;600&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Thai:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -18,39 +18,46 @@
           <img id="brand-icon-img" src="./assets/toast/icon_reindeer.webp" alt="" />
         </div>
         <div class="brand-text">
-          <h1>Reindeer Event Wiki</h1>
-          <p class="subtitle">Twitch chat commands, gacha rarities &amp; wardrobe catalog</p>
+          <h1 id="site-title">Reindeer Event Wiki</h1>
+          <p id="site-subtitle" class="subtitle">คู่มือคำสั่งแชท Twitch • กาชากวางเรนเดียร์ &amp; ตู้เสื้อผ้า</p>
         </div>
       </div>
 
-      <div class="search-wrap">
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="8"></circle>
-          <path d="m21 21-4.3-4.3"></path>
-        </svg>
-        <input
-          id="search-input"
-          type="search"
-          placeholder="Search commands, rarities, or accessories..."
-          autocomplete="off"
-          aria-label="Search commands, reindeers, or wardrobe items"
-        />
-        <button id="search-clear" class="search-clear" type="button" hidden aria-label="Clear search">&times;</button>
+      <div class="header-controls">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="ค้นหาคำสั่ง ระดับกวาง หรือของแต่งตัว..."
+            autocomplete="off"
+            aria-label="Search commands, reindeers, or wardrobe items"
+          />
+          <button id="search-clear" class="search-clear" type="button" hidden aria-label="Clear search">&times;</button>
+        </div>
+
+        <div class="lang-toggle" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn active" data-lang="th" aria-pressed="true">TH</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
       </div>
     </div>
 
     <nav class="tab-bar" aria-label="Guide sections">
       <div class="container tab-bar-inner">
         <button class="tab-btn active" type="button" data-tab="commands" aria-selected="true">
-          <span>Commands</span>
+          <span id="tab-label-commands">คำสั่ง (Commands)</span>
           <span class="tab-count" id="count-commands">0</span>
         </button>
         <button class="tab-btn" type="button" data-tab="reindeers" aria-selected="false">
-          <span>Reindeers</span>
+          <span id="tab-label-reindeers">กวาง (Reindeers)</span>
           <span class="tab-count" id="count-reindeers">0</span>
         </button>
         <button class="tab-btn" type="button" data-tab="wardrobe" aria-selected="false">
-          <span>Wardrobe</span>
+          <span id="tab-label-wardrobe">ตู้เสื้อผ้า (Wardrobe)</span>
           <span class="tab-count" id="count-wardrobe">0</span>
         </button>
       </div>
@@ -61,26 +68,20 @@
     <div id="search-banner" class="search-banner" hidden></div>
 
     <!-- COMMANDS TAB -->
-    <section id="panel-commands" class="tab-panel active" aria-labelledby="tab-commands">
+    <section id="panel-commands" class="tab-panel active">
       <div class="section-intro">
         <div>
-          <h2>Chat Commands</h2>
-          <p>Type these commands in Twitch chat to interact with your reindeer. Click any <strong>Copy</strong> button to grab the command.</p>
+          <h2 id="commands-heading">คำสั่งแชท Twitch</h2>
+          <p id="commands-subtitle">พิมพ์คำสั่งในแชทเพื่อเล่นกับกวางเรนเดียร์ กดปุ่ม Copy เพื่อคัดลอกได้ทันที</p>
         </div>
       </div>
 
-      <div class="command-group">
-        <h3 class="group-heading">General Commands</h3>
-        <div id="commands-general" class="command-grid"></div>
-      </div>
-
-      <div class="command-group">
-        <h3 class="group-heading">Wardrobe Commands</h3>
-        <div id="commands-wardrobe" class="command-grid"></div>
-      </div>
+      <div id="shortcut-tip" class="shortcut-tip"></div>
+      <div id="commands-pinned" class="command-pinned-wrap"></div>
+      <div id="commands-sections" class="command-sections"></div>
 
       <div id="commands-empty" class="empty-state" hidden>
-        No commands matched your search.
+        ไม่พบคำสั่งที่ค้นหา
       </div>
     </section>
 
@@ -88,12 +89,12 @@
     <section id="panel-reindeers" class="tab-panel" hidden>
       <div class="section-intro">
         <div>
-          <h2>Reindeer Collection</h2>
-          <p id="gacha-summary">Redeem the <strong>Spawn Reindeer</strong> channel point reward to roll for higher rarities.</p>
+          <h2 id="reindeers-heading">คอลเลกชันกวางเรนเดียร์</h2>
+          <p id="gacha-summary"></p>
         </div>
         <div class="anim-toggle" role="group" aria-label="Sprite animation mode">
-          <button type="button" class="toggle-btn active" data-anim="idle">Idle</button>
-          <button type="button" class="toggle-btn" data-anim="walk">Walk</button>
+          <button type="button" class="toggle-btn active" data-anim="idle" id="anim-idle-btn">Idle</button>
+          <button type="button" class="toggle-btn" data-anim="walk" id="anim-walk-btn">Walk</button>
         </div>
       </div>
 
@@ -101,7 +102,7 @@
       <div id="reindeers-grid" class="reindeer-grid"></div>
 
       <div id="reindeers-empty" class="empty-state" hidden>
-        No reindeers matched your filter or search.
+        ไม่พบกวางที่ตรงกับตัวกรอง
       </div>
     </section>
 
@@ -109,8 +110,8 @@
     <section id="panel-wardrobe" class="tab-panel" hidden>
       <div class="section-intro">
         <div>
-          <h2>Wardrobe Accessories</h2>
-          <p>Tips unlock random accessories with no duplicates. Click <strong>Copy Equip</strong> to copy <code>!reindeer equip &lt;slot&gt; &lt;#&gt;</code> (or use the item name).</p>
+          <h2 id="wardrobe-heading">ตู้เสื้อผ้า &amp; ของแต่งตัว</h2>
+          <p id="wardrobe-subtitle"></p>
         </div>
       </div>
 
@@ -118,15 +119,15 @@
       <div id="wardrobe-grid" class="wardrobe-grid"></div>
 
       <div id="wardrobe-empty" class="empty-state" hidden>
-        No wardrobe items matched your filter or search.
+        ไม่พบของแต่งตัวที่ตรงกับตัวกรอง
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>Xmas Reindeer Event — Twitch Bot Guide</span>
-      <span class="footer-note">Note: Per-slot <code>#</code> shortcuts in chat depend on the items you have unlocked; you can always equip by name too.</span>
+      <span id="footer-brand">Xmas Reindeer Event — Twitch Bot Guide</span>
+      <span id="footer-note" class="footer-note"></span>
     </div>
   </footer>
 
