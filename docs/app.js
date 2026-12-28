@@ -1027,10 +1027,10 @@ function toggleStudioItem(item) {
 }
 
 function getStudioCopyableSummary() {
-  if (!state.data) return { cmds: [], lockedCount: 0, totalTried: 0 };
+  if (!state.data) return { cmd: '', lockedCount: 0, totalTried: 0 };
   const profile = state.lookupProfile;
   const ownedSet = profile ? new Set(profile.owned || []) : null;
-  const cmds = [];
+  const names = [];
   let lockedCount = 0;
   let totalTried = 0;
 
@@ -1044,10 +1044,12 @@ function getStudioCopyableSummary() {
       lockedCount += 1;
       return;
     }
-    cmds.push(formatCommandString(item.equipByNameCmd));
+    names.push(item.chatName);
   });
 
-  return { cmds, lockedCount, totalTried };
+  const prefix = state.cmdFormat === 'full' ? '!reindeer equip ' : '!rd eq ';
+  const cmd = names.length ? prefix + names.join(', ') : '';
+  return { cmd, lockedCount, totalTried };
 }
 
 function resetStudioToLiveOutfit() {
@@ -1119,11 +1121,11 @@ function renderStudioPanel() {
   }));
 
   // Live monospace command preview box (excludes locked preview items when viewer profile is active)
-  const { cmds, lockedCount, totalTried } = getStudioCopyableSummary();
+  const { cmd, lockedCount, totalTried } = getStudioCopyableSummary();
   if (totalTried > 0) {
     els.studioCmdBox.hidden = false;
-    if (cmds.length > 0) {
-      els.studioCmdPreview.textContent = cmds.join('\n');
+    if (cmd) {
+      els.studioCmdPreview.textContent = cmd;
       els.studioCmdPreview.hidden = false;
       if (lockedCount > 0) {
         els.studioCmdNote.textContent = s.studioLockedExcluded(lockedCount);
@@ -1145,7 +1147,7 @@ function renderStudioPanel() {
     els.studioCmdNote.hidden = true;
   }
 
-  els.studioCopyOutfit.disabled = cmds.length === 0;
+  els.studioCopyOutfit.disabled = !cmd;
   els.studioResetLiveBtn.hidden = !profile;
 }
 
@@ -1186,9 +1188,9 @@ function clearStudioOutfit() {
 }
 
 function copyStudioOutfit() {
-  const { cmds } = getStudioCopyableSummary();
-  if (!cmds.length) return;
-  copyText(cmds.join('\n'), els.studioCopyOutfit, false);
+  const { cmd } = getStudioCopyableSummary();
+  if (!cmd) return;
+  copyText(cmd, els.studioCopyOutfit, false);
 }
 
 function renderOwnershipFilters() {

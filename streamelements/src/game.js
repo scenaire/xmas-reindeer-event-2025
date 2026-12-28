@@ -827,34 +827,61 @@ export class GameLogic {
     }
 
     if (cmd === 'equip') {
-      const first = lc(args[0]).trim();
-      const second = String(args[1] || '').trim();
-      if (args.length === 1 && /^\d+$/.test(first)) {
+      const chunks = args.join(' ').split(',').map((s) => s.trim()).filter(Boolean);
+      if (!chunks.length) {
         deer.sayTemporary('Use: !reindeer equip <slot> <number> or <name>', 'cloud', 4000);
         return;
       }
-      let id = '';
-      let missingLabel = '';
-      const slot = resolveWardrobeSlot(first);
-      if (slot && args.length === 2 && /^\d+$/.test(second)) {
-        const slotItems = rec ? ownedItemsForSlot(rec.owned, slot) : [];
-        const num = parseInt(second, 10);
-        id = num >= 1 && num <= slotItems.length ? slotItems[num - 1] : '';
-        missingLabel = slot + ' ' + second;
-      } else {
-        id = lc(args.join('_')).replace(/[\s-]+/g, '_');
-        missingLabel = id;
-      }
-      const item = WARDROBE_ITEMS[id];
-      if (!item || !rec || !rec.owned.includes(id)) {
-        if (missingLabel) deer.sayTemporary('Not unlocked: ' + missingLabel, 'cloud', 4000);
+
+      const equippedItems = [];
+      let firstMissing = '';
+      let sawBareNumber = false;
+
+      chunks.forEach((chunk) => {
+        const parts = chunk.split(/\s+/);
+        const first = lc(parts[0]).trim();
+        const second = String(parts[1] || '').trim();
+        if (parts.length === 1 && /^\d+$/.test(first)) {
+          sawBareNumber = true;
+          return;
+        }
+        let id = '';
+        let missingLabel = '';
+        const slot = resolveWardrobeSlot(first);
+        if (slot && parts.length === 2 && /^\d+$/.test(second)) {
+          const slotItems = rec ? ownedItemsForSlot(rec.owned, slot) : [];
+          const num = parseInt(second, 10);
+          id = num >= 1 && num <= slotItems.length ? slotItems[num - 1] : '';
+          missingLabel = slot + ' ' + second;
+        } else {
+          id = lc(parts.join('_')).replace(/[\s-]+/g, '_');
+          missingLabel = id;
+        }
+        const item = WARDROBE_ITEMS[id];
+        if (item && rec && rec.owned.includes(id)) {
+          rec.equipped[item.slot] = id;
+          equippedItems.push(item);
+        } else if (!firstMissing && missingLabel) {
+          firstMissing = missingLabel;
+        }
+      });
+
+      if (!equippedItems.length) {
+        if (sawBareNumber && !firstMissing) {
+          deer.sayTemporary('Use: !reindeer equip <slot> <number> or <name>', 'cloud', 4000);
+        } else if (firstMissing) {
+          deer.sayTemporary('Not unlocked: ' + firstMissing, 'cloud', 4000);
+        }
         return;
       }
-      rec.equipped[item.slot] = id;
+
       this.saveWardrobe(login);
       deer.setGear(rec.equipped);
       this.celebrate(deer, 'common');
-      deer.sayTemporary('Equipped ' + item.name + '!', 'cloud', 3000);
+      const msg = equippedItems.length === 1
+        ? 'Equipped ' + equippedItems[0].name + '!'
+        : 'Equipped ' + equippedItems.length + ' items!';
+      deer.sayTemporary(msg, 'cloud', 3000);
       return;
     }
 

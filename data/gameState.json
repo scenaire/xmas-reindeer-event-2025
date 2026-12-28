@@ -385,20 +385,20 @@
   "user_3": {
     "owner": "user_3",
     "wish": "ขอให้โชคดี!",
-    "rarity": "Common",
-    "image": "texture_0.png",
+    "rarity": "Uncommon",
+    "image": "texture_1.png",
     "behavior": "normal",
     "bubbleType": "money",
-    "timestamp": 1797582029589
+    "timestamp": 1798485267753
   },
   "user_4": {
     "owner": "user_4",
     "wish": "ขอให้โชคดี!",
-    "rarity": "Common",
-    "image": "texture_0.png",
-    "behavior": "normal",
+    "rarity": "Rare",
+    "image": "texture_2.png",
+    "behavior": "shy",
     "bubbleType": "money",
-    "timestamp": 1797582029593
+    "timestamp": 1798485267762
   },
   "user_5": {
     "owner": "user_5",
@@ -502,20 +502,20 @@
   "user_16": {
     "owner": "user_16",
     "wish": "ขอให้โชคดี!",
-    "rarity": "Common",
-    "image": "texture_0.png",
-    "behavior": "normal",
-    "bubbleType": "money",
-    "timestamp": 1797582029657
-  },
-  "user_17": {
-    "owner": "user_17",
-    "wish": "ขอให้โชคดี!",
     "rarity": "Uncommon",
     "image": "texture_1.png",
     "behavior": "normal",
     "bubbleType": "money",
-    "timestamp": 1798480149127
+    "timestamp": 1798485267838
+  },
+  "user_17": {
+    "owner": "user_17",
+    "wish": "ขอให้โชคดี!",
+    "rarity": "Epic",
+    "image": "texture_3.png",
+    "behavior": "brave",
+    "bubbleType": "money",
+    "timestamp": 1798485267848
   },
   "user_18": {
     "owner": "user_18",

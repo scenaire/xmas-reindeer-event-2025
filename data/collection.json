@@ -156,7 +156,8 @@
   ],
   "user_0": [
     "Common",
-    "Mythic"
+    "Mythic",
+    "Uncommon"
   ],
   "user_1": [
     "Epic",
@@ -167,10 +168,12 @@
     "Common"
   ],
   "user_3": [
-    "Common"
+    "Common",
+    "Uncommon"
   ],
   "user_4": [
-    "Common"
+    "Common",
+    "Rare"
   ],
   "user_5": [
     "Uncommon",
@@ -217,11 +220,13 @@
     "Uncommon"
   ],
   "user_16": [
-    "Common"
+    "Common",
+    "Uncommon"
   ],
   "user_17": [
     "Common",
-    "Uncommon"
+    "Uncommon",
+    "Epic"
   ],
   "user_18": [
     "Uncommon",
