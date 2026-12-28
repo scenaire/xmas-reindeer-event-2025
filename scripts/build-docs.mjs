@@ -124,6 +124,8 @@ const wardrobeItems = WARDROBE_ITEM_IDS.map((id) => {
     src,
     frontSrc,
     backSrc,
+    frames: item.frames || 1,
+    fps: item.fps || 0,
     equipCmd: `!reindeer equip ${item.slot} ${slotNum}`,
     equipAliasCmd: `!rd eq ${SLOT_SHORT[item.slot] || item.slot} ${slotNum}`,
     equipByNameCmd: `!reindeer equip ${chatName}`

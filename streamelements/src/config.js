@@ -195,6 +195,12 @@ export const MAX_REACTION_FX = 40;        // hard cap on live floating hearts / 
 //   6 wing_front 7 head       8 face  9 fx_emotes (floating hearts / dizzy stars, outside the deer element)
 export const WARDROBE_SLOTS = ['head', 'face', 'neck', 'back'];
 
+export const WARDROBE_FRAME_SIZE = 48; // fixed 48x48 source frame size for wardrobe and eye-emote sheets
+
+export const DEFAULT_ITEM_FPS = 8;     // fallback FPS for animated wardrobe items when `fps` is omitted
+
+export const FAIRY_WINGS_FPS = 9;      // wing flap speed (frames per second) for Fairy Wings
+
 
 // Wardrobe item registry. Fields: slot, rarity ('Common' | 'Rare' | 'Ultra'), name and ONE art mode:
 //   src                      single-layer item (head / face -> its own layer, neck -> neck_front, back -> wing_front)
@@ -237,12 +243,20 @@ export const WARDROBE_ITEMS = {
     slot: 'neck', rarity: 'Rare', name: 'Royal Cape',
     backSrc: wardrobeDir('rare', 'neck') + 'royalCape_back.webp',
     frontSrc: wardrobeDir('rare', 'neck') + 'royalCape_front.webp'
+  },
+  // ultra / back (animated 5-frame dual-layer item)
+  fairy_wings: {
+    slot: 'back', rarity: 'Ultra', name: 'Fairy Wings',
+    backSrc: wardrobeDir('ultra', 'back') + 'fairyWing_back.webp',
+    frontSrc: wardrobeDir('ultra', 'back') + 'fairyWing_front.webp',
+    frames: 5,
+    fps: FAIRY_WINGS_FPS
   }
-  // Empty for now (drop files in and add entries): common/back, rare/back, rare/face, ultra/*
+  // Empty for now (drop files in and add entries): common/back, rare/back, rare/face
 };
 
-// Tip tiers: [rarity, weight]. 'basic' = amount below wardrobeTipRare. An empty rarity pool (Ultra has no
-// items yet) falls back to the tier's other rarities, then to anything unowned (see rollWardrobeItem).
+// Tip tiers: [rarity, weight]. 'basic' = amount below wardrobeTipRare. Any empty rarity pool
+// falls back to the tier's other rarities, then to anything unowned (see rollWardrobeItem).
 export const WARDROBE_ROLLS = {
   basic: [['Common', 88], ['Rare', 10], ['Ultra', 2]],
   rare: [['Rare', 75], ['Ultra', 25]], // Common is 0%, so it is left out of the table

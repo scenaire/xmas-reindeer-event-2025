@@ -465,7 +465,26 @@ function getLayerOffset(anim, part, frameIndex) {
   return list && list.length ? (Number(list[frameIndex % list.length]) || 0) : 0;
 }
 
-function drawStudioPreview(frame) {
+function resolveWardrobeFrames(img, declaredFrames) {
+  const declared = Math.floor(Number(declaredFrames));
+  if (isImageReady(img)) {
+    const fw = Math.min(SPRITE_SIZE, img.naturalWidth);
+    const detected = Math.max(1, Math.round(img.naturalWidth / fw));
+    return declared > 0 ? Math.min(declared, detected) : detected;
+  }
+  return declared > 0 ? declared : 1;
+}
+
+function getWardrobeItemFrame(item, now) {
+  if (!item || prefersReducedMotion) return 0;
+  const img = getCachedImage(item.frontSrc) || getCachedImage(item.src) || getCachedImage(item.backSrc);
+  const frames = resolveWardrobeFrames(img, item.frames);
+  if (frames <= 1) return 0;
+  const fps = Number(item.fps) > 0 ? Number(item.fps) : 8;
+  return Math.floor((now / 1000) * fps) % frames;
+}
+
+function drawStudioPreview(frame, now = performance.now()) {
   if (!state.data) return;
   const deer = state.data.reindeers.find((d) => d.id === state.studioDeerId) || state.data.reindeers[0];
   if (!deer) return;
@@ -473,11 +492,6 @@ function drawStudioPreview(frame) {
   const spritePath = state.studioAnim === 'walk' ? (deer.walkSprite || deer.idleSprite) : deer.idleSprite;
   const frames = Math.max(1, deer.frames || 6);
   const frameIndex = frame % frames;
-  const gearKey = `${deer.id}:${state.studioAnim}:${frameIndex}:${state.studioGear.head || ''}:${state.studioGear.face || ''}:${state.studioGear.neck || ''}:${state.studioGear.back || ''}`;
-  if (gearKey === lastStudioKey) return;
-
-  const bodyImg = getCachedImage(spritePath);
-  if (!isImageReady(bodyImg)) return;
 
   const byId = (id) => (id ? state.data.wardrobeItems.find((i) => i.id === id) : null);
   const items = {
@@ -486,31 +500,49 @@ function drawStudioPreview(frame) {
     face: byId(state.studioGear.face),
     head: byId(state.studioGear.head)
   };
+  const itemFrames = {
+    back: getWardrobeItemFrame(items.back, now),
+    neck: getWardrobeItemFrame(items.neck, now),
+    face: getWardrobeItemFrame(items.face, now),
+    head: getWardrobeItemFrame(items.head, now)
+  };
+
+  const gearKey = `${deer.id}:${state.studioAnim}:${frameIndex}:${state.studioGear.head || ''}:${itemFrames.head}:${state.studioGear.face || ''}:${itemFrames.face}:${state.studioGear.neck || ''}:${itemFrames.neck}:${state.studioGear.back || ''}:${itemFrames.back}`;
+  if (gearKey === lastStudioKey) return;
+
+  const bodyImg = getCachedImage(spritePath);
+  if (!isImageReady(bodyImg)) return;
 
   studioCtx.imageSmoothingEnabled = false;
   studioCtx.clearRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
 
-  const drawLayer = (path, part) => {
+  const drawLayer = (path, part, item) => {
     if (!path) return;
     const img = getCachedImage(path);
     if (!isImageReady(img)) return;
+    const fw = Math.min(SPRITE_SIZE, img.naturalWidth);
+    const fh = Math.min(SPRITE_SIZE, img.naturalHeight);
+    const n = resolveWardrobeFrames(img, item && item.frames);
+    const idx = itemFrames[part] % n;
+    const sx = idx * fw;
+    if (sx + fw > img.naturalWidth) return;
     const dy = getLayerOffset(state.studioAnim, part, frameIndex);
-    studioCtx.drawImage(img, 0, 0, SPRITE_SIZE, SPRITE_SIZE, 0, dy, SPRITE_SIZE, SPRITE_SIZE);
+    studioCtx.drawImage(img, sx, 0, fw, fh, 0, dy, fw, fh);
   };
 
   // 1. Back layers behind body
-  if (items.back && items.back.backSrc) drawLayer(items.back.backSrc, 'back');
-  if (items.neck && items.neck.backSrc) drawLayer(items.neck.backSrc, 'neck');
+  if (items.back && items.back.backSrc) drawLayer(items.back.backSrc, 'back', items.back);
+  if (items.neck && items.neck.backSrc) drawLayer(items.neck.backSrc, 'neck', items.neck);
 
   // 2. Body sprite frame
   const fw = bodyImg.naturalWidth / frames;
   studioCtx.drawImage(bodyImg, frameIndex * fw, 0, fw, bodyImg.naturalHeight, 0, 0, SPRITE_SIZE, SPRITE_SIZE);
 
-  // 3. Front layers above body
-  if (items.neck) drawLayer(items.neck.frontSrc || items.neck.src, 'neck');
-  if (items.face) drawLayer(items.face.frontSrc || items.face.src, 'face');
-  if (items.head) drawLayer(items.head.frontSrc || items.head.src, 'head');
-  if (items.back) drawLayer(items.back.frontSrc || items.back.src, 'back');
+  // 3. Front layers above body (matching avatar-renderer.js order)
+  if (items.neck) drawLayer(items.neck.frontSrc || items.neck.src, 'neck', items.neck);
+  if (items.back) drawLayer(items.back.frontSrc || items.back.src, 'back', items.back);
+  if (items.head) drawLayer(items.head.frontSrc || items.head.src, 'head', items.head);
+  if (items.face) drawLayer(items.face.frontSrc || items.face.src, 'face', items.face);
 
   lastStudioKey = gearKey;
 }
@@ -534,7 +566,9 @@ function drawWardrobeItemCanvas(ctx, layerPaths) {
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
   for (const img of imgs) {
-    ctx.drawImage(img, 0, 0, SPRITE_SIZE, SPRITE_SIZE);
+    const fw = Math.min(SPRITE_SIZE, img.naturalWidth);
+    const fh = Math.min(SPRITE_SIZE, img.naturalHeight);
+    ctx.drawImage(img, 0, 0, fw, fh, 0, 0, SPRITE_SIZE, SPRITE_SIZE);
   }
   return true;
 }
@@ -553,7 +587,7 @@ function tickAnimations(now) {
   }
 
   if (state.tab === 'wardrobe') {
-    drawStudioPreview(frame);
+    drawStudioPreview(frame, now);
   }
 
   if (!prefersReducedMotion) {

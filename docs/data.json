@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T15:30:12.948Z",
+  "generatedAt": "2026-12-28T17:48:58.701Z",
   "gacha": {
     "fourStarHardPity": 30,
     "fiveStarSoftPity": 65,
@@ -302,7 +302,7 @@
         "en": "Back",
         "th": "หลัง (Back)"
       },
-      "count": 0
+      "count": 1
     }
   ],
   "wardrobeItems": [
@@ -317,6 +317,8 @@
       "src": "assets/wardrobe/common/face/eyepatch.webp",
       "frontSrc": null,
       "backSrc": null,
+      "frames": 1,
+      "fps": 0,
       "equipCmd": "!reindeer equip face 1",
       "equipAliasCmd": "!rd eq f 1",
       "equipByNameCmd": "!reindeer equip eyepatch"
@@ -332,6 +334,8 @@
       "src": "assets/wardrobe/common/face/roundGlasses.webp",
       "frontSrc": null,
       "backSrc": null,
+      "frames": 1,
+      "fps": 0,
       "equipCmd": "!reindeer equip face 2",
       "equipAliasCmd": "!rd eq f 2",
       "equipByNameCmd": "!reindeer equip round glasses"
@@ -347,6 +351,8 @@
       "src": "assets/wardrobe/common/face/sunglasses.webp",
       "frontSrc": null,
       "backSrc": null,
+      "frames": 1,
+      "fps": 0,
       "equipCmd": "!reindeer equip face 3",
       "equipAliasCmd": "!rd eq f 3",
       "equipByNameCmd": "!reindeer equip sunglasses"
@@ -362,6 +368,8 @@
       "src": "assets/wardrobe/common/head/flowerHairPin.webp",
       "frontSrc": null,
       "backSrc": null,
+      "frames": 1,
+      "fps": 0,
       "equipCmd": "!reindeer equip head 1",
       "equipAliasCmd": "!rd eq h 1",
       "equipByNameCmd": "!reindeer equip flower hair pin"
@@ -377,6 +385,8 @@
       "src": "assets/wardrobe/common/head/friedEgg.webp",
       "frontSrc": null,
       "backSrc": null,
+      "frames": 1,
+      "fps": 0,
       "equipCmd": "!reindeer equip head 2",
       "equipAliasCmd": "!rd eq h 2",
       "equipByNameCmd": "!reindeer equip fried egg"
@@ -392,6 +402,8 @@
       "src": "assets/wardrobe/common/head/lotusLeaf.webp",
       "frontSrc": null,
       "backSrc": null,
+      "frames": 1,
+      "fps": 0,
       "equipCmd": "!reindeer equip head 3",
       "equipAliasCmd": "!rd eq h 3",
       "equipByNameCmd": "!reindeer equip lotus leaf"
@@ -407,6 +419,8 @@
       "src": "assets/wardrobe/common/head/orange.webp",
       "frontSrc": null,
       "backSrc": null,
+      "frames": 1,
+      "fps": 0,
       "equipCmd": "!reindeer equip head 4",
       "equipAliasCmd": "!rd eq h 4",
       "equipByNameCmd": "!reindeer equip orange"
@@ -422,6 +436,8 @@
       "src": "assets/wardrobe/common/head/partyHat.webp",
       "frontSrc": null,
       "backSrc": null,
+      "frames": 1,
+      "fps": 0,
       "equipCmd": "!reindeer equip head 5",
       "equipAliasCmd": "!rd eq h 5",
       "equipByNameCmd": "!reindeer equip party hat"
@@ -437,6 +453,8 @@
       "src": "assets/wardrobe/common/head/redBow.webp",
       "frontSrc": null,
       "backSrc": null,
+      "frames": 1,
+      "fps": 0,
       "equipCmd": "!reindeer equip head 6",
       "equipAliasCmd": "!rd eq h 6",
       "equipByNameCmd": "!reindeer equip red bow"
@@ -452,6 +470,8 @@
       "src": "assets/wardrobe/common/head/rubberDuck.webp",
       "frontSrc": null,
       "backSrc": null,
+      "frames": 1,
+      "fps": 0,
       "equipCmd": "!reindeer equip head 7",
       "equipAliasCmd": "!rd eq h 7",
       "equipByNameCmd": "!reindeer equip rubber duck"
@@ -467,6 +487,8 @@
       "src": "assets/wardrobe/common/head/sprout.webp",
       "frontSrc": null,
       "backSrc": null,
+      "frames": 1,
+      "fps": 0,
       "equipCmd": "!reindeer equip head 8",
       "equipAliasCmd": "!rd eq h 8",
       "equipByNameCmd": "!reindeer equip sprout"
@@ -482,6 +504,8 @@
       "src": "assets/wardrobe/common/head/starHairPin.webp",
       "frontSrc": null,
       "backSrc": null,
+      "frames": 1,
+      "fps": 0,
       "equipCmd": "!reindeer equip head 9",
       "equipAliasCmd": "!rd eq h 9",
       "equipByNameCmd": "!reindeer equip star hair pin"
@@ -497,6 +521,8 @@
       "src": "assets/wardrobe/common/neck/bandana.webp",
       "frontSrc": null,
       "backSrc": null,
+      "frames": 1,
+      "fps": 0,
       "equipCmd": "!reindeer equip neck 1",
       "equipAliasCmd": "!rd eq n 1",
       "equipByNameCmd": "!reindeer equip bandana"
@@ -512,6 +538,8 @@
       "src": "assets/wardrobe/common/neck/bell.webp",
       "frontSrc": null,
       "backSrc": null,
+      "frames": 1,
+      "fps": 0,
       "equipCmd": "!reindeer equip neck 2",
       "equipAliasCmd": "!rd eq n 2",
       "equipByNameCmd": "!reindeer equip bell"
@@ -527,6 +555,8 @@
       "src": "assets/wardrobe/common/neck/bowtie.webp",
       "frontSrc": null,
       "backSrc": null,
+      "frames": 1,
+      "fps": 0,
       "equipCmd": "!reindeer equip neck 3",
       "equipAliasCmd": "!rd eq n 3",
       "equipByNameCmd": "!reindeer equip bowtie"
@@ -542,6 +572,8 @@
       "src": "assets/wardrobe/common/neck/necktie.webp",
       "frontSrc": null,
       "backSrc": null,
+      "frames": 1,
+      "fps": 0,
       "equipCmd": "!reindeer equip neck 4",
       "equipAliasCmd": "!rd eq n 4",
       "equipByNameCmd": "!reindeer equip necktie"
@@ -557,6 +589,8 @@
       "src": "assets/wardrobe/common/neck/scarf.webp",
       "frontSrc": null,
       "backSrc": null,
+      "frames": 1,
+      "fps": 0,
       "equipCmd": "!reindeer equip neck 5",
       "equipAliasCmd": "!rd eq n 5",
       "equipByNameCmd": "!reindeer equip scarf"
@@ -572,6 +606,8 @@
       "src": "assets/wardrobe/rare/head/antlersLight.webp",
       "frontSrc": null,
       "backSrc": null,
+      "frames": 1,
+      "fps": 0,
       "equipCmd": "!reindeer equip head 10",
       "equipAliasCmd": "!rd eq h 10",
       "equipByNameCmd": "!reindeer equip antlers light"
@@ -587,6 +623,8 @@
       "src": "assets/wardrobe/rare/head/blueHeadphone.webp",
       "frontSrc": null,
       "backSrc": null,
+      "frames": 1,
+      "fps": 0,
       "equipCmd": "!reindeer equip head 11",
       "equipAliasCmd": "!rd eq h 11",
       "equipByNameCmd": "!reindeer equip blue headphone"
@@ -602,6 +640,8 @@
       "src": "assets/wardrobe/rare/head/earmuff.webp",
       "frontSrc": null,
       "backSrc": null,
+      "frames": 1,
+      "fps": 0,
       "equipCmd": "!reindeer equip head 12",
       "equipAliasCmd": "!rd eq h 12",
       "equipByNameCmd": "!reindeer equip earmuff"
@@ -617,6 +657,8 @@
       "src": "assets/wardrobe/rare/head/pinkHeadphone.webp",
       "frontSrc": null,
       "backSrc": null,
+      "frames": 1,
+      "fps": 0,
       "equipCmd": "!reindeer equip head 13",
       "equipAliasCmd": "!rd eq h 13",
       "equipByNameCmd": "!reindeer equip pink headphone"
@@ -632,6 +674,8 @@
       "src": "assets/wardrobe/rare/head/wizardHat.webp",
       "frontSrc": null,
       "backSrc": null,
+      "frames": 1,
+      "fps": 0,
       "equipCmd": "!reindeer equip head 14",
       "equipAliasCmd": "!rd eq h 14",
       "equipByNameCmd": "!reindeer equip wizard hat"
@@ -647,9 +691,28 @@
       "src": null,
       "frontSrc": "assets/wardrobe/rare/neck/royalCape_front.webp",
       "backSrc": "assets/wardrobe/rare/neck/royalCape_back.webp",
+      "frames": 1,
+      "fps": 0,
       "equipCmd": "!reindeer equip neck 6",
       "equipAliasCmd": "!rd eq n 6",
       "equipByNameCmd": "!reindeer equip royal cape"
+    },
+    {
+      "id": "fairy_wings",
+      "slot": "back",
+      "slotAlias": "b",
+      "slotNum": 1,
+      "rarity": "Ultra",
+      "name": "Fairy Wings",
+      "chatName": "fairy wings",
+      "src": null,
+      "frontSrc": "assets/wardrobe/ultra/back/fairyWing_front.webp",
+      "backSrc": "assets/wardrobe/ultra/back/fairyWing_back.webp",
+      "frames": 5,
+      "fps": 9,
+      "equipCmd": "!reindeer equip back 1",
+      "equipAliasCmd": "!rd eq b 1",
+      "equipByNameCmd": "!reindeer equip fairy wings"
     }
   ],
   "commands": {

@@ -727,5 +727,41 @@
     "behavior": "normal",
     "bubbleType": "money",
     "timestamp": 1797582029671
+  },
+  {
+    "owner": "user_6",
+    "wish": "ขอให้โชคดี!",
+    "rarity": "Uncommon",
+    "image": "texture_1.png",
+    "behavior": "normal",
+    "bubbleType": "money",
+    "timestamp": 1798480149018
+  },
+  {
+    "owner": "user_15",
+    "wish": "ขอให้โชคดี!",
+    "rarity": "Uncommon",
+    "image": "texture_1.png",
+    "behavior": "normal",
+    "bubbleType": "money",
+    "timestamp": 1798480149103
+  },
+  {
+    "owner": "user_17",
+    "wish": "ขอให้โชคดี!",
+    "rarity": "Uncommon",
+    "image": "texture_1.png",
+    "behavior": "normal",
+    "bubbleType": "money",
+    "timestamp": 1798480149127
+  },
+  {
+    "owner": "user_19",
+    "wish": "ขอให้โชคดี!",
+    "rarity": "Uncommon",
+    "image": "texture_1.png",
+    "behavior": "normal",
+    "bubbleType": "money",
+    "timestamp": 1798480149147
   }
 ]

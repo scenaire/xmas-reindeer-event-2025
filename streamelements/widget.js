@@ -316,6 +316,9 @@
   var FREEZE_FLAKE_GAP_MS = 260;
   var MAX_REACTION_FX = 40;
   var WARDROBE_SLOTS = ["head", "face", "neck", "back"];
+  var WARDROBE_FRAME_SIZE = 48;
+  var DEFAULT_ITEM_FPS = 8;
+  var FAIRY_WINGS_FPS = 9;
   var wardrobeDir = (tier, slot) => "wardrobe/" + tier + "/" + slot + "/";
   var WARDROBE_ITEMS = {
     // common / face
@@ -351,8 +354,18 @@
       name: "Royal Cape",
       backSrc: wardrobeDir("rare", "neck") + "royalCape_back.webp",
       frontSrc: wardrobeDir("rare", "neck") + "royalCape_front.webp"
+    },
+    // ultra / back (animated 5-frame dual-layer item)
+    fairy_wings: {
+      slot: "back",
+      rarity: "Ultra",
+      name: "Fairy Wings",
+      backSrc: wardrobeDir("ultra", "back") + "fairyWing_back.webp",
+      frontSrc: wardrobeDir("ultra", "back") + "fairyWing_front.webp",
+      frames: 5,
+      fps: FAIRY_WINGS_FPS
     }
-    // Empty for now (drop files in and add entries): common/back, rare/back, rare/face, ultra/*
+    // Empty for now (drop files in and add entries): common/back, rare/back, rare/face
   };
   var WARDROBE_ROLLS = {
     basic: [["Common", 88], ["Rare", 10], ["Ultra", 2]],
@@ -1439,17 +1452,37 @@
     const list = table[part];
     return list && list.length ? Number(list[frame % list.length]) || 0 : 0;
   }
-  function itemFrame(item, now) {
-    const frames = Math.floor(Number(item.frames)) || 1;
+  function resolveSheetFrames(img, declaredFrames, frameSize = WARDROBE_FRAME_SIZE) {
+    const declared = Math.floor(Number(declaredFrames));
+    if (img && img.naturalWidth > 0) {
+      const fw = Math.min(frameSize, img.naturalWidth);
+      const detected = Math.max(1, Math.round(img.naturalWidth / fw));
+      return declared > 0 ? Math.min(declared, detected) : detected;
+    }
+    return declared > 0 ? declared : 1;
+  }
+  function itemFrameCount(item, assets) {
+    if (!item) return 1;
+    const declared = Math.floor(Number(item.frames));
+    const img = assets ? assets.gearImage(item.frontSrc) || assets.gearImage(item.src) || assets.gearImage(item.backSrc) : null;
+    return resolveSheetFrames(img, declared > 0 ? declared : void 0);
+  }
+  function itemFrame(item, now, assets) {
+    const frames = itemFrameCount(item, assets);
     if (frames <= 1) return 0;
-    const fps = Number(item.fps) > 0 ? Number(item.fps) : 8;
-    return Math.floor(now / 1e3 * fps) % frames;
+    const fps = Number(item.fps) > 0 ? Number(item.fps) : DEFAULT_ITEM_FPS;
+    const idx = Math.floor(now / 1e3 * fps) % frames;
+    return idx < 0 ? idx + frames : idx;
   }
   function drawSheet(ctx, img, frames, frame, dy) {
-    if (!img) return;
-    const n = Math.max(1, frames || 1);
-    const fw = Math.floor(img.naturalWidth / n);
-    ctx.drawImage(img, frame % n * fw, 0, fw, img.naturalHeight, 0, dy, fw, img.naturalHeight);
+    if (!img || !img.naturalWidth || !img.naturalHeight) return;
+    const fw = Math.min(WARDROBE_FRAME_SIZE, img.naturalWidth);
+    const fh = Math.min(WARDROBE_FRAME_SIZE, img.naturalHeight);
+    const n = resolveSheetFrames(img, frames, fw);
+    const idx = ((Math.floor(Number(frame)) || 0) % n + n) % n;
+    const sx = idx * fw;
+    if (sx + fw > img.naturalWidth) return;
+    ctx.drawImage(img, sx, 0, fw, fh, 0, dy, fw, fh);
   }
   function hasVisibleLayers(deer) {
     return WARDROBE_SLOTS.some((slot) => !!deer.gear[slot]) || !!EYE_EMOTES[deer.emotion];
@@ -1504,11 +1537,20 @@
     front.imageSmoothingEnabled = false;
     back.clearRect(0, 0, W, H);
     front.clearRect(0, 0, W, H);
-    const draw = (ctx, path, item, dy) => {
-      if (path) drawSheet(ctx, assets.gearImage(path), item.frames, itemFrame(item, now), dy);
+    const slotFrames = {};
+    const slotFrameIdx = {};
+    WARDROBE_SLOTS.forEach((slot) => {
+      const it = items[slot];
+      if (it) {
+        slotFrames[slot] = itemFrameCount(it, assets);
+        slotFrameIdx[slot] = itemFrame(it, now, assets);
+      }
+    });
+    const draw = (ctx, path, slot, dy) => {
+      if (path) drawSheet(ctx, assets.gearImage(path), slotFrames[slot], slotFrameIdx[slot], dy);
     };
-    if (items.back && items.back.backSrc) draw(back, items.back.backSrc, items.back, layerOffset(deer, "back", frame));
-    if (items.neck && items.neck.backSrc) draw(back, items.neck.backSrc, items.neck, layerOffset(deer, "neck", frame));
+    if (items.back && items.back.backSrc) draw(back, items.back.backSrc, "back", layerOffset(deer, "back", frame));
+    if (items.neck && items.neck.backSrc) draw(back, items.neck.backSrc, "neck", layerOffset(deer, "neck", frame));
     const emote = EYE_EMOTES[deer.emotion];
     if (emote) {
       const eyeY = layerOffset(deer, "eye", frame);
@@ -1525,7 +1567,7 @@
         m.ctx.imageSmoothingEnabled = false;
         m.ctx.globalCompositeOperation = "source-over";
         m.ctx.clearRect(0, 0, W, H);
-        drawSheet(m.ctx, neckImg, items.neck.frames, itemFrame(items.neck, now), layerOffset(deer, "neck", frame));
+        drawSheet(m.ctx, neckImg, slotFrames.neck, slotFrameIdx.neck, layerOffset(deer, "neck", frame));
         if (mask) {
           m.ctx.globalCompositeOperation = "destination-out";
           m.ctx.drawImage(mask, 0, layerOffset(deer, "head", frame));
@@ -1534,9 +1576,9 @@
         front.drawImage(m.cv, 0, 0);
       }
     }
-    if (items.back) draw(front, items.back.frontSrc || items.back.src, items.back, layerOffset(deer, "back", frame));
-    if (items.head) draw(front, items.head.src, items.head, layerOffset(deer, "head", frame));
-    if (items.face) draw(front, items.face.src, items.face, layerOffset(deer, "face", frame));
+    if (items.back) draw(front, items.back.frontSrc || items.back.src, "back", layerOffset(deer, "back", frame));
+    if (items.head) draw(front, items.head.src, "head", layerOffset(deer, "head", frame));
+    if (items.face) draw(front, items.face.src, "face", layerOffset(deer, "face", frame));
   }
   function layerStateKey(deer, frame, now) {
     let key = deer.anim + "|" + frame + "|" + deer.emotion + "|" + deer.frameW + "|";
@@ -1544,7 +1586,7 @@
     if (emote) key += Math.floor(now / 1e3 * emote.fps) % emote.frames;
     WARDROBE_SLOTS.forEach((slot) => {
       const item = deer.gear[slot] && WARDROBE_ITEMS[deer.gear[slot]];
-      key += "|" + (item ? deer.gear[slot] + ":" + itemFrame(item, now) : "-");
+      key += "|" + (item ? deer.gear[slot] + ":" + itemFrame(item, now, deer.assets) : "-");
     });
     return key;
   }
@@ -3779,20 +3821,23 @@
       return node;
     }
     // Draws frame 0 of a preloaded wardrobe item into a tiny crisp 24x24 pixelated canvas.
+    // Slices a single 48x48 frame via drawSheet so multi-frame strips never stretch or shift.
     renderItemIcon(item) {
       if (!this.assets || !item) return null;
-      const img = this.assets.gearImage(item.frontSrc || item.src || item.backSrc);
-      if (!img || !img.naturalWidth) return null;
-      const frames = Math.max(1, Math.floor(Number(item.frames)) || 1);
-      const fw = Math.floor(img.naturalWidth / frames);
-      const fh = img.naturalHeight;
+      const backImg = this.assets.gearImage(item.backSrc);
+      const frontImg = this.assets.gearImage(item.frontSrc || item.src);
+      const primary = frontImg || backImg;
+      if (!primary || !primary.naturalWidth || !primary.naturalHeight) return null;
+      const fw = Math.min(WARDROBE_FRAME_SIZE, primary.naturalWidth);
+      const fh = Math.min(WARDROBE_FRAME_SIZE, primary.naturalHeight);
       const cv = document.createElement("canvas");
       cv.className = "wc-icon";
       cv.width = fw;
       cv.height = fh;
       const ctx = cv.getContext("2d");
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(img, 0, 0, fw, fh, 0, 0, fw, fh);
+      if (backImg) drawSheet(ctx, backImg, item.frames, 0, 0);
+      if (frontImg) drawSheet(ctx, frontImg, item.frames, 0, 0);
       cv.style.width = ICON_SIZE + "px";
       cv.style.height = ICON_SIZE + "px";
       return cv;

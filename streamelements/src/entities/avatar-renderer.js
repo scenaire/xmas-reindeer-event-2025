@@ -1,5 +1,5 @@
 // Layered 9-layer canvas drawing of one deer (wardrobe + eye emotes).
-import { EYEPATCH_DIR, EYE_EMOTES, HEAD_MASKS, OFFSET_MAP, WARDROBE_ITEMS, WARDROBE_SLOTS } from '../config.js';
+import { DEFAULT_ITEM_FPS, EYEPATCH_DIR, EYE_EMOTES, HEAD_MASKS, OFFSET_MAP, WARDROBE_FRAME_SIZE, WARDROBE_ITEMS, WARDROBE_SLOTS } from '../config.js';
 import { lc } from '../utils/helpers.js';
 
 
@@ -25,20 +25,49 @@ function layerOffset(deer, part, frame) {
   return list && list.length ? (Number(list[frame % list.length]) || 0) : 0;
 }
 
-// Animation frame of an item sheet (frames / fps from the registry; default 1 static frame).
-function itemFrame(item, now) {
-  const frames = Math.floor(Number(item.frames)) || 1;
-  if (frames <= 1) return 0;
-  const fps = Number(item.fps) > 0 ? Number(item.fps) : 8;
-  return Math.floor(now / 1000 * fps) % frames;
+// Resolves how many horizontal 48x48 frames a sheet contains, preferring declared metadata and falling back
+// to safe auto-detection (`Math.round(img.naturalWidth / 48)`). Never exceeds the actual image width.
+export function resolveSheetFrames(img, declaredFrames, frameSize = WARDROBE_FRAME_SIZE) {
+  const declared = Math.floor(Number(declaredFrames));
+  if (img && img.naturalWidth > 0) {
+    const fw = Math.min(frameSize, img.naturalWidth);
+    const detected = Math.max(1, Math.round(img.naturalWidth / fw));
+    return declared > 0 ? Math.min(declared, detected) : detected;
+  }
+  return declared > 0 ? declared : 1;
 }
 
-// Draws frame `frame` of a horizontal sheet (frames side by side) at vertical offset dy. Missing image = no-op.
+// Frame count for a wardrobe item using its metadata or auto-detected from its loaded sheet.
+export function itemFrameCount(item, assets) {
+  if (!item) return 1;
+  const declared = Math.floor(Number(item.frames));
+  const img = assets
+    ? (assets.gearImage(item.frontSrc) || assets.gearImage(item.src) || assets.gearImage(item.backSrc))
+    : null;
+  return resolveSheetFrames(img, declared > 0 ? declared : undefined);
+}
+
+// Animation frame of an item sheet (frames / fps from the registry or auto-detected; default 1 static frame).
+export function itemFrame(item, now, assets) {
+  const frames = itemFrameCount(item, assets);
+  if (frames <= 1) return 0;
+  const fps = Number(item.fps) > 0 ? Number(item.fps) : DEFAULT_ITEM_FPS;
+  const idx = Math.floor((now / 1000) * fps) % frames;
+  return idx < 0 ? idx + frames : idx;
+}
+
+// Draws frame `frame` of a horizontal 48x48 sheet at vertical offset dy. Missing image = no-op.
+// Always slices fixed 48x48 source frames so 1-frame (48x48), 5-frame (240x48), and 6-frame (288x48)
+// sheets never stretch, shift, or flash blank.
 export function drawSheet(ctx, img, frames, frame, dy) {
-  if (!img) return;
-  const n = Math.max(1, frames || 1);
-  const fw = Math.floor(img.naturalWidth / n);
-  ctx.drawImage(img, (frame % n) * fw, 0, fw, img.naturalHeight, 0, dy, fw, img.naturalHeight);
+  if (!img || !img.naturalWidth || !img.naturalHeight) return;
+  const fw = Math.min(WARDROBE_FRAME_SIZE, img.naturalWidth);
+  const fh = Math.min(WARDROBE_FRAME_SIZE, img.naturalHeight);
+  const n = resolveSheetFrames(img, frames, fw);
+  const idx = (((Math.floor(Number(frame)) || 0) % n) + n) % n;
+  const sx = idx * fw;
+  if (sx + fw > img.naturalWidth) return;
+  ctx.drawImage(img, sx, 0, fw, fh, 0, dy, fw, fh);
 }
 
 // True when anything is drawn on the layer canvases: an equipped item in any slot, or an eye emote.
@@ -101,13 +130,25 @@ export function drawLayers(deer, frame, now) {
   back.clearRect(0, 0, W, H);
   front.clearRect(0, 0, W, H);
 
-  const draw = (ctx, path, item, dy) => {
-    if (path) drawSheet(ctx, assets.gearImage(path), item.frames, itemFrame(item, now), dy);
+  // Compute per-slot animation frame once from the shared `now` clock so paired dual-layer items
+  // (e.g. backSrc + frontSrc wings/capes) stay 100% in sync on the exact same frame index.
+  const slotFrames = {};
+  const slotFrameIdx = {};
+  WARDROBE_SLOTS.forEach((slot) => {
+    const it = items[slot];
+    if (it) {
+      slotFrames[slot] = itemFrameCount(it, assets);
+      slotFrameIdx[slot] = itemFrame(it, now, assets);
+    }
+  });
+
+  const draw = (ctx, path, slot, dy) => {
+    if (path) drawSheet(ctx, assets.gearImage(path), slotFrames[slot], slotFrameIdx[slot], dy);
   };
 
   // 1 wing_back + 2 neck_back (BACK canvas: under the body; neck_back is never head_alpha-masked)
-  if (items.back && items.back.backSrc) draw(back, items.back.backSrc, items.back, layerOffset(deer, 'back', frame));
-  if (items.neck && items.neck.backSrc) draw(back, items.neck.backSrc, items.neck, layerOffset(deer, 'neck', frame));
+  if (items.back && items.back.backSrc) draw(back, items.back.backSrc, 'back', layerOffset(deer, 'back', frame));
+  if (items.neck && items.neck.backSrc) draw(back, items.neck.backSrc, 'neck', layerOffset(deer, 'neck', frame));
 
   // 3 body = the CSS sprite between the two canvases.
 
@@ -130,7 +171,7 @@ export function drawLayers(deer, frame, now) {
       m.ctx.imageSmoothingEnabled = false;
       m.ctx.globalCompositeOperation = 'source-over';
       m.ctx.clearRect(0, 0, W, H);
-      drawSheet(m.ctx, neckImg, items.neck.frames, itemFrame(items.neck, now), layerOffset(deer, 'neck', frame));
+      drawSheet(m.ctx, neckImg, slotFrames.neck, slotFrameIdx.neck, layerOffset(deer, 'neck', frame));
       if (mask) {
         m.ctx.globalCompositeOperation = 'destination-out'; // knock the head silhouette out of the neck piece
         m.ctx.drawImage(mask, 0, layerOffset(deer, 'head', frame));
@@ -141,10 +182,10 @@ export function drawLayers(deer, frame, now) {
   }
 
   // 6 wing_front: a back-slot item's front half (single `src` back items are front-only)
-  if (items.back) draw(front, items.back.frontSrc || items.back.src, items.back, layerOffset(deer, 'back', frame));
+  if (items.back) draw(front, items.back.frontSrc || items.back.src, 'back', layerOffset(deer, 'back', frame));
   // 7 head, 8 face (face above head so glasses are not hidden by headgear)
-  if (items.head) draw(front, items.head.src, items.head, layerOffset(deer, 'head', frame));
-  if (items.face) draw(front, items.face.src, items.face, layerOffset(deer, 'face', frame));
+  if (items.head) draw(front, items.head.src, 'head', layerOffset(deer, 'head', frame));
+  if (items.face) draw(front, items.face.src, 'face', layerOffset(deer, 'face', frame));
   // 9 fx_emotes (floating hearts / dizzy stars) are DOM effects in the shared fx layers, above every deer.
 }
 
@@ -155,7 +196,7 @@ export function layerStateKey(deer, frame, now) {
   if (emote) key += Math.floor(now / 1000 * emote.fps) % emote.frames;
   WARDROBE_SLOTS.forEach((slot) => {
     const item = deer.gear[slot] && WARDROBE_ITEMS[deer.gear[slot]];
-    key += '|' + (item ? deer.gear[slot] + ':' + itemFrame(item, now) : '-');
+    key += '|' + (item ? deer.gear[slot] + ':' + itemFrame(item, now, deer.assets) : '-');
   });
   return key;
 }

@@ -2,7 +2,8 @@
 // Lives in its own fixed overlay (#wardrobe-card-overlay) outside the scaled stage so long lists
 // stay compact and readable. Only one card at a time; a new call replaces the active card and
 // resets the auto-hide timer. All DOM uses createElement / textContent (never innerHTML).
-import { WARDROBE_ITEMS, WARDROBE_SLOTS } from '../config.js';
+import { WARDROBE_FRAME_SIZE, WARDROBE_ITEMS, WARDROBE_SLOTS } from '../config.js';
+import { drawSheet } from '../entities/avatar-renderer.js';
 import { lc } from '../utils/helpers.js';
 
 const DURATION_MS = 10000;
@@ -28,20 +29,23 @@ export class WardrobeCard {
   }
 
   // Draws frame 0 of a preloaded wardrobe item into a tiny crisp 24x24 pixelated canvas.
+  // Slices a single 48x48 frame via drawSheet so multi-frame strips never stretch or shift.
   renderItemIcon(item) {
     if (!this.assets || !item) return null;
-    const img = this.assets.gearImage(item.frontSrc || item.src || item.backSrc);
-    if (!img || !img.naturalWidth) return null;
-    const frames = Math.max(1, Math.floor(Number(item.frames)) || 1);
-    const fw = Math.floor(img.naturalWidth / frames);
-    const fh = img.naturalHeight;
+    const backImg = this.assets.gearImage(item.backSrc);
+    const frontImg = this.assets.gearImage(item.frontSrc || item.src);
+    const primary = frontImg || backImg;
+    if (!primary || !primary.naturalWidth || !primary.naturalHeight) return null;
+    const fw = Math.min(WARDROBE_FRAME_SIZE, primary.naturalWidth);
+    const fh = Math.min(WARDROBE_FRAME_SIZE, primary.naturalHeight);
     const cv = document.createElement('canvas');
     cv.className = 'wc-icon';
     cv.width = fw;
     cv.height = fh;
     const ctx = cv.getContext('2d');
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(img, 0, 0, fw, fh, 0, 0, fw, fh);
+    if (backImg) drawSheet(ctx, backImg, item.frames, 0, 0);
+    if (frontImg) drawSheet(ctx, frontImg, item.frames, 0, 0);
     cv.style.width = ICON_SIZE + 'px';
     cv.style.height = ICON_SIZE + 'px';
     return cv;
