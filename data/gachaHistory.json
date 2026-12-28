@@ -1,7 +1,17 @@
 {
   "testuser": {
-    "pity4": 10,
+    "pity4": 8,
     "pity5": 12,
-    "totalRolls": 99848
+    "totalRolls": 99877
+  },
+  "user_18": {
+    "pity4": 1,
+    "pity5": 1,
+    "totalRolls": 1
+  },
+  "user_19": {
+    "pity4": 1,
+    "pity5": 1,
+    "totalRolls": 1
   }
 }

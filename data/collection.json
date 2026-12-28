@@ -159,7 +159,8 @@
   ],
   "user_1": [
     "Epic",
-    "Uncommon"
+    "Uncommon",
+    "Common"
   ],
   "user_2": [
     "Common"
@@ -182,13 +183,16 @@
     "Uncommon"
   ],
   "user_8": [
-    "Common"
-  ],
-  "user_9": [
+    "Common",
     "Uncommon"
   ],
-  "user_10": [
+  "user_9": [
+    "Uncommon",
     "Common"
+  ],
+  "user_10": [
+    "Common",
+    "Uncommon"
   ],
   "user_11": [
     "Uncommon",
@@ -199,10 +203,12 @@
     "Common"
   ],
   "user_13": [
-    "Common"
+    "Common",
+    "Uncommon"
   ],
   "user_14": [
-    "Common"
+    "Common",
+    "Uncommon"
   ],
   "user_15": [
     "Common",
@@ -216,7 +222,8 @@
     "Uncommon"
   ],
   "user_18": [
-    "Uncommon"
+    "Uncommon",
+    "Common"
   ],
   "user_19": [
     "Common",

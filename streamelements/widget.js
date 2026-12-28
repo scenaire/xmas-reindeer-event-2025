@@ -459,6 +459,7 @@
     };
     const txt = (k, d) => fd[k] === void 0 || fd[k] === null ? d : String(fd[k]);
     const assetBase = assetBaseUrl(txt("assetBaseUrl", ""), DEFAULT_ASSET_BASE);
+    const rawSupabaseUrl = txt("supabaseUrl", "").trim().replace(/\/+$/, "");
     const urlOr = (key, relPath) => txt(key, "").trim() || assetBase + relPath;
     const bubbleUrls = {};
     Object.keys(BUBBLE_THEMES).forEach((t) => {
@@ -483,6 +484,9 @@
       botToken: txt("botOAuthToken", "").trim().replace(/^oauth:/i, ""),
       botRefreshToken: txt("botRefreshToken", "").trim(),
       docsUrl: txt("docsUrl", "https://scenaire.github.io/xmas-reindeer-event-2025/").trim(),
+      supabaseUrl: /^https:\/\//i.test(rawSupabaseUrl) ? rawSupabaseUrl : "",
+      supabasePublishableKey: txt("supabasePublishableKey", "").trim(),
+      supabaseSyncSecret: txt("supabaseSyncSecret", "").trim(),
       isPrimary: fd.isPrimaryInstance !== false,
       storeKey: txt("storeKey", "reindeerGacha").replace(/[^A-Za-z0-9]/g, "") || "reindeerGacha",
       debug: fd.debugBadge === true,
@@ -1381,6 +1385,131 @@
         if (!ok) allOk = false;
       }
       return allOk;
+    }
+  };
+
+  // streamelements/src/services/wardrobe-sync.js
+  var BATCH_SIZE = 500;
+  var REQUEST_TIMEOUT_MS = 5e3;
+  var WardrobeSync = class {
+    constructor(cfg, isPrimary) {
+      this.cfg = cfg || {};
+      this.isPrimary = !!isPrimary;
+    }
+    isConfigured() {
+      return this.isPrimary && /^https:\/\//i.test(this.cfg.supabaseUrl || "") && !!this.cfg.supabasePublishableKey && !!this.cfg.supabaseSyncSecret;
+    }
+    buildHeaders() {
+      const key = this.cfg.supabasePublishableKey;
+      const headers = {
+        "Content-Type": "application/json",
+        apikey: key
+      };
+      if (key.startsWith("eyJ")) {
+        headers.Authorization = "Bearer " + key;
+      }
+      return headers;
+    }
+    async sendEntries(entries) {
+      try {
+        if (!Array.isArray(entries) || !entries.length) {
+          return { ok: true, count: 0 };
+        }
+        if (!this.isConfigured()) {
+          return { ok: false, count: 0, error: "not configured" };
+        }
+        const url = this.cfg.supabaseUrl + "/rest/v1/rpc/sync_reindeer_wardrobe";
+        const headers = this.buildHeaders();
+        let totalCount = 0;
+        for (let i = 0; i < entries.length; i += BATCH_SIZE) {
+          const batch = entries.slice(i, i + BATCH_SIZE);
+          const controller = typeof AbortController === "function" ? new AbortController() : null;
+          const timer = controller ? setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS) : null;
+          try {
+            const res = await fetch(url, {
+              method: "POST",
+              headers,
+              body: JSON.stringify({
+                p_secret: this.cfg.supabaseSyncSecret,
+                p_entries: batch
+              }),
+              signal: controller ? controller.signal : void 0
+            });
+            if (!res.ok) {
+              console.warn("[WardrobeSync] RPC failed with HTTP " + res.status);
+              return { ok: false, count: totalCount, error: "HTTP " + res.status };
+            }
+            let upserted = batch.length;
+            try {
+              const data = await res.json();
+              if (typeof data === "number" && Number.isFinite(data)) upserted = data;
+            } catch (parseErr) {
+            }
+            totalCount += upserted;
+          } finally {
+            if (timer !== null) clearTimeout(timer);
+          }
+        }
+        return { ok: true, count: totalCount };
+      } catch (err) {
+        const reason = err && err.name === "AbortError" ? "request timed out" : err && err.message ? err.message : "network error";
+        console.warn("[WardrobeSync] sync failed: " + reason);
+        return { ok: false, count: 0, error: reason };
+      }
+    }
+    syncOne(entry) {
+      try {
+        if (!this.isConfigured() || !entry) return;
+        const login = lc(entry.login).trim();
+        if (!login || login === TEST_TIP_KEY) return;
+        void this.sendEntries([{ ...entry, login }]).catch(() => {
+        });
+      } catch (err) {
+        console.warn("[WardrobeSync] syncOne error");
+      }
+    }
+    async syncAll(state, broadcasterLogin = "") {
+      try {
+        if (!this.isConfigured()) {
+          return { ok: false, count: 0, error: "Supabase sync not configured (or running in editor preview)" };
+        }
+        const wardrobe = isPlainObject(state && state.wardrobe) ? state.wardrobe : {};
+        const gameState = isPlainObject(state && state.gameState) ? state.gameState : {};
+        const bcLogin = lc(broadcasterLogin).trim();
+        const logins = /* @__PURE__ */ new Set();
+        Object.keys(wardrobe).forEach((raw) => {
+          const key = lc(raw).trim();
+          if (key && key !== TEST_TIP_KEY) logins.add(key);
+        });
+        if (bcLogin && bcLogin !== TEST_TIP_KEY) {
+          logins.add(bcLogin);
+        }
+        const entries = [];
+        logins.forEach((login) => {
+          const isBroadcaster = !!bcLogin && login === bcLogin;
+          const rawRec = isPlainObject(wardrobe[login]) ? wardrobe[login] : {};
+          const owned = isBroadcaster ? WARDROBE_ITEM_IDS.slice() : (Array.isArray(rawRec.owned) ? rawRec.owned : []).filter((id, idx, arr) => WARDROBE_ITEMS[id] && arr.indexOf(id) === idx);
+          const rawEquipped = isPlainObject(rawRec.equipped) ? rawRec.equipped : {};
+          const equipped = {};
+          WARDROBE_SLOTS.forEach((slot) => {
+            const id = rawEquipped[slot];
+            equipped[slot] = id && WARDROBE_ITEMS[id] && WARDROBE_ITEMS[id].slot === slot && owned.includes(id) ? id : null;
+          });
+          const gs = isPlainObject(gameState[login]) ? gameState[login] : null;
+          entries.push({
+            login,
+            display_name: gs && gs.owner || login,
+            rarity: gs && gs.rarity || "Common",
+            owned,
+            equipped
+          });
+        });
+        return await this.sendEntries(entries);
+      } catch (err) {
+        const reason = err && err.message ? err.message : "unexpected error";
+        console.warn("[WardrobeSync] syncAll failed: " + reason);
+        return { ok: false, count: 0, error: reason };
+      }
     }
   };
 
@@ -4311,13 +4440,14 @@
     return WARDROBE_ITEM_IDS.filter((id) => WARDROBE_ITEMS[id].slot === slot && ownedSet.has(id));
   }
   var GameLogic = class {
-    constructor(state, world, cfg, persister, broadcasterLogin = "", bot = null) {
+    constructor(state, world, cfg, persister, broadcasterLogin = "", bot = null, wardrobeSync = null) {
       this.state = state;
       this.world = world;
       this.cfg = cfg;
       this.persister = persister;
       this.broadcasterLogin = lc(broadcasterLogin).trim();
       this.bot = bot;
+      this.wardrobeSync = wardrobeSync;
       this.lastSeen = {};
       this.seenRedemptions = /* @__PURE__ */ new Set();
       this.hitQueue = [];
@@ -4700,8 +4830,27 @@
       const rec = this.wardrobeRecord(login, false);
       return rec ? rec.equipped : null;
     }
+    syncWardrobeEntry(login) {
+      if (!this.wardrobeSync || !login || login === TEST_TIP_KEY) return;
+      const rec = this.wardrobeRecord(login, false);
+      if (!rec) return;
+      const gs = this.state.gameState[login];
+      const equipped = {};
+      WARDROBE_SLOTS.forEach((slot) => {
+        equipped[slot] = rec.equipped && rec.equipped[slot] || null;
+      });
+      this.wardrobeSync.syncOne({
+        login,
+        display_name: gs && gs.owner || login,
+        rarity: gs && gs.rarity || "Common",
+        owned: rec.owned.slice(),
+        equipped
+      });
+    }
     saveWardrobe(login) {
-      if (login !== TEST_TIP_KEY) this.persister.save();
+      if (login === TEST_TIP_KEY) return;
+      this.persister.save();
+      this.syncWardrobeEntry(login);
     }
     // Tip name -> login: matches (case-insensitively) a deer on screen, a saved user, or a saved display name.
     resolveTipLogin(rawName) {
@@ -5046,6 +5195,7 @@
       };
       this.state.gameState[login] = payload;
       this.persister.save();
+      if (this.state.wardrobe[login] || this.isBroadcasterLogin(login)) this.syncWardrobeEntry(login);
       this.world.apply({ type: "SPAWN", key: login, data: payload, isUpgrade: !!current });
     }
     handleFindDeer(event) {
@@ -5094,6 +5244,7 @@
       };
       this.state.gameState[login] = payload;
       this.persister.save();
+      if (this.state.wardrobe[login] || this.isBroadcasterLogin(login)) this.syncWardrobeEntry(login);
       this.world.apply({
         type: "SWITCH_DEER",
         key: login,
@@ -5179,6 +5330,8 @@
   var statusRef = null;
   var storeKeyRef = "";
   var allowSaving = false;
+  var wardrobeSyncRef = null;
+  var broadcasterLoginRef = "";
   var fieldDataRef = {};
   var queuedEvents = [];
   var queuedTips = [];
@@ -5281,7 +5434,10 @@
     storeKeyRef = cfg.storeKey;
     allowSaving = isPrimary;
     const broadcasterLogin = lc(detail.channel && detail.channel.username).trim();
-    logic = new GameLogic(state, world, cfg, persister, broadcasterLogin, bot);
+    const wardrobeSync = new WardrobeSync(cfg, isPrimary);
+    wardrobeSyncRef = wardrobeSync;
+    broadcasterLoginRef = broadcasterLogin;
+    logic = new GameLogic(state, world, cfg, persister, broadcasterLogin, bot, wardrobeSync);
     if (cfg.restoreOnLoad || isEditor) logic.restoreAll();
     let last = performance.now();
     const tick = (now) => {
@@ -5407,6 +5563,23 @@
       statusRef.flash("Restore loaded on screen but saving failed.", true);
     });
   }
+  async function syncAllWardrobe() {
+    if (!logic || !wardrobeSyncRef) {
+      console.warn("[WardrobeSync] Sync ignored: widget has not finished loading.");
+      return;
+    }
+    if (!wardrobeSyncRef.isConfigured()) {
+      if (statusRef) statusRef.flash("Supabase sync not configured (or running in editor preview).", true);
+      return;
+    }
+    if (statusRef) statusRef.flash("Syncing all wardrobe data to Supabase...", false);
+    const res = await wardrobeSyncRef.syncAll(logic.state, broadcasterLoginRef);
+    if (res.ok) {
+      if (statusRef) statusRef.flash("Synced " + res.count + " wardrobe record(s) to Supabase.", false);
+    } else {
+      if (statusRef) statusRef.flash("Supabase sync failed: " + (res.error || "unknown error"), true);
+    }
+  }
   window.addEventListener("onWidgetLoad", (obj) => {
     init(obj.detail);
   });
@@ -5444,7 +5617,8 @@
     // wardrobe previews: temporary deer, nothing saved
     ["testTip150", "testTip150", withLogic((l) => l.testTip("rare"))],
     ["testTip500", "testTip500", withLogic((l) => l.testTip("ultra"))],
-    ["testRaidBtn", "testRaidParade", withLogic((l) => l.testRaid())]
+    ["testRaidBtn", "testRaidParade", withLogic((l) => l.testRaid())],
+    ["syncWardrobeBtn", "syncAllWardrobe", syncAllWardrobe]
   ];
   window.addEventListener("onEventReceived", (obj) => {
     const d = obj.detail;

@@ -430,11 +430,11 @@
   "user_8": {
     "owner": "user_8",
     "wish": "ขอให้โชคดี!",
-    "rarity": "Common",
-    "image": "texture_0.png",
+    "rarity": "Uncommon",
+    "image": "texture_1.png",
     "behavior": "normal",
     "bubbleType": "money",
-    "timestamp": 1797582029614
+    "timestamp": 1798481876734
   },
   "user_9": {
     "owner": "user_9",
@@ -448,11 +448,11 @@
   "user_10": {
     "owner": "user_10",
     "wish": "ขอให้โชคดี!",
-    "rarity": "Common",
-    "image": "texture_0.png",
+    "rarity": "Uncommon",
+    "image": "texture_1.png",
     "behavior": "normal",
     "bubbleType": "money",
-    "timestamp": 1797582029624
+    "timestamp": 1798481876754
   },
   "user_11": {
     "owner": "user_11",
@@ -475,20 +475,20 @@
   "user_13": {
     "owner": "user_13",
     "wish": "ขอให้โชคดี!",
-    "rarity": "Common",
-    "image": "texture_0.png",
+    "rarity": "Uncommon",
+    "image": "texture_1.png",
     "behavior": "normal",
     "bubbleType": "money",
-    "timestamp": 1797582029639
+    "timestamp": 1798481876783
   },
   "user_14": {
     "owner": "user_14",
     "wish": "ขอให้โชคดี!",
-    "rarity": "Common",
-    "image": "texture_0.png",
+    "rarity": "Uncommon",
+    "image": "texture_1.png",
     "behavior": "normal",
     "bubbleType": "money",
-    "timestamp": 1797582029646
+    "timestamp": 1798481876794
   },
   "user_15": {
     "owner": "user_15",

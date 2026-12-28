@@ -49,6 +49,7 @@ import { Assets } from './services/assets.js';
 import { SoundFx } from './services/sfx.js';
 import { EventSubClient } from './services/eventsub.js';
 import { ChatBot } from './services/chat-bot.js';
+import { WardrobeSync } from './services/wardrobe-sync.js';
 import { World } from './world.js';
 import { GameLogic } from './game.js';
 
@@ -63,6 +64,8 @@ let persisterRef = null;
 let statusRef = null;
 let storeKeyRef = '';
 let allowSaving = false;
+let wardrobeSyncRef = null;
+let broadcasterLoginRef = '';
 let fieldDataRef = {};   // latest widget settings (the editor reloads the widget when a field changes)
 const queuedEvents = []; // chat events that arrive before the saved state has loaded
 const queuedTips = [];   // tip events that arrive before the saved state has loaded
@@ -173,7 +176,10 @@ async function init(detail) {
   storeKeyRef = cfg.storeKey;
   allowSaving = isPrimary;
   const broadcasterLogin = lc(detail.channel && detail.channel.username).trim();
-  logic = new GameLogic(state, world, cfg, persister, broadcasterLogin, bot);
+  const wardrobeSync = new WardrobeSync(cfg, isPrimary);
+  wardrobeSyncRef = wardrobeSync;
+  broadcasterLoginRef = broadcasterLogin;
+  logic = new GameLogic(state, world, cfg, persister, broadcasterLogin, bot, wardrobeSync);
 
   if (cfg.restoreOnLoad || isEditor) logic.restoreAll();
 
@@ -296,6 +302,26 @@ function restoreBackup() {
   });
 }
 
+// "Sync All Wardrobe to Supabase" settings button.
+async function syncAllWardrobe() {
+  if (!logic || !wardrobeSyncRef) {
+    console.warn('[WardrobeSync] Sync ignored: widget has not finished loading.');
+    return;
+  }
+  if (!wardrobeSyncRef.isConfigured()) {
+    if (statusRef) statusRef.flash('Supabase sync not configured (or running in editor preview).', true);
+    return;
+  }
+  if (statusRef) statusRef.flash('Syncing all wardrobe data to Supabase...', false);
+  const res = await wardrobeSyncRef.syncAll(logic.state, broadcasterLoginRef);
+  if (res.ok) {
+    if (statusRef) statusRef.flash('Synced ' + res.count + ' wardrobe record(s) to Supabase.', false);
+  } else {
+    if (statusRef) statusRef.flash('Supabase sync failed: ' + (res.error || 'unknown error'), true);
+  }
+}
+
+
 window.addEventListener('onWidgetLoad', (obj) => { init(obj.detail); });
 
 // Settings-panel test buttons. Each entry is [field key, button value, action]; either one matches
@@ -324,7 +350,8 @@ const BUTTON_ACTIONS = [
   ['testTip20', 'testTip20', withLogic((l) => l.testTip('basic'))], // wardrobe previews: temporary deer, nothing saved
   ['testTip150', 'testTip150', withLogic((l) => l.testTip('rare'))],
   ['testTip500', 'testTip500', withLogic((l) => l.testTip('ultra'))],
-  ['testRaidBtn', 'testRaidParade', withLogic((l) => l.testRaid())]
+  ['testRaidBtn', 'testRaidParade', withLogic((l) => l.testRaid())],
+  ['syncWardrobeBtn', 'syncAllWardrobe', syncAllWardrobe]
 ];
 
 window.addEventListener('onEventReceived', (obj) => {

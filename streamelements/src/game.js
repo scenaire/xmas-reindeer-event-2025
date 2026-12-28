@@ -121,13 +121,14 @@ export function ownedItemsForSlot(owned, slot) {
 // GameLogic: redemptions, chat commands, presence. Mutates `state`, drives `world`.
 // ---------------------------------------------------------------------------
 export class GameLogic {
-  constructor(state, world, cfg, persister, broadcasterLogin = '', bot = null) {
+  constructor(state, world, cfg, persister, broadcasterLogin = '', bot = null, wardrobeSync = null) {
     this.state = state;
     this.world = world;
     this.cfg = cfg;
     this.persister = persister;
     this.broadcasterLogin = lc(broadcasterLogin).trim(); // lowercase channel owner login (auto-unlocks all wardrobe items)
     this.bot = bot;
+    this.wardrobeSync = wardrobeSync;
     this.lastSeen = {};
     this.seenRedemptions = new Set();
     this.hitQueue = [];      // FIFO of { sender, targetKey } snowball throws
@@ -539,7 +540,27 @@ export class GameLogic {
     return rec ? rec.equipped : null;
   }
 
-  saveWardrobe(login) { if (login !== TEST_TIP_KEY) this.persister.save(); }
+  syncWardrobeEntry(login) {
+    if (!this.wardrobeSync || !login || login === TEST_TIP_KEY) return;
+    const rec = this.wardrobeRecord(login, false);
+    if (!rec) return;
+    const gs = this.state.gameState[login];
+    const equipped = {};
+    WARDROBE_SLOTS.forEach((slot) => { equipped[slot] = (rec.equipped && rec.equipped[slot]) || null; });
+    this.wardrobeSync.syncOne({
+      login,
+      display_name: (gs && gs.owner) || login,
+      rarity: (gs && gs.rarity) || 'Common',
+      owned: rec.owned.slice(),
+      equipped
+    });
+  }
+
+  saveWardrobe(login) {
+    if (login === TEST_TIP_KEY) return;
+    this.persister.save();
+    this.syncWardrobeEntry(login);
+  }
 
   // Tip name -> login: matches (case-insensitively) a deer on screen, a saved user, or a saved display name.
   resolveTipLogin(rawName) {
@@ -898,6 +919,7 @@ export class GameLogic {
     };
     this.state.gameState[login] = payload;
     this.persister.save();
+    if (this.state.wardrobe[login] || this.isBroadcasterLogin(login)) this.syncWardrobeEntry(login);
     this.world.apply({ type: 'SPAWN', key: login, data: payload, isUpgrade: !!current });
   }
 
@@ -953,6 +975,7 @@ export class GameLogic {
     };
     this.state.gameState[login] = payload;
     this.persister.save();
+    if (this.state.wardrobe[login] || this.isBroadcasterLogin(login)) this.syncWardrobeEntry(login);
     this.world.apply({
       type: 'SWITCH_DEER',
       key: login,

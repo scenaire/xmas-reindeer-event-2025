@@ -385,6 +385,7 @@ export function buildConfig(fd) {
   const num = (k, d) => { const v = Number(fd[k]); return Number.isFinite(v) ? v : d; };
   const txt = (k, d) => (fd[k] === undefined || fd[k] === null ? d : String(fd[k]));
   const assetBase = assetBaseUrl(txt('assetBaseUrl', ''), DEFAULT_ASSET_BASE);
+  const rawSupabaseUrl = txt('supabaseUrl', '').trim().replace(/\/+$/, '');
   // Custom URL from the field wins; an empty field falls back to assetBase + the default relative path.
   const urlOr = (key, relPath) => txt(key, '').trim() || assetBase + relPath;
   const bubbleUrls = {};
@@ -410,6 +411,9 @@ export function buildConfig(fd) {
     botToken: txt('botOAuthToken', '').trim().replace(/^oauth:/i, ''),
     botRefreshToken: txt('botRefreshToken', '').trim(),
     docsUrl: txt('docsUrl', 'https://scenaire.github.io/xmas-reindeer-event-2025/').trim(),
+    supabaseUrl: /^https:\/\//i.test(rawSupabaseUrl) ? rawSupabaseUrl : '',
+    supabasePublishableKey: txt('supabasePublishableKey', '').trim(),
+    supabaseSyncSecret: txt('supabaseSyncSecret', '').trim(),
     isPrimary: fd.isPrimaryInstance !== false,
     storeKey: txt('storeKey', 'reindeerGacha').replace(/[^A-Za-z0-9]/g, '') || 'reindeerGacha',
     debug: fd.debugBadge === true,

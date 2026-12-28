@@ -753,5 +753,29 @@
     "label": "Docs website URL (linked by !reindeer help)",
     "value": "https://scenaire.github.io/xmas-reindeer-event-2025/",
     "group": "17. Chat Bot (Helix)"
+  },
+  "supabaseUrl": {
+    "type": "text",
+    "label": "Supabase Project URL (https://...supabase.co)",
+    "value": "",
+    "group": "18. Supabase Wardrobe Sync"
+  },
+  "supabasePublishableKey": {
+    "type": "text",
+    "label": "Supabase Publishable Key (sb_publishable_...)",
+    "value": "",
+    "group": "18. Supabase Wardrobe Sync"
+  },
+  "supabaseSyncSecret": {
+    "type": "text",
+    "label": "Supabase Sync Secret (shared RPC secret)",
+    "value": "",
+    "group": "18. Supabase Wardrobe Sync"
+  },
+  "syncWardrobeBtn": {
+    "type": "button",
+    "label": "Sync All Wardrobe to Supabase",
+    "value": "syncAllWardrobe",
+    "group": "18. Supabase Wardrobe Sync"
   }
 }
