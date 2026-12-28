@@ -358,11 +358,11 @@
   "user_0": {
     "owner": "user_0",
     "wish": "ขอให้โชคดี!",
-    "rarity": "Common",
-    "image": "texture_0.png",
-    "behavior": "normal",
+    "rarity": "Mythic",
+    "image": "texture_4.png",
+    "behavior": "glowing",
     "bubbleType": "money",
-    "timestamp": 1797582029572
+    "timestamp": 1798483144835
   },
   "user_1": {
     "owner": "user_1",

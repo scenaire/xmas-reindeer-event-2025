@@ -1396,8 +1396,11 @@
       this.cfg = cfg || {};
       this.isPrimary = !!isPrimary;
     }
+    hasCredentials() {
+      return /^https:\/\//i.test(this.cfg.supabaseUrl || "") && !!this.cfg.supabasePublishableKey && !!this.cfg.supabaseSyncSecret;
+    }
     isConfigured() {
-      return this.isPrimary && /^https:\/\//i.test(this.cfg.supabaseUrl || "") && !!this.cfg.supabasePublishableKey && !!this.cfg.supabaseSyncSecret;
+      return this.isPrimary && this.hasCredentials();
     }
     buildHeaders() {
       const key = this.cfg.supabasePublishableKey;
@@ -1410,12 +1413,13 @@
       }
       return headers;
     }
-    async sendEntries(entries) {
+    async sendEntries(entries, allowNonPrimary = false) {
       try {
         if (!Array.isArray(entries) || !entries.length) {
           return { ok: true, count: 0 };
         }
-        if (!this.isConfigured()) {
+        const allowed = allowNonPrimary ? this.hasCredentials() : this.isConfigured();
+        if (!allowed) {
           return { ok: false, count: 0, error: "not configured" };
         }
         const url = this.cfg.supabaseUrl + "/rest/v1/rpc/sync_reindeer_wardrobe";
@@ -1470,8 +1474,8 @@
     }
     async syncAll(state, broadcasterLogin = "") {
       try {
-        if (!this.isConfigured()) {
-          return { ok: false, count: 0, error: "Supabase sync not configured (or running in editor preview)" };
+        if (!this.hasCredentials()) {
+          return { ok: false, count: 0, error: "Supabase sync not configured" };
         }
         const wardrobe = isPlainObject(state && state.wardrobe) ? state.wardrobe : {};
         const gameState = isPlainObject(state && state.gameState) ? state.gameState : {};
@@ -1504,7 +1508,7 @@
             equipped
           });
         });
-        return await this.sendEntries(entries);
+        return await this.sendEntries(entries, true);
       } catch (err) {
         const reason = err && err.message ? err.message : "unexpected error";
         console.warn("[WardrobeSync] syncAll failed: " + reason);
@@ -5568,8 +5572,8 @@
       console.warn("[WardrobeSync] Sync ignored: widget has not finished loading.");
       return;
     }
-    if (!wardrobeSyncRef.isConfigured()) {
-      if (statusRef) statusRef.flash("Supabase sync not configured (or running in editor preview).", true);
+    if (!wardrobeSyncRef.hasCredentials()) {
+      if (statusRef) statusRef.flash("Supabase sync not configured.", true);
       return;
     }
     if (statusRef) statusRef.flash("Syncing all wardrobe data to Supabase...", false);

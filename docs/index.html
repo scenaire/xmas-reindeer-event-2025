@@ -178,36 +178,38 @@
 
       <!-- Viewer Wardrobe Lookup (Supabase public read) -->
       <div id="wardrobe-lookup" class="lookup-panel" aria-label="Viewer wardrobe lookup">
-        <form id="lookup-form" class="lookup-form" novalidate>
-          <label for="lookup-input" id="lookup-label" class="lookup-label">เช็กตู้เสื้อผ้าของคุณ</label>
-          <div class="lookup-controls">
-            <div class="lookup-input-wrap">
-              <span class="lookup-at" aria-hidden="true">@</span>
-              <input
-                id="lookup-input"
-                type="text"
-                placeholder="พิมพ์ชื่อ Twitch ของคุณ (เช่น scenaires)..."
-                autocomplete="off"
-                spellcheck="false"
-              />
+        <div class="lookup-top-row">
+          <form id="lookup-form" class="lookup-form" novalidate>
+            <label for="lookup-input" id="lookup-label" class="sr-only">เช็กตู้เสื้อผ้าของคุณ</label>
+            <div class="lookup-controls">
+              <div class="lookup-input-wrap">
+                <span class="lookup-at" aria-hidden="true">@</span>
+                <input
+                  id="lookup-input"
+                  type="text"
+                  placeholder="พิมพ์ชื่อ Twitch ของคุณ (เช่น nxnaire)..."
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </div>
+              <button type="submit" id="lookup-submit" class="btn-primary lookup-btn">ค้นหา</button>
+              <button type="button" id="lookup-clear" class="btn-ghost lookup-btn" hidden>ล้าง</button>
             </div>
-            <button type="submit" id="lookup-submit" class="btn-primary lookup-btn">ค้นหา</button>
-            <button type="button" id="lookup-clear" class="btn-ghost lookup-btn" hidden>ล้าง</button>
-          </div>
-        </form>
+          </form>
 
-        <div id="lookup-status" class="lookup-status" role="status" aria-live="polite" hidden></div>
-
-        <div id="lookup-profile" class="lookup-profile" hidden>
-          <div class="lookup-profile-main">
-            <strong id="lookup-profile-name" class="lookup-profile-name"></strong>
-            <span id="lookup-profile-rarity" class="rarity-badge"></span>
-          </div>
-          <div class="lookup-profile-meta">
-            <span id="lookup-profile-owned" class="lookup-meta-pill"></span>
-            <span id="lookup-profile-updated" class="lookup-meta-time"></span>
+          <div id="lookup-profile" class="lookup-profile" hidden>
+            <div class="lookup-profile-main">
+              <strong id="lookup-profile-name" class="lookup-profile-name"></strong>
+              <span id="lookup-profile-rarity" class="rarity-badge"></span>
+            </div>
+            <div class="lookup-profile-meta">
+              <span id="lookup-profile-owned" class="lookup-meta-pill"></span>
+              <span id="lookup-profile-updated" class="lookup-meta-time"></span>
+            </div>
           </div>
         </div>
+
+        <div id="lookup-status" class="lookup-status" role="status" aria-live="polite" hidden></div>
       </div>
 
       <div class="wardrobe-layout">
@@ -227,11 +229,20 @@
 
           <div class="studio-deer-picker" id="studio-deer-picker" role="group" aria-label="Choose reindeer rarity"></div>
 
-          <div class="studio-slots" id="studio-slots" aria-label="Equipped accessories"></div>
+          <div class="studio-outfit-block">
+            <span class="studio-subhead" id="studio-outfit-heading">ชุดที่กำลังลอง</span>
+            <div class="studio-slots" id="studio-slots" aria-label="Equipped accessories"></div>
+          </div>
+
+          <div class="studio-cmd-box" id="studio-cmd-box" hidden>
+            <pre id="studio-cmd-preview" class="studio-cmd-preview"></pre>
+            <span id="studio-cmd-note" class="studio-cmd-note" hidden></span>
+          </div>
 
           <div class="studio-actions">
             <button type="button" class="btn-primary studio-copy-btn" id="studio-copy-outfit" disabled>คัดลอกคำสั่งชุดนี้</button>
             <div class="studio-secondary-row">
+              <button type="button" class="btn-secondary" id="studio-reset-live-btn" hidden>กลับสู่ชุดปัจจุบัน</button>
               <button type="button" class="btn-secondary" id="studio-random-btn">สุ่มชุด</button>
               <button type="button" class="btn-ghost" id="studio-clear-btn">ถอดทั้งหมด</button>
             </div>
@@ -241,7 +252,10 @@
         <!-- Catalog Browser -->
         <div class="wardrobe-catalog">
           <div class="wardrobe-filters-bar">
-            <div id="slot-filters" class="filter-row" role="group" aria-label="Filter by slot"></div>
+            <div class="wardrobe-filters-top">
+              <div id="ownership-filters" class="filter-row ownership-row" role="group" aria-label="Filter by ownership" hidden></div>
+              <div id="slot-filters" class="filter-row" role="group" aria-label="Filter by slot"></div>
+            </div>
             <div id="wardrobe-rarity-filters" class="filter-row subtle" role="group" aria-label="Filter by item rarity"></div>
           </div>
 

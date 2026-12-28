@@ -799,5 +799,14 @@
     "behavior": "normal",
     "bubbleType": "money",
     "timestamp": 1798481876794
+  },
+  {
+    "owner": "user_0",
+    "wish": "ขอให้โชคดี!",
+    "rarity": "Mythic",
+    "image": "texture_4.png",
+    "behavior": "glowing",
+    "bubbleType": "money",
+    "timestamp": 1798483144835
   }
 ]

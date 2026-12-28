@@ -308,8 +308,8 @@ async function syncAllWardrobe() {
     console.warn('[WardrobeSync] Sync ignored: widget has not finished loading.');
     return;
   }
-  if (!wardrobeSyncRef.isConfigured()) {
-    if (statusRef) statusRef.flash('Supabase sync not configured (or running in editor preview).', true);
+  if (!wardrobeSyncRef.hasCredentials()) {
+    if (statusRef) statusRef.flash('Supabase sync not configured.', true);
     return;
   }
   if (statusRef) statusRef.flash('Syncing all wardrobe data to Supabase...', false);

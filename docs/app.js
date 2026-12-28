@@ -89,7 +89,7 @@ const UI_TEXT = {
     altFormatFull: 'ย่อ:',
     itemCount: (n) => `${n} คำสั่ง`,
     lookupLabel: 'เช็กตู้เสื้อผ้าของคุณด้วยชื่อ Twitch',
-    lookupPlaceholder: 'พิมพ์ชื่อ Twitch ของคุณ (เช่น scenaires)...',
+    lookupPlaceholder: 'พิมพ์ชื่อ Twitch ของคุณ (เช่น nxnaire)...',
     lookupSearch: 'ค้นหา',
     lookupClear: 'ล้าง',
     lookupLoading: 'กำลังค้นหาข้อมูลตู้เสื้อผ้า...',
@@ -100,7 +100,19 @@ const UI_TEXT = {
     lookupOwnedCount: (owned, total) => `ปลดล็อกแล้ว ${owned} / ${total} ชิ้น`,
     lookupUpdatedAt: (formatted) => `อัปเดตล่าสุด: ${formatted}`,
     lookupBadgeOwned: 'ปลดล็อกแล้ว',
-    lookupBadgeEquipped: 'ใส่อยู่'
+    lookupBadgeEquipped: 'ใส่อยู่',
+    studioOutfitHeading: 'ชุดที่กำลังลอง',
+    studioResetLive: 'กลับสู่ชุดปัจจุบัน',
+    studioSlotOwned: 'มีแล้ว',
+    studioSlotPreview: 'ลองดู',
+    studioLockedExcluded: (n) => `ไม่รวมของที่ยังไม่ปลดล็อก ${n} ชิ้นในคำสั่งคัดลอก`,
+    studioNoOwnedToCopy: 'เลือกของที่คุณปลดล็อกแล้วอย่างน้อย 1 ชิ้นเพื่อคัดลอกคำสั่ง',
+    ownershipAll: 'ทั้งหมด',
+    ownershipOwned: 'มีแล้ว',
+    ownershipLocked: 'ยังไม่ปลดล็อก',
+    sectionUnlocked: 'ของแต่งตัวที่คุณปลดล็อกแล้ว',
+    sectionLocked: 'ของแต่งตัวที่ยังไม่ปลดล็อก',
+    previewHint: 'ลองสวมดู'
   },
   en: {
     skipLink: 'Skip to main content',
@@ -167,7 +179,7 @@ const UI_TEXT = {
     altFormatFull: 'Short:',
     itemCount: (n) => `${n} commands`,
     lookupLabel: 'Check your unlocked wardrobe by Twitch username',
-    lookupPlaceholder: 'Enter your Twitch username (e.g. scenaires)...',
+    lookupPlaceholder: 'Enter your Twitch username (e.g. nxnaire)...',
     lookupSearch: 'Search',
     lookupClear: 'Clear',
     lookupLoading: 'Looking up wardrobe data...',
@@ -178,7 +190,19 @@ const UI_TEXT = {
     lookupOwnedCount: (owned, total) => `${owned} / ${total} unlocked`,
     lookupUpdatedAt: (formatted) => `Updated: ${formatted}`,
     lookupBadgeOwned: 'Owned',
-    lookupBadgeEquipped: 'Equipped'
+    lookupBadgeEquipped: 'Equipped',
+    studioOutfitHeading: 'Your Outfit',
+    studioResetLive: 'Reset to Live Outfit',
+    studioSlotOwned: 'Owned',
+    studioSlotPreview: 'Preview',
+    studioLockedExcluded: (n) => `${n} locked preview item(s) excluded from copy`,
+    studioNoOwnedToCopy: 'Select at least one owned item to copy chat commands',
+    ownershipAll: 'All',
+    ownershipOwned: 'Owned',
+    ownershipLocked: 'Locked',
+    sectionUnlocked: 'Your Unlocked Items',
+    sectionLocked: 'Yet to Collect',
+    previewHint: 'Preview'
   }
 };
 
@@ -199,6 +223,7 @@ const state = {
   rarityFilter: 'All',
   slotFilter: 'all',
   wardrobeRarityFilter: 'All',
+  ownershipFilter: 'all', // 'all' | 'owned' | 'locked' (active when lookupProfile is set)
   animMode: 'idle',
   heroDeerIndex: 4, // Start on Mythic for immediate delight
   studioDeerId: 'mythic',
@@ -365,13 +390,19 @@ const els = {
   lookupProfileOwned: document.getElementById('lookup-profile-owned'),
   lookupProfileUpdated: document.getElementById('lookup-profile-updated'),
   studioTitle: document.getElementById('studio-title'),
+  studioOutfitHeading: document.getElementById('studio-outfit-heading'),
   studioCanvas: document.getElementById('studio-canvas'),
   studioAnimButtons: Array.from(document.querySelectorAll('[data-studio-anim]')),
   studioDeerPicker: document.getElementById('studio-deer-picker'),
   studioSlots: document.getElementById('studio-slots'),
+  studioCmdBox: document.getElementById('studio-cmd-box'),
+  studioCmdPreview: document.getElementById('studio-cmd-preview'),
+  studioCmdNote: document.getElementById('studio-cmd-note'),
   studioCopyOutfit: document.getElementById('studio-copy-outfit'),
+  studioResetLiveBtn: document.getElementById('studio-reset-live-btn'),
   studioRandomBtn: document.getElementById('studio-random-btn'),
   studioClearBtn: document.getElementById('studio-clear-btn'),
+  ownershipFilters: document.getElementById('ownership-filters'),
   slotFilters: document.getElementById('slot-filters'),
   wardrobeRarityFilters: document.getElementById('wardrobe-rarity-filters'),
   wardrobeGrid: document.getElementById('wardrobe-grid'),
@@ -716,7 +747,9 @@ function applyStaticUiText() {
   els.lookupSubmit.textContent = s.lookupSearch;
   els.lookupClear.textContent = s.lookupClear;
   els.studioTitle.textContent = s.studioTitle;
+  els.studioOutfitHeading.textContent = s.studioOutfitHeading;
   els.studioCopyOutfit.textContent = s.studioCopyOutfit;
+  els.studioResetLiveBtn.textContent = s.studioResetLive;
   els.studioRandomBtn.textContent = s.studioRandom;
   els.studioClearBtn.textContent = s.studioClear;
   els.wardrobeEmptyText.textContent = s.emptyWardrobe;
@@ -742,6 +775,7 @@ function setLang(lang) {
   if (state.data) {
     renderPityHighlights();
     renderRarityFilters();
+    renderOwnershipFilters();
     renderSlotFilters();
     renderWardrobeRarityFilters();
     renderLookupState();
@@ -756,6 +790,7 @@ function setCmdFormat(format) {
   try { localStorage.setItem(FORMAT_STORAGE_KEY, format); } catch { /* ignore */ }
   applyStaticUiText();
   if (state.data) {
+    renderStudioPanel();
     renderAll();
   }
 }
@@ -991,8 +1026,52 @@ function toggleStudioItem(item) {
   drawStudioPreview(0);
 }
 
+function getStudioCopyableSummary() {
+  if (!state.data) return { cmds: [], lockedCount: 0, totalTried: 0 };
+  const profile = state.lookupProfile;
+  const ownedSet = profile ? new Set(profile.owned || []) : null;
+  const cmds = [];
+  let lockedCount = 0;
+  let totalTried = 0;
+
+  ['head', 'face', 'neck', 'back'].forEach((slot) => {
+    const id = state.studioGear[slot];
+    if (!id) return;
+    const item = state.data.wardrobeItems.find((i) => i.id === id);
+    if (!item) return;
+    totalTried += 1;
+    if (ownedSet && !ownedSet.has(item.id)) {
+      lockedCount += 1;
+      return;
+    }
+    cmds.push(formatCommandString(item.equipByNameCmd));
+  });
+
+  return { cmds, lockedCount, totalTried };
+}
+
+function resetStudioToLiveOutfit() {
+  const profile = state.lookupProfile;
+  if (!profile || !state.data) return;
+  const matchedDeer = state.data.reindeers.find((d) => d.id === String(profile.rarity || '').toLowerCase());
+  if (matchedDeer) state.studioDeerId = matchedDeer.id;
+  state.studioGear = {
+    head: (profile.equipped && profile.equipped.head) || null,
+    face: (profile.equipped && profile.equipped.face) || null,
+    neck: (profile.equipped && profile.equipped.neck) || null,
+    back: (profile.equipped && profile.equipped.back) || null
+  };
+  lastStudioKey = '';
+  renderStudioPanel();
+  renderWardrobe();
+  drawStudioPreview(0);
+}
+
 function renderStudioPanel() {
   if (!state.data) return;
+  const s = ui();
+  const profile = state.lookupProfile;
+  const ownedSet = profile ? new Set(profile.owned || []) : null;
 
   // Rarity selector pills
   els.studioDeerPicker.replaceChildren(...state.data.reindeers.map((d) => el('button', {
@@ -1007,20 +1086,28 @@ function renderStudioPanel() {
     }
   })));
 
-  // Active slots list
-  const slotsToShow = state.data.wardrobeSlots.filter((s) => s.count > 0);
-  const equippedItems = [];
+  // Active slots list with Owned / Preview status when a viewer profile is loaded
+  const slotsToShow = state.data.wardrobeSlots.filter((slotObj) => slotObj.count > 0);
   els.studioSlots.replaceChildren(...slotsToShow.map((slotObj) => {
     const equippedId = state.studioGear[slotObj.id];
     const item = equippedId ? state.data.wardrobeItems.find((i) => i.id === equippedId) : null;
-    if (item) equippedItems.push(item);
+
+    let statusPill = null;
+    if (item && ownedSet) {
+      const isOwned = ownedSet.has(item.id);
+      statusPill = el('span', {
+        class: 'studio-slot-status ' + (isOwned ? 'is-owned' : 'is-preview'),
+        text: isOwned ? s.studioSlotOwned : s.studioSlotPreview
+      });
+    }
 
     return el('div', { class: 'studio-slot-row' }, [
       el('span', { class: 'studio-slot-key', text: slotObj.id }),
       el('span', {
         class: 'studio-slot-val' + (item ? '' : ' is-empty'),
-        text: item ? item.name : ui().studioEmptySlot
+        text: item ? item.name : s.studioEmptySlot
       }),
+      statusPill,
       item ? el('button', {
         type: 'button',
         class: 'studio-slot-remove',
@@ -1031,13 +1118,49 @@ function renderStudioPanel() {
     ]);
   }));
 
-  els.studioCopyOutfit.disabled = equippedItems.length === 0;
+  // Live monospace command preview box (excludes locked preview items when viewer profile is active)
+  const { cmds, lockedCount, totalTried } = getStudioCopyableSummary();
+  if (totalTried > 0) {
+    els.studioCmdBox.hidden = false;
+    if (cmds.length > 0) {
+      els.studioCmdPreview.textContent = cmds.join('\n');
+      els.studioCmdPreview.hidden = false;
+      if (lockedCount > 0) {
+        els.studioCmdNote.textContent = s.studioLockedExcluded(lockedCount);
+        els.studioCmdNote.hidden = false;
+      } else {
+        els.studioCmdNote.textContent = '';
+        els.studioCmdNote.hidden = true;
+      }
+    } else {
+      els.studioCmdPreview.textContent = '';
+      els.studioCmdPreview.hidden = true;
+      els.studioCmdNote.textContent = s.studioNoOwnedToCopy;
+      els.studioCmdNote.hidden = false;
+    }
+  } else {
+    els.studioCmdBox.hidden = true;
+    els.studioCmdPreview.textContent = '';
+    els.studioCmdNote.textContent = '';
+    els.studioCmdNote.hidden = true;
+  }
+
+  els.studioCopyOutfit.disabled = cmds.length === 0;
+  els.studioResetLiveBtn.hidden = !profile;
 }
 
 function randomizeStudioOutfit() {
   if (!state.data) return;
+  const profile = state.lookupProfile;
+  const ownedSet = profile && Array.isArray(profile.owned) && profile.owned.length
+    ? new Set(profile.owned)
+    : null;
+  const sourceItems = ownedSet
+    ? state.data.wardrobeItems.filter((item) => ownedSet.has(item.id))
+    : state.data.wardrobeItems;
+
   const bySlot = { head: [], face: [], neck: [], back: [] };
-  state.data.wardrobeItems.forEach((item) => {
+  sourceItems.forEach((item) => {
     if (bySlot[item.slot]) bySlot[item.slot].push(item);
   });
   ['head', 'face', 'neck', 'back'].forEach((slot) => {
@@ -1063,16 +1186,40 @@ function clearStudioOutfit() {
 }
 
 function copyStudioOutfit() {
-  if (!state.data) return;
-  const cmds = ['head', 'face', 'neck', 'back']
-    .map((slot) => state.studioGear[slot])
-    .filter(Boolean)
-    .map((id) => state.data.wardrobeItems.find((i) => i.id === id))
-    .filter(Boolean)
-    .map((item) => formatCommandString(item.equipByNameCmd));
-
+  const { cmds } = getStudioCopyableSummary();
   if (!cmds.length) return;
   copyText(cmds.join('\n'), els.studioCopyOutfit, false);
+}
+
+function renderOwnershipFilters() {
+  if (!state.data || !state.lookupProfile) {
+    els.ownershipFilters.replaceChildren();
+    els.ownershipFilters.hidden = true;
+    return;
+  }
+  const s = ui();
+  const ownedSet = new Set(state.lookupProfile.owned || []);
+  const total = state.data.wardrobeItems.length;
+  const ownedCount = state.data.wardrobeItems.filter((i) => ownedSet.has(i.id)).length;
+  const lockedCount = total - ownedCount;
+
+  const options = [
+    { id: 'all', label: s.ownershipAll, count: total },
+    { id: 'owned', label: s.ownershipOwned, count: ownedCount },
+    { id: 'locked', label: s.ownershipLocked, count: lockedCount }
+  ];
+
+  els.ownershipFilters.hidden = false;
+  els.ownershipFilters.replaceChildren(...options.map((opt) => el('button', {
+    type: 'button',
+    class: 'filter-pill' + (state.ownershipFilter === opt.id ? ' active' : ''),
+    text: `${opt.label} (${opt.count})`,
+    onClick: () => {
+      state.ownershipFilter = opt.id;
+      renderOwnershipFilters();
+      renderWardrobe();
+    }
+  })));
 }
 
 function renderSlotFilters() {
@@ -1224,8 +1371,11 @@ function clearLookup() {
   state.lookupLoading = false;
   state.lookupStatusType = '';
   state.lookupProfile = null;
+  state.ownershipFilter = 'all';
   els.lookupInput.value = '';
   renderLookupState();
+  renderOwnershipFilters();
+  renderStudioPanel();
   renderWardrobe();
 }
 
@@ -1267,6 +1417,7 @@ async function performWardrobeLookup(rawInput) {
     }
 
     state.lookupStatusType = '';
+    state.ownershipFilter = 'all';
     state.lookupProfile = {
       login: row.login || normalized,
       display_name: row.display_name || row.login || normalized,
@@ -1288,6 +1439,7 @@ async function performWardrobeLookup(rawInput) {
     lastStudioKey = '';
 
     renderLookupState();
+    renderOwnershipFilters();
     renderStudioPanel();
     renderWardrobe();
     drawStudioPreview(0);
@@ -1296,6 +1448,8 @@ async function performWardrobeLookup(rawInput) {
     state.lookupProfile = null;
     state.lookupStatusType = 'error';
     renderLookupState();
+    renderOwnershipFilters();
+    renderStudioPanel();
     renderWardrobe();
   }
 }
@@ -1333,6 +1487,10 @@ function buildWardrobeItemCard(item, lookupOwnedSet, lookupEquipped) {
     lookupBadge = el('span', { class: 'item-lookup-badge is-owned', text: ui().lookupBadgeOwned });
   }
 
+  const hoverHint = isStudioEquipped
+    ? ui().wearingHint
+    : (isLookupActive && !isOwned ? ui().previewHint : ui().tryOnHint);
+
   const stageBtn = el('button', {
     type: 'button',
     class: 'item-stage-btn',
@@ -1343,7 +1501,7 @@ function buildWardrobeItemCard(item, lookupOwnedSet, lookupEquipped) {
     el('span', { class: 'item-slot-pill', text: item.slot }),
     canvas,
     lookupBadge,
-    el('span', { class: 'item-try-hint', text: isStudioEquipped ? ui().wearingHint : ui().tryOnHint })
+    el('span', { class: 'item-try-hint', text: hoverHint })
   ]);
 
   const copyBtn = el('button', {
@@ -1395,23 +1553,47 @@ function renderWardrobe() {
     const ownedSet = new Set(profile.owned || []);
     const equippedMap = profile.equipped || {};
     const slotOrder = state.data.wardrobeSlots.map((s) => s.id);
-    const slotMap = Object.fromEntries(state.data.wardrobeSlots.map((s) => [s.id, s]));
+    const slotRank = (slotId) => {
+      const idx = slotOrder.indexOf(slotId);
+      return idx === -1 ? 99 : idx;
+    };
+
+    // Sort owned items with currently equipped items first, then by slot order and slot number.
+    const unlockedItems = list
+      .filter((i) => ownedSet.has(i.id))
+      .sort((a, b) => {
+        const aEq = equippedMap[a.slot] === a.id ? 0 : 1;
+        const bEq = equippedMap[b.slot] === b.id ? 0 : 1;
+        if (aEq !== bEq) return aEq - bEq;
+        const sr = slotRank(a.slot) - slotRank(b.slot);
+        return sr !== 0 ? sr : a.slotNum - b.slotNum;
+      });
+
+    const lockedItems = list
+      .filter((i) => !ownedSet.has(i.id))
+      .sort((a, b) => {
+        const sr = slotRank(a.slot) - slotRank(b.slot);
+        return sr !== 0 ? sr : a.slotNum - b.slotNum;
+      });
 
     const groups = [];
-    slotOrder.forEach((slotId) => {
-      const slotItems = list.filter((i) => i.slot === slotId);
-      if (!slotItems.length) return;
-      const ownedInSlot = slotItems.filter((i) => ownedSet.has(i.id)).length;
-      const slotLabel = slotMap[slotId] ? t(slotMap[slotId].label) : slotId;
-
-      groups.push(el('div', { class: 'wardrobe-slot-group' }, [
-        el('h3', { class: 'wardrobe-slot-heading' }, [
-          el('span', { text: slotLabel }),
-          el('span', { class: 'group-count', text: `${ownedInSlot} / ${slotItems.length}` })
+    if (state.ownershipFilter !== 'locked' && unlockedItems.length) {
+      groups.push(el('div', { class: 'wardrobe-section-group' }, [
+        el('h3', { class: 'wardrobe-section-heading' }, [
+          el('span', { text: `${ui().sectionUnlocked} (${unlockedItems.length})` })
         ]),
-        el('div', { class: 'wardrobe-slot-items' }, slotItems.map((item) => buildWardrobeItemCard(item, ownedSet, equippedMap)))
+        el('div', { class: 'wardrobe-slot-items' }, unlockedItems.map((item) => buildWardrobeItemCard(item, ownedSet, equippedMap)))
       ]));
-    });
+    }
+
+    if (state.ownershipFilter !== 'owned' && lockedItems.length) {
+      groups.push(el('div', { class: 'wardrobe-section-group' }, [
+        el('h3', { class: 'wardrobe-section-heading is-locked-heading' }, [
+          el('span', { text: `${ui().sectionLocked} (${lockedItems.length})` })
+        ]),
+        el('div', { class: 'wardrobe-slot-items' }, lockedItems.map((item) => buildWardrobeItemCard(item, ownedSet, equippedMap)))
+      ]));
+    }
 
     els.wardrobeGrid.replaceChildren(...groups);
     els.wardrobeEmpty.hidden = groups.length > 0;
@@ -1593,6 +1775,7 @@ async function boot() {
   });
 
   els.studioCopyOutfit.addEventListener('click', copyStudioOutfit);
+  els.studioResetLiveBtn.addEventListener('click', resetStudioToLiveOutfit);
   els.studioRandomBtn.addEventListener('click', randomizeStudioOutfit);
   els.studioClearBtn.addEventListener('click', clearStudioOutfit);
 
@@ -1658,7 +1841,9 @@ async function boot() {
     btn.addEventListener('click', () => {
       state.slotFilter = 'all';
       state.wardrobeRarityFilter = 'All';
+      state.ownershipFilter = 'all';
       clearSearch();
+      renderOwnershipFilters();
       renderSlotFilters();
       renderWardrobeRarityFilters();
     });

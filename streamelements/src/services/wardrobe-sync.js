@@ -12,13 +12,16 @@ export class WardrobeSync {
     this.isPrimary = !!isPrimary;
   }
 
-  isConfigured() {
+  hasCredentials() {
     return (
-      this.isPrimary &&
       /^https:\/\//i.test(this.cfg.supabaseUrl || '') &&
       !!this.cfg.supabasePublishableKey &&
       !!this.cfg.supabaseSyncSecret
     );
+  }
+
+  isConfigured() {
+    return this.isPrimary && this.hasCredentials();
   }
 
   buildHeaders() {
@@ -34,12 +37,13 @@ export class WardrobeSync {
     return headers;
   }
 
-  async sendEntries(entries) {
+  async sendEntries(entries, allowNonPrimary = false) {
     try {
       if (!Array.isArray(entries) || !entries.length) {
         return { ok: true, count: 0 };
       }
-      if (!this.isConfigured()) {
+      const allowed = allowNonPrimary ? this.hasCredentials() : this.isConfigured();
+      if (!allowed) {
         return { ok: false, count: 0, error: 'not configured' };
       }
 
@@ -102,8 +106,8 @@ export class WardrobeSync {
 
   async syncAll(state, broadcasterLogin = '') {
     try {
-      if (!this.isConfigured()) {
-        return { ok: false, count: 0, error: 'Supabase sync not configured (or running in editor preview)' };
+      if (!this.hasCredentials()) {
+        return { ok: false, count: 0, error: 'Supabase sync not configured' };
       }
 
       const wardrobe = isPlainObject(state && state.wardrobe) ? state.wardrobe : {};
@@ -144,7 +148,7 @@ export class WardrobeSync {
         });
       });
 
-      return await this.sendEntries(entries);
+      return await this.sendEntries(entries, true);
     } catch (err) {
       const reason = err && err.message ? err.message : 'unexpected error';
       console.warn('[WardrobeSync] syncAll failed: ' + reason);
