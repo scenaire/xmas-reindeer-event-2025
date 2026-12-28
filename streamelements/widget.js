@@ -442,7 +442,7 @@
     iconWardrobe: "toast/icon_wardrobe.webp",
     iconReindeer: "toast/icon_reindeer.webp"
   };
-  var ASSET_CDN_TAG = "v1.0.3";
+  var ASSET_CDN_TAG = "v1.0.4";
   var DEFAULT_ASSET_BASE = "https://cdn.jsdelivr.net/gh/scenaire/xmas-reindeer-event-2025@" + ASSET_CDN_TAG + "/streamelements/assets/";
   var DEFAULT_SPRITES = {};
   RARITIES.forEach((r) => {

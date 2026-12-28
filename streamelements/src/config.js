@@ -366,7 +366,7 @@ export const TOAST_ART = {
   iconReindeer: 'toast/icon_reindeer.webp'
 };
 
-const ASSET_CDN_TAG = 'v1.0.3'; // pinned release tag; bump it (and push the tag) when the assets change
+const ASSET_CDN_TAG = 'v1.0.4'; // pinned release tag; bump it (and push the tag) when the assets change
 const DEFAULT_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/scenaire/xmas-reindeer-event-2025@' + ASSET_CDN_TAG + '/streamelements/assets/';
 
 
